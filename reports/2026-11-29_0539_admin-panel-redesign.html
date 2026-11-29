@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش بازطراحی پنل ادمین</title>
+<style>
+    :root{
+        --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+        --border:#e2e8f0; --accent:#6366f1; --accent2:#8b5cf6;
+        --sidebar:#0f172a; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+        margin:0; background:var(--bg); color:var(--text);
+        font-family:Vazir, Tahoma, sans-serif; line-height:1.9;
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:28px 18px 60px}
+    header.hero{
+        background:linear-gradient(135deg,var(--sidebar),#312e81);
+        color:#fff; border-radius:20px; padding:34px 30px; margin-bottom:26px;
+        box-shadow:0 18px 40px rgba(15,23,42,.25);
+    }
+    header.hero h1{margin:0 0 8px; font-size:1.7rem}
+    header.hero p{margin:0; color:#c7d2fe}
+    .badge-row{margin-top:16px; display:flex; gap:8px; flex-wrap:wrap}
+    .chip{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2);
+        padding:4px 12px; border-radius:999px; font-size:.78rem}
+    section{
+        background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+        padding:24px 26px; margin-bottom:20px; box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05);
+    }
+    section h2{
+        margin:0 0 14px; font-size:1.15rem; color:var(--accent);
+        border-right:4px solid var(--accent); padding-right:12px;
+    }
+    section h3{margin:18px 0 8px; font-size:.98rem; color:#334155}
+    p{margin:8px 0}
+    ul,ol{margin:8px 0; padding-right:22px}
+    li{margin:5px 0}
+    blockquote{
+        margin:10px 0; padding:12px 16px; background:#f8fafc;
+        border-right:4px solid var(--accent2); border-radius:10px; color:#334155;
+    }
+    table{width:100%; border-collapse:collapse; margin:12px 0; font-size:.9rem}
+    th,td{border:1px solid var(--border); padding:9px 12px; text-align:right; vertical-align:top}
+    th{background:#f8fafc; color:var(--muted); font-weight:700}
+    tr:nth-child(even) td{background:#fcfdff}
+    code{
+        background:#0f172a; color:#e2e8f0; padding:2px 7px; border-radius:6px;
+        font-family:ui-monospace,monospace; font-size:.85em; direction:ltr; display:inline-block;
+    }
+    pre{
+        background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:12px;
+        overflow:auto; direction:ltr; text-align:left; font-size:.82rem; line-height:1.6;
+    }
+    pre code{background:none; color:inherit; padding:0}
+    .ok{color:#059669; font-weight:700}
+    .warn{color:#d97706; font-weight:700}
+    .muted{color:var(--muted)}
+    .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    @media(max-width:640px){.grid{grid-template-columns:1fr}}
+    .tag{display:inline-block; background:#eef2ff; color:#4338ca; border-radius:8px;
+        padding:2px 9px; font-size:.75rem; margin:2px}
+    footer{text-align:center; color:var(--muted); font-size:.8rem; margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+    <h1>بازطراحی ظاهری پنل ادمین</h1>
+    <p>تم مدرن و تمیز (پس‌زمینه روشن + سایدبار تیره) به‌همراه بازنام‌گذاری و گروه‌بندی منوها</p>
+    <div class="badge-row">
+        <span class="chip">CSS اختصاصی</span>
+        <span class="chip">تغییر نام منو</span>
+        <span class="chip">بدون تغییر در قرارداد قالب‌ها</span>
+        <span class="chip">RTL</span>
+    </div>
+</header>
+
+<section>
+    <h2>۱. عنوان و خلاصه اجرایی</h2>
+    <p>
+        پنل ادمین (AdminLTE 3 + Bootstrap RTL) از نظر ظاهری قدیمی و نام‌گذاری منوها ضعیف بود.
+        بدون دست‌کاری ساختار قالب‌ها، یک لایه تم CSS مدرن با نام <code>admin-theme.css</code> ساخته شد که
+        پس‌زمینه روشن، سایدبار تیره گرادیانی، کارت‌ها/دکمه‌ها/فرم‌ها/جدول‌ها و آمارها را جذاب‌تر می‌کند.
+        هم‌زمان منوهای سایدبار با نام‌های روان‌تر و آیکون‌های بهتر، در چهار گروه منطقی
+        (فروشگاه / سفارش‌ها / محتوا / سیستم) بازچینش شدند و نوار بالا (navbar) حرفه‌ای‌تر شد.
+        صحت کار با <code>go build</code>، <code>go vet</code> و تجزیه هر ۷۹ قالب HTML تأیید شد.
+    </p>
+</section>
+
+<section>
+    <h2>۲. درخواست اصلی</h2>
+    <blockquote>«پنل ادمین رو میخواهم ریدیزاین کنم حتی اسامی منو ها هم به نظرم خوب نیست - همچنین نیاز هست که همه عناصر جذاب تر بشوند»</blockquote>
+    <p>تصمیم‌های کلیدی که از کاربر پرسیده شد:</p>
+    <ul>
+        <li>سبک بصری: <span class="tag">مدرن و تمیز (Light + Sidebar تیره)</span></li>
+        <li>محدوده تغییرات: <span class="tag">CSS اختصاصی + تغییر نام منو</span></li>
+    </ul>
+</section>
+
+<section>
+    <h2>۳. زمینه و کشف</h2>
+    <p>فایل‌ها و ماژول‌های مرتبط که بررسی شدند:</p>
+    <ul>
+        <li><code>templates/layouts/head.html</code> — محل بارگذاری CSS‌ها؛ لینک تم جدید اینجا اضافه شد.</li>
+        <li><code>templates/layouts/sidebar.html</code> — منوهای ادمین (نام/آیکون/گروه‌بندی).</li>
+        <li><code>templates/layouts/navbar.html</code> — نوار بالا و منوی کاربر.</li>
+        <li><code>interfaces/http/response/render.go</code> — منطق <code>ACTIVE_MENU</code>/<code>ACTIVE_PARENT</code> که هایلایت منو را تعیین می‌کند؛ نام‌های <code>active</code> بدون تغییر حفظ شدند تا هایلایت فعال نشکند.</li>
+        <li><code>interfaces/http/routes/admin_routes.go</code> — مسیرها برای اطمینان از صحت لینک‌های منو.</li>
+        <li><code>cmd/serve.go</code> — ثبت توابع قالب (<code>hasSuffix</code>، <code>dateValue</code>، ...) و <code>LoadHTMLGlob</code>.</li>
+        <li><code>public/dist/css/custom-style.css</code> — استایل‌های RTL پایه؛ تم جدید پس از آن بارگذاری می‌شود.</li>
+    </ul>
+    <p class="muted">از graphify استفاده مستقیم نشد؛ چون تغییرات در لایه قالب/CSS بود و ساختار لایه‌ها روشن بود. مسیرها و منطق هایلایت منو به‌صورت مستقیم از <code>render.go</code> خوانده شد.</p>
+</section>
+
+<section>
+    <h2>۴. تصمیم‌ها و چرایی (ADR-style)</h2>
+
+    <h3>تصمیم ۱: پیاده‌سازی با CSS اختصاصی به‌جای بازنویسی قالب‌ها</h3>
+    <ul>
+        <li><b>گزینه‌های بررسی‌شده:</b> (الف) بازنویسی کامل قالب‌های ادمین، (ب) CSS اختصاصی + تغییر نام منو، (ج) فقط تغییر نام منو.</li>
+        <li><b>گزینه انتخاب‌شده:</b> (ب).</li>
+        <li><b>دلیل:</b> کمترین ریسک، حفظ قراردادهای قالب (PRODUCT._id عددی، کلیدهای inventory، لینک حذف و ...) و امکان ارتقای ظاهر کل پنل با یک فایل. گزینه (الف) پرهزینه و پرریسک بود و (ج) نیاز «جذاب‌تر شدن همه عناصر» را برآورده نمی‌کرد.</li>
+        <li><b>هزینه/ریسک پذیرفته‌شده:</b> وابستگی به کلاس‌های AdminLTE؛ با تغییر نسخه AdminLTE ممکن است نیاز به تنظیم مجدد سلکتورها باشد.</li>
+    </ul>
+
+    <h3>تصمیم ۲: حفظ نام‌های <code>ACTIVE_MENU</code>/<code>ACTIVE_PARENT</code></h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> تغییر نام شناسه‌های منو یا حفظ آن‌ها.</li>
+        <li><b>انتخاب‌شده:</b> حفظ شناسه‌ها؛ فقط متن و آیکون و چیدمان عوض شد.</li>
+        <li><b>دلیل:</b> هایلایت منوی فعال در <code>render.go</code> بر اساس همین رشته‌ها کار می‌کند؛ تغییر آن‌ها باعث می‌شد منو فعال هایلایت نشود. ریسک: هیچ.</li>
+    </ul>
+
+    <h3>تصمیم ۳: گروه‌بندی منوها با <code>nav-header</code></h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> لیست تخت فعلی یا گروه‌بندی موضوعی.</li>
+        <li><b>انتخاب‌شده:</b> گروه‌بندی در چهار بخش فروشگاه/سفارش‌ها/محتوا/سیستم.</li>
+        <li><b>دلیل:</b> با ۱۴ ورودی، لیست تخت طولانی و بی‌نظم بود؛ گروه‌بندی زمان یافتن را کم می‌کند. ریسک: نیاز به استایل <code>.nav-header</code> که در تم اضافه شد.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۵. مراحل انجام کار</h2>
+    <ol>
+        <li>بررسی ساختار قالب‌ها، CSS پایه و منطق هایلایت منو با ابزارهای Read/Grep.</li>
+        <li>پرسیدن دو تصمیم کلیدی (سبک بصری و محدوده تغییرات) از کاربر.</li>
+        <li>ساخت فایل <code>public/dist/css/admin-theme.css</code> شامل ریست تم، سایدبار تیره، کارت/دکمه/فرم/جدول/آمار/پروفایل.</li>
+        <li>افزودن لینک تم به <code>head.html</code> پس از <code>custom-style.css</code>.</li>
+        <li>بازنویسی <code>sidebar.html</code> با نام/آیکون/گروه‌بندی جدید و حفظ شناسه‌های فعال.</li>
+        <li>بازنویسی <code>navbar.html</code> و حذف پیام/نوتیفیکیشن نمونه، افزودن منوی پروفایل و خروج.</li>
+        <li>اعتبارسنجی با build/vet و تجزیه همه قالب‌ها.</li>
+        <li>تولید این گزارش.</li>
+    </ol>
+    <p>دستورهای اجراشده:</p>
+    <pre><code>go build ./... &amp;&amp; go vet ./...      # BUILD+VET OK
+go run /tmp/opencode/tplcheck/main.go # OK: parsed 79 templates</code></pre>
+</section>
+
+<section>
+    <h2>۶. تغییرات فایل‌ها</h2>
+    <table>
+        <thead>
+            <tr><th>مسیر</th><th>نوع تغییر</th><th>خلاصه</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>public/dist/css/admin-theme.css</code></td><td>افزودن</td><td>تم مدرن: ریست رنگ/پس‌زمینه، سایدبار گرادیانی تیره، کارت/دکمه/فرم/جدول/آمار/پروفایل، اسکرول‌بار و ریسپانسیو.</td></tr>
+            <tr><td><code>templates/layouts/head.html</code></td><td>ویرایش</td><td>افزودن لینک <code>admin-theme.css</code> پس از <code>custom-style.css</code>.</td></tr>
+            <tr><td><code>templates/layouts/sidebar.html</code></td><td>ویرایش</td><td>نام‌های روان‌تر، آیکون‌های بهتر، گروه‌بندی چهاربخشی با <code>nav-header</code>؛ حفظ شناسه‌های <code>ACTIVE_MENU</code>.</td></tr>
+            <tr><td><code>templates/layouts/navbar.html</code></td><td>ویرایش</td><td>حذف پیام/نوتیفیکیشن نمونه، افزودن منوی پروفایل کاربر و لینک خروج.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h2>۷. باگ‌ها و مشکلات برخوردشده</h2>
+    <ul>
+        <li><b>خطای تجزیه قالب در بررسی مستقل:</b> <code>function "hasSuffix" not defined</code>.
+            <br>ریشه: برنامه تست مستقل، توابع سفارشی قالب (<code>hasSuffix</code>، <code>dateValue</code>، <code>sub</code>، <code>stringToUint</code>) را ثبت نکرده بود.
+            <br>رفع: ثبت همان FuncMap در برنامه بررسی. تأیید: <span class="ok">OK: parsed 79 templates</span>.</li>
+        <li><b>خطر هایلایت نشدن منوی فعال:</b> با تغییر نام شناسه‌ها، منطق <code>ActiveAdminMenu</code> نمی‌شناخت. پیشگیری: شناسه‌ها حفظ شدند.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۸. تست و اعتبارسنجی</h2>
+    <table>
+        <thead><tr><th>آیتم</th><th>نتیجه</th></tr></thead>
+        <tbody>
+            <tr><td><code>go build ./...</code></td><td class="ok">موفق</td></tr>
+            <tr><td><code>go vet ./...</code></td><td class="ok">موفق</td></tr>
+            <tr><td>تجزیه ۷۹ قالب HTML با FuncMap کامل</td><td class="ok">موفق (بدون خطا)</td></tr>
+            <tr><td>توازن براکت‌های CSS (open=96 / close=96)</td><td class="ok">متوازن</td></tr>
+        </tbody>
+    </table>
+    <p class="muted">تست یکپارچگی نیاز به <code>TEST_DATABASE_URL</code> و مهاجرت دارد؛ چون این تغییر فقط قالب/CSS است و کد Go را تغییر نداده، همان build/vet و تجزیه قالب کافی است.</p>
+</section>
+
+<section>
+    <h2>۹. نکات آموزشی</h2>
+    <ul>
+        <li>در پروژه‌های مبتنی بر قالب، تغییر ظاهر را تا حد امکان در لایه CSS انجام دهید تا قراردادهای قالب (مثل <code>PRODUCT._id</code> عددی) نشکند.</li>
+        <li>هایلایت منوی فعال به رشته‌های <code>ACTIVE_MENU</code>/<code>ACTIVE_PARENT</code> وابسته است؛ هنگام تغییر منو، این شناسه‌ها را ثابت نگه دارید.</li>
+        <li>با <code>LoadHTMLGlob</code>، قالب‌ها در زمان اجرا تجزیه می‌شوند؛ خطای تابع قالب فقط در رندر ظاهر می‌شود، پس پیش از تغییر، تجزیه کل قالب‌ها را با FuncMap کامل بررسی کنید.</li>
+        <li>برای RTL از ویژگی‌های منطقی (logical properties) و رعایت جهت درگاشت‌های موجود (مثل <code>.sidebar</code>) استفاده کنید.</li>
+        <li>بارگذاری CSS تم پس از فایل پایه، امکان بازنویسی تم بدون تغییر ساختار را می‌دهد (specificity/override).</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۱۰. کارهای باقی‌مانده / ریسک‌ها</h2>
+    <ul>
+        <li>صفحه ورود (<code>admin_login.html</code>) هنوز خام است و از head/navbar استفاده نمی‌کند؛ برای طراحی کامل می‌توان آن را جداگانه بازطراحی کرد.</li>
+        <li>افزودن مسیر خروج اختصاصی ادمین (فعلاً از <code>/logout</code> عمومی استفاده شد).</li>
+        <li>تست رندر واقعی با اجرای سرور و DB برای تأیید چشمی در مرورگر توصیه می‌شود.</li>
+        <li>در صورت ارتقای AdminLTE، سلکتورهای تم باید بازبینی شوند.</li>
+    </ul>
+</section>
+
+<footer>گزارش تولیدشده توسط opencode — ۲۰۲۶-۱۱-۲۹</footer>
+</div>
+</body>
+</html>
