@@ -91,7 +91,29 @@
 
                             </div>
                             <div class="row mt-5">
-
+                                <div class="col-12">
+                                    <div class="section-title text-sm-title title-wide mb-1 no-after-title-wide dt-sl mb-2">
+                                        <h2>آدرس‌ها</h2>
+                                    </div>
+                                    {{if .ADDRESSES}}
+                                        {{range .ADDRESSES}}
+                                            <div class="border rounded p-3 mb-2">
+                                                <b>{{.ReceiverName}}</b> — <span dir="ltr">{{.ReceiverMobile}}</span>
+                                                <div class="text-muted small mt-1">{{.ReceiverAddress}}</div>
+                                                <div class="text-muted small">کد پستی: <span dir="ltr">{{.ReceiverPostalCode}}</span></div>
+                                                <form action="/addresses/{{.ID}}/delete" method="post" class="mt-2"
+                                                      onsubmit="return confirm('این آدرس حذف شود؟')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                                </form>
+                                            </div>
+                                        {{end}}
+                                    {{else}}
+                                        <div class="text-muted">آدرسی ثبت نشده است.</div>
+                                    {{end}}
+                                    <a href="/wishlist" class="btn btn-outline-danger mt-2">
+                                        <i class="fa fa-heart ml-1"></i> علاقه‌مندی‌ها
+                                    </a>
+                                </div>
                             </div>
                         </div>
                         <!-- End Content -->

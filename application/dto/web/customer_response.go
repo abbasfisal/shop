@@ -1,6 +1,8 @@
 package responses
 
 import (
+	"time"
+
 	"shop/domain/entities"
 	"shop/pkg/util"
 )
@@ -11,6 +13,9 @@ type Customer struct {
 	FirstName string
 	LastName  string
 	IsActive  bool
+	Gender    string
+	BirthDate *time.Time
+	Avatar    string
 	Address   Address
 	Cart      Cart
 }
@@ -42,6 +47,9 @@ func ToCustomer(cus entities.Customer) Customer {
 		FirstName: cus.FirstName,
 		LastName:  cus.LastName,
 		IsActive:  cus.Active,
+		Gender:    cus.Gender,
+		BirthDate: cus.BirthDate,
+		Avatar:    cus.Avatar,
 		Address:   toAddress(cus.Address),
 		Cart:      toCart(cus.Carts), // در اینجا اولین سبد خرید مشتری در نظر گرفته می‌شود
 

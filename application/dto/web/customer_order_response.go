@@ -8,8 +8,7 @@ import (
 )
 
 type CustomerOrder struct {
-	//ID                 uint
-	//CustomerID         uint
+	ID                       uint
 	OrderNumber              string
 	PaymentStatus            int
 	TotalOriginalPrice       uint
@@ -23,12 +22,10 @@ type CustomerOrder struct {
 	PrettyGrandTotal         string
 	CreatedAt                time.Time
 	Discount                 uint
-	//OrderNote          string
-	//OrderStatus     uint
-	OrderStatusText string
-	OrderItems      *CustomerOrderItems
-	//Payment         Payment
-	Address *Address
+	OrderStatus              uint
+	OrderStatusText          string
+	OrderItems               *CustomerOrderItems
+	Address                  *Address
 }
 
 type CustomerOrders struct {
@@ -45,8 +42,7 @@ func ToCustomerOrders(ordersList []*entities.Order) *CustomerOrders {
 
 func ToCustomerOrder(o *entities.Order) *CustomerOrder {
 	orderResponse := CustomerOrder{
-		//ID:                 o.ID,
-		//CustomerID:         o.CustomerID,
+		ID:                       o.ID,
 		OrderNumber:              o.OrderNumber,
 		PaymentStatus:            o.PaymentStatus,
 		TotalOriginalPrice:       o.TotalOriginalPrice,
@@ -60,11 +56,10 @@ func ToCustomerOrder(o *entities.Order) *CustomerOrder {
 		PrettyGrandTotal:         util.PrettyPrice(int(o.GrandTotal)),
 		CreatedAt:                o.CreatedAt,
 		Discount:                 o.Discount,
-		//OrderStatus:        o.OrderStatus,
-		//OrderNote:          o.Note,
-		OrderStatusText: CustomerOrderStatusMap(o.OrderStatus),
-		OrderItems:      ToCustomerOrderItems(o.OrderItems),
-		Address:         ToAddress(o.Address),
+		OrderStatus:              o.OrderStatus,
+		OrderStatusText:          CustomerOrderStatusMap(o.OrderStatus),
+		OrderItems:               ToCustomerOrderItems(o.OrderItems),
+		Address:                  ToAddress(o.Address),
 	}
 
 	// بررسی وجود Payment

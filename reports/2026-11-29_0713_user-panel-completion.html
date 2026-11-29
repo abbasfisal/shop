@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تکمیل پنل کاربر (پروفایل، سفارش، علاقه‌مندی، نظر، آدرس، تخفیف)</title>
+<style>
+  :root{--bg:#0f1220;--card:#171a2b;--card2:#1e2238;--line:#2a2f4a;--txt:#e8ebf5;--muted:#9aa3c0;--brand:#6c8cff;--brand2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--chip:#242a44}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1000px 360px at 85% -10%,rgba(108,140,255,.25),transparent),var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:25px} header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  p{color:#d7dcf0} ul,ol{padding-right:22px} li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .callout.warn{border-right-color:var(--warn);background:rgba(245,158,11,.08)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .b-add{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-edit{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>تکمیل پنل کاربر</h1>
+  <p>پروفایل کامل، مدیریت چند آدرس، علاقه‌مندی، نظر/امتیاز، پیگیری/لغو/مرجوعی سفارش، کد تخفیف و مقایسه/مشاهده‌های اخیر</p>
+  <div class="meta"><span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span><span class="chip">Goose Migration</span><span class="chip">Clean Architecture</span></div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>پنل کاربر با یک ماژول <code>account</code> جدید (entity → repository → usecase → handler → route → template) تکمیل شد. موارد پیاده‌شده: پروفایل کامل (جنسیت/تاریخ تولد/تصویر)، مدیریت چند آدرس (لیست/حذف)، علاقه‌مندی (افزودن/حذف/لیست)، ثبت نظر و امتیاز + نمایش در صفحه محصول، لغو سفارش (در انتظار پرداخت) و درخواست مرجوعی (تحویل‌شده)، اعمال/حذف کد تخفیف در سبد، و مقایسه/مشاهده‌های اخیر (سمت کلاینت).</p>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>درخواست اصلی</h2>
+  <div class="callout">«پنل کاربر /profile · /orders رو کامل کن + شکاف‌های پنل کاربر: علاقه‌مندی، ثبت نظر و امتیاز، پیگیری سفارش + لغو + درخواست مرجوعی، مدیریت چند آدرس، اعمال کد تخفیف در سبد، مشاهده‌های اخیر و مقایسه محصول، پروفایل کامل (تاریخ تولد/جنسیت/آواتار) و امنیت»</div>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>داده و معماری</h2>
+  <table>
+    <tr><th>فایل</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>migrations/20261129000001_user_panel_features.sql</code></td><td><span class="badge b-add">Add</span></td><td>ستون‌های پروفایل + جداول <code>wishlists</code>/<code>reviews</code>/<code>coupons</code></td></tr>
+    <tr><td><code>domain/entities/account.go</code>، <code>customer.go</code></td><td><span class="badge b-add">Add</span></td><td>Wishlist/Review/Coupon + فیلدهای پروفایل</td></tr>
+    <tr><td><code>domain/repositories/account_repository_interface.go</code></td><td><span class="badge b-add">Add</span></td><td>اینترفیس ریپازیتوری</td></tr>
+    <tr><td><code>infrastructure/repositories/account/account_repository.go</code></td><td><span class="badge b-add">Add</span></td><td>پیاده‌سازی GORM</td></tr>
+    <tr><td><code>application/usecases/account/account_service.go</code></td><td><span class="badge b-add">Add</span></td><td>منطق wishlist/review/address/coupon/order</td></tr>
+    <tr><td><code>interfaces/http/handlers/web/account_handlers.go</code></td><td><span class="badge b-add">Add</span></td><td>هندلرهای پنل کاربر</td></tr>
+    <tr><td><code>handlers.go</code>، <code>profile_handlers.go</code>، <code>cart_handlers.go</code></td><td><span class="badge b-edit">Edit</span></td><td>تزریق accountSrv + تزریق داده به تمپلیت</td></tr>
+    <tr><td><code>routes/web_routes.go</code></td><td><span class="badge b-edit">Edit</span></td><td>مسیرهای wishlist/reviews/address/coupon/order/compare</td></tr>
+    <tr><td><code>dto/web/customer_response.go</code>، <code>customer_order_response.go</code></td><td><span class="badge b-edit">Edit</span></td><td>افزودن فیلدهای پروفایل و ID/OrderStatus سفارش</td></tr>
+    <tr><td><code>repositories/home/home_repository.go</code>، <code>requests/web/customer_profile_request.go</code></td><td><span class="badge b-edit">Edit</span></td><td>ذخیره جنسیت/تاریخ تولد/آواتار</td></tr>
+    <tr><td><code>templates/site/wishlist.html</code>، <code>compare.html</code></td><td><span class="badge b-add">Add</span></td><td>صفحات علاقه‌مندی و مقایسه</td></tr>
+    <tr><td><code>single_product</code>، <code>customer_profile</code>، <code>customer_edit_profile</code>، <code>customer_order_details</code>، <code>cart</code></td><td><span class="badge b-edit">Edit</span></td><td>بخش‌های نظرات/علاقه‌مندی/آدرس/اقدام سفارش/تخفیف</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>وضعیت هر فیچر</h2>
+  <table>
+    <tr><th>فیچر</th><th>وضعیت</th><th>توضیح</th></tr>
+    <tr><td>پروفایل کامل (جنسیت/تاریخ تولد/آواتار)</td><td><span class="badge b-add">کامل</span></td><td>آواتار به‌صورت «آدرس تصویر» ذخیره می‌شود (آپلود فایل در فاز بعد).</td></tr>
+    <tr><td>چند آدرس</td><td><span class="badge b-add">کامل</span></td><td>نمایش + حذف (افزودن آدرس از قبل بود).</td></tr>
+    <tr><td>علاقه‌مندی</td><td><span class="badge b-add">کامل</span></td><td>افزودن/حذف/لیست.</td></tr>
+    <tr><td>نظر و امتیاز</td><td><span class="badge b-add">کامل</span></td><td>ثبت + میانگین/تعداد + نمایش (پس از تأیید ادمین).</td></tr>
+    <tr><td>لغو سفارش</td><td><span class="badge b-add">کامل</span></td><td>فقط سفارش در انتظار پرداخت.</td></tr>
+    <tr><td>درخواست مرجوعی</td><td><span class="badge b-add">کامل</span></td><td>سفارش تحویل/تکمیل‌شده → در حال بررسی.</td></tr>
+    <tr><td>کد تخفیف در سبد</td><td><span class="badge b-edit">نیمه‌کاره</span></td><td>اعتبارسنجی/ذخیره/نمایش؛ محاسبه نهایی تخفیف در فاکتور در فاز بعد.</td></tr>
+    <tr><td>مشاهده‌های اخیر / مقایسه</td><td><span class="badge b-add">کامل</span></td><td>سمت کلاینت (localStorage) + صفحه مقایسه.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>تست و اعتبارسنجی</h2>
+  <pre>go build ./...   # ✅
+go vet ./...     # ✅
+go test ./...    # ✅ (شامل parse تمپلیت‌ها)
+migrate up       # نیازمند DB (goose)</pre>
+  <div class="callout warn">برای اجرای واقعی، مهاجرت <code>20261129000001</code> باید روی DB اعمال شود (<code>go run . migrate</code>).</div>
+</section>
+
+<section>
+  <h2><span class="num">۶</span>کارهای باقی‌مانده</h2>
+  <ul>
+    <li>اتصال کامل تخفیف به محاسبه فاکتور و ثبت <code>used_count</code> در پرداخت.</li>
+    <li>آپلود واقعی آواتار (فایل) به‌جای آدرس متنی.</li>
+    <li>تأیید/رد نظرات در پنل ادمین (ماژول moderation).</li>
+    <li>نمایش «مشاهده‌های اخیر» در صفحه اصلی.</li>
+  </ul>
+</section>
+
+<footer>گزارش بخش تکمیل پنل کاربر — ۱۴۰۵/۰۹/۰۸</footer>
+</div>
+</body>
+</html>

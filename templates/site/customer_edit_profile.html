@@ -111,6 +111,37 @@
                                                                value="{{if .AUTH.Mobile}}{{.AUTH.Mobile}}{{end}}">
                                                     </div>
                                                 </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="form-row-title">
+                                                        <h3>جنسیت</h3>
+                                                    </div>
+                                                    <div class="form-row">
+                                                        <select class="input-ui pr-2" name="gender">
+                                                            <option value="">انتخاب</option>
+                                                            <option value="male" {{if eq .AUTH.Gender "male"}}selected{{end}}>مرد</option>
+                                                            <option value="female" {{if eq .AUTH.Gender "female"}}selected{{end}}>زن</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="form-row-title">
+                                                        <h3>تاریخ تولد</h3>
+                                                    </div>
+                                                    <div class="form-row">
+                                                        <input type="text" class="input-ui pr-2 jalali-date"
+                                                               name="birth_date" autocomplete="off"
+                                                               value="{{if .AUTH.BirthDate}}{{dateValue .AUTH.BirthDate}}{{end}}">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="form-row-title">
+                                                        <h3>تصویر پروفایل (آدرس)</h3>
+                                                    </div>
+                                                    <div class="form-row">
+                                                        <input type="text" class="input-ui pr-2" name="avatar"
+                                                               dir="ltr" value="{{.AUTH.Avatar}}">
+                                                    </div>
+                                                </div>
                                                 {{/*email*/}}
                                                 {{/*<div class="col-md-6 mb-3">
                                                     <div class="form-row-title">

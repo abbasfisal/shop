@@ -1,6 +1,7 @@
 package routes
 
 import (
+	accountUseCase "shop/application/usecases/account"
 	bannerUseCase "shop/application/usecases/banner"
 	feeUseCase "shop/application/usecases/fee"
 	"shop/application/usecases/home"
@@ -9,6 +10,7 @@ import (
 	"shop/bootstrap"
 	"shop/infrastructure/database/postgres"
 	"shop/infrastructure/events"
+	accountRepository "shop/infrastructure/repositories/account"
 	bannerRepository "shop/infrastructure/repositories/banner"
 	feeRepository "shop/infrastructure/repositories/fee"
 	mysqlRepo "shop/infrastructure/repositories/home"
@@ -43,8 +45,9 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 	siteBannerSrv := siteBannerUseCase.NewSiteBannerService(siteBannerRepository.NewSiteBannerRepository(postgres.Get()))
 	sliderSrv := sliderUseCase.NewProductSliderService(sliderRepository.NewProductSliderRepository(postgres.Get()))
 	feeSrv := feeUseCase.NewFeeRateService(feeRepository.NewFeeRateRepository(postgres.Get()))
+	accountSrv := accountUseCase.NewAccountService(accountRepository.NewAccountRepository(postgres.Get()))
 
-	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, dep)
+	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, accountSrv, dep)
 
 	r.GET("/", publicHdl.HomePage)
 	r.GET("/home2", publicHdl.HomePage2)
@@ -56,6 +59,7 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 
 	r.GET("/tsearch", publicHdl.SearchProductByTypesence) //search product with typesence
 	r.GET("/tsearch/show", publicHdl.ShowTypeSenceForm)   //show typesence html form
+	r.GET("/compare", publicHdl.Compare)                  //client-side product comparison
 
 	publicAuthGrp := r.RouterGroup
 	customerRoute := r.RouterGroup
@@ -89,6 +93,23 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 		//-- orders
 		publicAuthGrp.GET("/orders", publicHdl.ShowOrderList)
 		publicAuthGrp.GET("/orders/detail/:order_number", publicHdl.ShowOrderDetails)
+		publicAuthGrp.POST("/orders/cancel", publicHdl.OrderCancel)
+		publicAuthGrp.POST("/orders/return", publicHdl.OrderReturn)
+
+		//-- wishlist
+		publicAuthGrp.GET("/wishlist", publicHdl.ShowWishlist)
+		publicAuthGrp.POST("/wishlist/add", publicHdl.WishlistAdd)
+		publicAuthGrp.POST("/wishlist/remove", publicHdl.WishlistRemove)
+
+		//-- reviews
+		publicAuthGrp.POST("/reviews", publicHdl.AddReview)
+
+		//-- addresses
+		publicAuthGrp.POST("/addresses/:id/delete", publicHdl.DeleteAddress)
+
+		//-- coupons
+		publicAuthGrp.POST("/coupon/apply", publicHdl.CouponApply)
+		publicAuthGrp.POST("/coupon/remove", publicHdl.CouponRemove)
 
 	}
 

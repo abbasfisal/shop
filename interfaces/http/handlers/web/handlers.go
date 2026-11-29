@@ -16,6 +16,7 @@ import (
 	"gorm.io/gorm"
 
 	responses "shop/application/dto/admin"
+	"shop/application/usecases/account"
 	"shop/application/usecases/banner"
 	"shop/application/usecases/fee"
 	"shop/application/usecases/home"
@@ -36,6 +37,7 @@ type PublicHandler struct {
 	siteBannerSrv *siteBanner.SiteBannerService
 	slidersSrv    *sliders.ProductSliderService
 	feeSrv        *fee.FeeRateService
+	accountSrv    *account.AccountService
 	dep           *bootstrap.Dependencies
 }
 
@@ -45,6 +47,7 @@ func NewPublicHandler(
 	siteBannerSrv *siteBanner.SiteBannerService,
 	slidersSrv *sliders.ProductSliderService,
 	feeSrv *fee.FeeRateService,
+	accountSrv *account.AccountService,
 	dep *bootstrap.Dependencies,
 ) PublicHandler {
 	return PublicHandler{
@@ -53,6 +56,7 @@ func NewPublicHandler(
 		siteBannerSrv: siteBannerSrv,
 		slidersSrv:    slidersSrv,
 		feeSrv:        feeSrv,
+		accountSrv:    accountSrv,
 		dep:           dep,
 	}
 }
@@ -300,6 +304,19 @@ func (p PublicHandler) SingleProduct(c *gin.Context) {
 
 	groups, variantsJSON := buildVariantPickerData(product)
 
+	// reviews + wishlist state (only meaningful for a real product)
+	var productID uint
+	if raw, ok := product["_id"].(string); ok {
+		if id, perr := strconv.ParseUint(raw, 10, 64); perr == nil {
+			productID = uint(id)
+		}
+	}
+	reviews, reviewCount, reviewAvg, _ := p.accountSrv.ReviewList(c, productID)
+	wishlisted := false
+	if customer, authed := helpers.GetAuthUser(c); authed {
+		wishlisted = p.accountSrv.IsWishlisted(c, customer.ID, productID)
+	}
+
 	response.CustomerRender(c, http.StatusFound, "single_product",
 		gin.H{
 			"PRODUCT":         product,
@@ -308,6 +325,11 @@ func (p PublicHandler) SingleProduct(c *gin.Context) {
 			"MEDIA_PATH":      util.GetProductStoragePath(),
 			"VARIANT_GROUPS":  groups,
 			"VARIANTS_JSON":   variantsJSON,
+			// reviews & wishlist
+			"REVIEWS":      reviews,
+			"REVIEW_COUNT": reviewCount,
+			"REVIEW_AVG":   reviewAvg,
+			"WISHLISTED":   wishlisted,
 			// variants of this product already sitting in the cart: the picker
 			// swaps «افزودن به سبد» for «مشاهده سبد خرید» per combination
 			"CART_INVENTORY_IDS_JSON": cartInventoryIDsJSON(c, product),

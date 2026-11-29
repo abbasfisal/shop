@@ -15,9 +15,12 @@ import (
 )
 
 func (p PublicHandler) ShowProfile(c *gin.Context) {
+	cid, _ := currentCustomerID(c)
+	addresses, _ := p.accountSrv.AddressList(c, cid)
 	response.CustomerRender(c, http.StatusFound, "customer_profile", gin.H{
-		"TITLE":  "مدیریت پروفایل",
-		"ACTIVE": "profile",
+		"TITLE":     "مدیریت پروفایل",
+		"ACTIVE":    "profile",
+		"ADDRESSES": addresses,
 	})
 	return
 }

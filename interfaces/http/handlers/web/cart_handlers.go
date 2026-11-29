@@ -50,7 +50,8 @@ func (p PublicHandler) Cart(c *gin.Context) {
 
 	response.CustomerRender(c, 200, "cart",
 		gin.H{
-			"TITLE": "سبد خرید",
+			"TITLE":  "سبد خرید",
+			"COUPON": sessions.GET(c, "coupon_code"),
 		})
 	return
 }

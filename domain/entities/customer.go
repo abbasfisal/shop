@@ -12,6 +12,9 @@ type Customer struct {
 	FirstName string
 	LastName  string
 	Active    bool
+	Gender    string
+	BirthDate *time.Time
+	Avatar    string
 	//Gender    bool //true:male , false:female
 	//DateOfBirth
 

@@ -334,9 +334,18 @@ func (h *HomeRepository) UpdateProfile(c *gin.Context, req *requests.CustomerPro
 		return cErr
 	}
 
-	if uErr := h.dep.DB.Model(&customer).
-		Update("first_name", strings.TrimSpace(req.FirstName)).
-		Update("last_name", strings.TrimSpace(req.LastName)).Error; uErr != nil {
+	updates := map[string]interface{}{
+		"first_name": strings.TrimSpace(req.FirstName),
+		"last_name":  strings.TrimSpace(req.LastName),
+		"gender":     strings.TrimSpace(req.Gender),
+		"avatar":     strings.TrimSpace(req.Avatar),
+	}
+	if req.BirthDate != "" {
+		if t, perr := time.Parse("2006-01-02", req.BirthDate); perr == nil {
+			updates["birth_date"] = t
+		}
+	}
+	if uErr := h.dep.DB.Model(&customer).Updates(updates).Error; uErr != nil {
 		return uErr
 	}
 

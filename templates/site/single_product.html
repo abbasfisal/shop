@@ -368,6 +368,14 @@
                                                             <span class="btn-add-to-cart-txt">ناموجود</span>
                                                         </div>
                                                         {{end}}
+                                                        <form action="{{if .WISHLISTED}}/wishlist/remove{{else}}/wishlist/add{{end}}"
+                                                              method="post" class="mt-2">
+                                                            <input type="hidden" name="product_id" value="{{.PRODUCT._id}}">
+                                                            <button type="submit" class="btn btn-outline-danger btn-block">
+                                                                <i class="fa {{if .WISHLISTED}}fa-heart{{else}}fa-heart-o{{end}} ml-1"></i>
+                                                                {{if .WISHLISTED}}حذف از علاقه‌مندی{{else}}افزودن به علاقه‌مندی{{end}}
+                                                            </button>
+                                                        </form>
                                                     </div>
                                                 </nav>
                                             </div>
@@ -582,6 +590,64 @@
                         <!-- End tabs -->
                     </div>
                     <!-- End Product -->
+                    <!-- Start Reviews -->
+                    <section class="dt-sl mb-5" id="reviews">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="section-title text-sm-title title-wide no-after-title-wide">
+                                    <h2>نظرات و امتیازها</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-4 mb-3">
+                                <div class="border rounded p-3 text-center">
+                                    <div style="font-size:2.2rem;font-weight:800;color:#f59e0b">
+                                        {{printf "%.1f" .REVIEW_AVG}}
+                                    </div>
+                                    <div class="text-muted">از {{.REVIEW_COUNT}} نظر</div>
+                                </div>
+                                {{if .AUTH}}
+                                    <form action="/reviews" method="post" class="border rounded p-3 mt-3">
+                                        <input type="hidden" name="product_id" value="{{.PRODUCT._id}}">
+                                        <div class="form-group">
+                                            <label>امتیاز</label>
+                                            <select name="rating" class="form-control">
+                                                <option value="5">★★★★★</option>
+                                                <option value="4">★★★★</option>
+                                                <option value="3">★★★</option>
+                                                <option value="2">★★</option>
+                                                <option value="1">★</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>متن نظر</label>
+                                            <textarea name="comment" class="form-control" rows="3"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-block">ثبت نظر</button>
+                                    </form>
+                                {{else}}
+                                    <div class="text-muted mt-3">
+                                        برای ثبت نظر <a href="/login">وارد شوید</a>.
+                                    </div>
+                                {{end}}
+                            </div>
+                            <div class="col-lg-8">
+                                {{if .REVIEWS}}
+                                    {{range .REVIEWS}}
+                                        <div class="border rounded p-3 mb-2">
+                                            <div class="text-warning">امتیاز: {{.Rating}} از ۵</div>
+                                            <div class="small text-muted">{{dateValue .CreatedAt}}</div>
+                                            <div class="mt-1">{{.Comment}}</div>
+                                        </div>
+                                    {{end}}
+                                {{else}}
+                                    <div class="text-center text-muted p-4">هنوز نظری ثبت نشده است.</div>
+                                {{end}}
+                            </div>
+                        </div>
+                    </section>
+                    <!-- End Reviews -->
                     <!-- Start Product-Slider -->
                     {{if .RECOMMENDATIONS}}
                         <section class="slider-section dt-sl mb-5">
@@ -947,6 +1013,41 @@
     <script src="/assets/shop/js/mylink/my-link.js"></script>
     <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
     <script src="/assets/shop/js/tseaerch/tsearch_small.js"></script>
+    <!-- recently viewed + compare (client-side) -->
+    <div id="compareBar" class="position-fixed"
+         style="left:16px;bottom:16px;z-index:1200;display:none">
+        <a href="/compare" class="btn btn-dark shadow">
+            <i class="fa fa-balance-scale ml-1"></i> مقایسه (<span id="cmpCount">0</span>)
+        </a>
+    </div>
+    <script>
+        (function () {
+            var CMP = 'cmp_products', RV = 'rv_products';
+            var current = {
+                id: '{{.PRODUCT._id}}',
+                title: '{{.PRODUCT.product.Title}}',
+                sku: '{{.PRODUCT.product.Sku}}',
+                price: '{{.PRODUCT.product.SalePrice}}',
+                url: window.location.href
+            };
+            function load(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
+            function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+            function updateBar() {
+                var n = load(CMP).length;
+                var bar = document.getElementById('compareBar');
+                document.getElementById('cmpCount').textContent = n;
+                bar.style.display = n > 0 ? 'block' : 'none';
+            }
+            // recently viewed (dedupe by id, newest first, cap 20)
+            var rv = load(RV).filter(function (p) { return String(p.id) !== String(current.id); });
+            rv.unshift(current); save(RV, rv.slice(0, 20));
+            // compare toggle
+            var cmp = load(CMP);
+            var exists = cmp.some(function (p) { return String(p.id) === String(current.id); });
+            if (!exists && cmp.length < 4) { cmp.push(current); save(CMP, cmp); }
+            updateBar();
+        })();
+    </script>
     </body>
     </html>
 {{end}}

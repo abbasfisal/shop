@@ -43,6 +43,27 @@
         <main class="main-content dt-sl mb-3">
             <div class="container main-container">
 
+                <div class="border rounded p-3 mb-3 bg-white">
+                    {{if .COUPON}}
+                        <div class="d-flex align-items-center">
+                            <span class="ml-2">کد تخفیف اعمال‌شده:</span>
+                            <span class="badge badge-success" dir="ltr">{{.COUPON}}</span>
+                            <form action="/coupon/remove" method="post" class="mr-auto">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">حذف کد</button>
+                            </form>
+                        </div>
+                    {{else}}
+                        <form action="/coupon/apply" method="post" class="form-row align-items-center">
+                            <div class="col-md-6 mb-2 mb-md-0">
+                                <input type="text" name="code" class="form-control" dir="ltr"
+                                       placeholder="کد تخفیف">
+                            </div>
+                            <div class="col-md-auto">
+                                <button type="submit" class="btn btn-primary">اعمال کد</button>
+                            </div>
+                        </form>
+                    {{end}}
+                </div>
 
                 <div class="row mx-0 ">
                     {{if .MESSAGE}}

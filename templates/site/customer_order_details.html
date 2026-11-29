@@ -101,6 +101,24 @@
                                                 <span class="title border-info">وضعیت سفارش:</span>
                                                 <span class="value  p-2" style="border: 1px solid skyblue;border-radius: 20px; ">{{.DATA.OrderStatusText}}</span>
                                             </div>
+                                            {{if eq .DATA.OrderStatus 0}}
+                                                <div class="col-md-6 col-sm-12">
+                                                    <form action="/orders/cancel" method="post"
+                                                          onsubmit="return confirm('سفارش لغو شود؟')">
+                                                        <input type="hidden" name="order_id" value="{{.DATA.ID}}">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">لغو سفارش</button>
+                                                    </form>
+                                                </div>
+                                            {{end}}
+                                            {{if or (eq .DATA.OrderStatus 7) (eq .DATA.OrderStatus 9)}}
+                                                <div class="col-md-6 col-sm-12">
+                                                    <form action="/orders/return" method="post"
+                                                          onsubmit="return confirm('درخواست مرجوعی ثبت شود؟')">
+                                                        <input type="hidden" name="order_id" value="{{.DATA.ID}}">
+                                                        <button type="submit" class="btn btn-sm btn-outline-warning">درخواست مرجوعی</button>
+                                                    </form>
+                                                </div>
+                                            {{end}}
 
                                             <div class="col-md-6 col-sm-12">
                                                 <span class="title">جمع اقلام:</span>
