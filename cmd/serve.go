@@ -79,18 +79,30 @@ func RunHttpServer(ctx context.Context, dependencies *bootstrap.Dependencies, em
 	r.SetFuncMap(template.FuncMap{
 		"stringToUint": util.StringToUint,
 		"hasSuffix":    util.HasSuffix,
-		// dateValue formats a *time.Time for <input type="date"> (YYYY-MM-DD)
-		// sub: small integer subtraction for template counters
+		// sub/add: small integer arithmetic for template counters
 		"sub": func(a, b interface{}) int {
 			ai, _ := a.(int)
 			bi, _ := b.(int)
 			return ai - bi
 		},
-		"dateValue": func(t *time.Time) string {
-			if t == nil {
+		"add": func(a, b interface{}) int {
+			ai, _ := a.(int)
+			bi, _ := b.(int)
+			return ai + bi
+		},
+		// dateValue formats a time.Time / *time.Time for <input type="date"> (YYYY-MM-DD)
+		"dateValue": func(v interface{}) string {
+			switch t := v.(type) {
+			case time.Time:
+				return t.Format("2006-01-02")
+			case *time.Time:
+				if t == nil {
+					return ""
+				}
+				return t.Format("2006-01-02")
+			default:
 				return ""
 			}
-			return t.Format("2006-01-02")
 		},
 	})
 	setupSessions(r)

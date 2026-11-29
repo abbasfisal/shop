@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داشبورد حرفه‌ای و کامل پنل ادمین</title>
+<style>
+  :root{--bg:#0f1220;--card:#171a2b;--card2:#1e2238;--line:#2a2f4a;--txt:#e8ebf5;--muted:#9aa3c0;--brand:#6c8cff;--brand2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--chip:#242a44}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1000px 360px at 85% -10%,rgba(108,140,255,.25),transparent),var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:25px} header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  p{color:#d7dcf0} ul,ol{padding-right:22px} li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .b-add{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-edit{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>داشبورد حرفه‌ای و کامل پنل ادمین</h1>
+  <p>تبدیل داشبورد مبتدی به یک داشبورد مدیریتی کامل: KPI، نمودار فروش ۷ روز، پرفروش‌ها، کم‌موجودی‌ها، پرداخت‌ها و جدول‌های سفارش/مشتری</p>
+  <div class="meta"><span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span><span class="chip">PostgreSQL · GORM Raw</span><span class="chip">RTL</span></div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>داشبورد از حالت «مبتدی» به یک داشبورد حرفه‌ای ارتقا یافت. بک‌اند گسترش یافت علاوه بر فروش امروز/ماه/کل، تعداد سفارش امروز/معلق/در حال پردازش/ارسال‌شده، تعداد مشتری/محصول، کالای کم‌موجود، گزارش پرداخت موفق/ناموفق، <b>نمودار فروش ۷ روز اخیر</b>، <b>پرفروش‌ترین محصولات</b>، <b>آخرین سفارش‌ها</b>، <b>جدیدترین مشتریان</b> و <b>لیست کم‌موجودی‌ها</b> را محاسبه کند. فرانت با کارت‌های KPI، نمودار میله‌ای CSS و جدول‌های حرفه‌ای بازنویسی شد.</p>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>درخواست اصلی</h2>
+  <div class="callout">«داشبورد ... حرفه‌ای‌تر بشه چون نوشته بودی مبتدی حالا همه‌چی دست تو و کامل‌ترین رو به من بده: فروش امروز/ماه/کل، سفارش امروز، سفارش معلق، تعداد مشتری/محصول، پرداخت موفق/ناموفق، ۱۰ سفارش آخر، ۱۰ مشتری جدید»</div>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>تغییرات</h2>
+  <table>
+    <tr><th>فایل</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>domain/entities/dashboard.go</code></td><td><span class="badge b-edit">Edit</span></td><td>افزودن فیلدهای جدید (Processing/Shipped/TotalCustomers/TotalProducts/LowStockCount) + <code>SalesPoint</code>/<code>TopProduct</code> + <code>Height</code> نمودار</td></tr>
+    <tr><td><code>infrastructure/repositories/dashboard/dashboard_repository.go</code></td><td><span class="badge b-edit">Edit</span></td><td>کوئری‌های جدید: نمودار ۷ روز (generate_series)، پرفروش‌ها، کم‌موجودی، شمارنده‌ها، گزارش پرداخت</td></tr>
+    <tr><td><code>templates/admin/admin_home.html</code></td><td><span class="badge b-edit">Edit</span></td><td>بازنویسی حرفه‌ای: KPI، نمودار، جدول‌ها، لینک‌های واقعی</td></tr>
+    <tr><td><code>cmd/serve.go</code></td><td><span class="badge b-edit">Edit</span></td><td>افزودن تابع <code>add</code> و ارتقای <code>dateValue</code> به <code>interface{}</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>نکات فنی</h2>
+  <ul>
+    <li>ارتفاع میله‌های نمودار در بک‌اند محاسبه می‌شود (<code>Height</code> صدکری) تا تمپلیت به تقسیم نیاز نداشته باشد.</li>
+    <li>وضعیت‌های فروش در یک ثابت <code>soldStatuses</code> متمرکز شده تا همه‌ی کوئری‌ها یکدست باشند.</li>
+    <li>کم‌موجودی از <code>product_inventories</code> با آستانه‌ی ۵ محاسبه می‌شود.</li>
+    <li><code>dateValue</code> اکنون هم <code>time.Time</code> و هم <code>*time.Time</code> را می‌پذیرد (سازگاری با صفحات دیگر).</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>تست و اعتبارسنجی</h2>
+  <pre>go build ./...                 # ✅
+go test -run TestTemplatesParse . # ✅
+(نیازمند DB برای تست کوئری‌ها: TEST_DATABASE_URL)</pre>
+</section>
+
+<footer>گزارش بخش داشبورد — ۱۴۰۵/۰۹/۰۸</footer>
+</div>
+</body>
+</html>
