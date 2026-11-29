@@ -47,11 +47,13 @@ func (p PublicHandler) AddToCart(c *gin.Context) {
 }
 
 func (p PublicHandler) Cart(c *gin.Context) {
-
+	code, discount, freeShipping := p.couponView(c)
 	response.CustomerRender(c, 200, "cart",
 		gin.H{
-			"TITLE":  "سبد خرید",
-			"COUPON": sessions.GET(c, "coupon_code"),
+			"TITLE":                "سبد خرید",
+			"COUPON":               code,
+			"COUPON_DISCOUNT":      discount,
+			"COUPON_FREE_SHIPPING": freeShipping,
 		})
 	return
 }

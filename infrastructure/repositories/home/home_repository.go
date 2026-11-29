@@ -857,7 +857,7 @@ func lockVariantForUpdate(tx *gorm.DB, ctx context.Context, productID, inventory
 	return &variant, nil
 }
 
-func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context) (orderModel *entities.Order, inventoryID uint, GenerateOrderErr error) {
+func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, couponID uint, couponCode string, freeShipping bool) (orderModel *entities.Order, inventoryID uint, GenerateOrderErr error) {
 	customer, ok := helpers.GetAuthUser(c)
 	if !ok {
 		return nil, inventoryID, errors.New(domain_err.SomethingWrongHappened)
@@ -900,6 +900,18 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context) (orderModel *enti
 	shippingFee, packagingFee, grandTotal, shippingFree := entities.QuoteOrderFees(
 		customer.Cart.CartItem.TotalSalePrice, shipRate, packRate)
 
+	// apply coupon: free shipping waives the shipping fee, then the discount
+	// is subtracted from the grand total (never below zero).
+	if freeShipping {
+		shippingFee = 0
+		shippingFree = true
+		grandTotal = customer.Cart.CartItem.TotalSalePrice + packagingFee
+	}
+	if discount > grandTotal {
+		discount = grandTotal
+	}
+	grandTotal -= discount
+
 	// prepare order entity
 	order := entities.Order{
 		CustomerID:         customer.ID,
@@ -907,7 +919,7 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context) (orderModel *enti
 		PaymentStatus:      entities.PaymentPending, //pending
 		TotalOriginalPrice: customer.Cart.CartItem.TotalOriginalPrice,
 		TotalSalePrice:     customer.Cart.CartItem.TotalSalePrice,
-		Discount:           0,
+		Discount:           discount,
 		OrderStatus:        entities.OrderPending, //pending
 		Address:            string(addressJson),
 
@@ -915,6 +927,9 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context) (orderModel *enti
 		PackagingFee: packagingFee,
 		ShippingFree: shippingFree,
 		GrandTotal:   grandTotal,
+
+		CouponID:   couponID,
+		CouponCode: couponCode,
 	}
 
 	// store order in db
@@ -1017,6 +1032,25 @@ func (h *HomeRepository) OrderPaidSuccessfully(c *gin.Context, order *entities.O
 		if updatePayment := tx.Save(&order.Payment).Error; updatePayment != nil {
 			tx.Rollback()
 			return order, false, domain_err.New(updatePayment.Error(), domain_err.UpdatePaymentFaileds, domain_err.UpdatePaymentFailed)
+		}
+
+		// record coupon redemption exactly once (on successful payment)
+		if order.CouponID > 0 {
+			usage := entities.CouponUsage{
+				CouponID:       order.CouponID,
+				CustomerID:     order.CustomerID,
+				OrderID:        order.ID,
+				DiscountAmount: int64(order.Discount),
+			}
+			if usageErr := tx.Create(&usage).Error; usageErr != nil {
+				tx.Rollback()
+				return order, false, domain_err.New(usageErr.Error(), domain_err.UpdateOrderFaileds, domain_err.UpdateOrderFailed)
+			}
+			if incErr := tx.Model(&entities.Coupon{}).Where("id = ?", order.CouponID).
+				UpdateColumn("used_count", gorm.Expr("used_count + 1")).Error; incErr != nil {
+				tx.Rollback()
+				return order, false, domain_err.New(incErr.Error(), domain_err.UpdateOrderFaileds, domain_err.UpdateOrderFailed)
+			}
 		}
 
 	} else {

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیستم جامع کد تخفیف (کوپن)</title>
+<style>
+  :root{--bg:#0f1220;--card:#171a2b;--card2:#1e2238;--line:#2a2f4a;--txt:#e8ebf5;--muted:#9aa3c0;--brand:#6c8cff;--brand2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--chip:#242a44}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1000px 360px at 85% -10%,rgba(108,140,255,.25),transparent),var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:25px} header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  p{color:#d7dcf0} ul,ol{padding-right:22px} li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-family:ui-monospace,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .callout.warn{border-right-color:var(--warn);background:rgba(245,158,11,.08)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .b-add{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-edit{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:820px){.g2{grid-template-columns:1fr}}
+  .panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>سیستم جامع کد تخفیف (کوپن)</h1>
+  <p>انواع مختلف کوپن، شروط متنوع، مدیریت کامل در ادمین، اعمال در سبد و لحاظ در سفارش/پرداخت — بدون باگ</p>
+  <div class="meta"><span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span><span class="chip">Go · Gin · PostgreSQL</span><span class="chip">مهاجرت 20261129000002</span></div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>یک موتور کوپن کامل پیاده شد: <b>سه نوع</b> (درصد، مبلغ ثابت، ارسال رایگان)، <b>شروط</b> (حداقل مبلغ، سقف تخفیف، سقف دفعات کل/هر مشتری، فقط سفارش اول، بازه اعتبار، دامنه محصول/دسته/برند)، <b>مدیریت ادمین</b> (ایجاد/ویرایش/فعال-غیرفعال/حذف)، <b>سبد خرید</b> (اعمال/حذف + نمایش تخفیف واقعی)، و <b>سفارش/پرداخت</b> (لحاظ تخفیف در مبلغ نهایی و ثبت مصرف فقط پس از پرداخت موفق).</p>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>انواع و شروط</h2>
+  <div class="grid g2">
+    <div class="panel"><h3>انواع</h3><ul>
+      <li><b>percent</b> — درصدی، با سقف اختیاری <code>max_discount</code></li>
+      <li><b>fixed</b> — مبلغ ثابت تومان</li>
+      <li><b>free_shipping</b> — حذف هزینه ارسال</li>
+    </ul></div>
+    <div class="panel"><h3>شروط</h3><ul>
+      <li>حداقل مبلغ سفارش (<code>min_order_amount</code>)</li>
+      <li>سقف کل دفعات + سقف هر مشتری</li>
+      <li>فقط سفارش اول مشتری</li>
+      <li>بازه اعتبار (شروع/پایان)</li>
+      <li>دامنه: همه / محصول / دسته / برند</li>
+      <li>فعال/غیرفعال</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>جریان کار</h2>
+  <div class="callout ok">
+    ادمین کوپن می‌سازد → مشتری در سبد کد را اعمال می‌کند (اعتبارسنجی با مبلغ واقعی سبد) → در <code>GenerateOrderFromCart</code> تخفیف از مبلغ نهایی کم می‌شود و <code>order.discount/coupon_id</code> ذخیره می‌شود → در پرداخت موفق، <code>coupon_usages</code> ثبت و <code>used_count</code> +۱ می‌شود (اتمیک با تراکنش پرداخت).
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>تغییرات</h2>
+  <table>
+    <tr><th>فایل</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>migrations/20261129000002_coupon_engine.sql</code></td><td><span class="badge b-add">Add</span></td><td>ستون‌های جدید coupons + جداول coupon_scopes/coupon_usages + coupon_id/code در orders</td></tr>
+    <tr><td><code>domain/entities/coupon.go</code></td><td><span class="badge b-add">Add</span></td><td>Coupon/CouponScope/CouponUsage</td></tr>
+    <tr><td><code>domain/entities/order.go</code></td><td><span class="badge b-edit">Edit</span></td><td>CouponID/CouponCode</td></tr>
+    <tr><td><code>infrastructure/repositories/account/account_repository.go</code></td><td><span class="badge b-edit">Edit</span></td><td>CRUD + scope + usage + CouponCovers (IN)</td></tr>
+    <tr><td><code>application/usecases/account/account_service.go</code></td><td><span class="badge b-edit">Edit</span></td><td>CouponContext + CouponValidate + CRUD</td></tr>
+    <tr><td><code>home_service.go</code> / <code>home_repository.go</code></td><td><span class="badge b-edit">Edit</span></td><td>محاسبه تخفیف و لحاظ در GrandTotal + ثبت مصرف در پرداخت موفق</td></tr>
+    <tr><td><code>handlers/admin/coupon_handler.go</code> + <code>coupon_request.go</code></td><td><span class="badge b-add">Add</span></td><td>مدیریت ادمین</td></tr>
+    <tr><td><code>routes/admin_routes.go</code> / <code>web_routes.go</code></td><td><span class="badge b-edit">Edit</span></td><td>مسیرهای ادمین + تزریق accountSrv</td></tr>
+    <tr><td><code>handlers/web/account_handlers.go</code> / <code>cart_handlers.go</code></td><td><span class="badge b-edit">Edit</span></td><td>اعمال/حذف کوپن با مبلغ واقعی + نمایش دقیق</td></tr>
+    <tr><td><code>templates/admin/admin_index_coupon.html</code>، <code>admin_coupon_form.html</code></td><td><span class="badge b-add">Add</span></td><td>صفحات ادمین</td></tr>
+    <tr><td><code>sidebar.html</code>، <code>cart.html</code>، <code>customer_order_details.html</code></td><td><span class="badge b-edit">Edit</span></td><td>منو + نمایش تخفیف</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>تست و اعتبارسنجی</h2>
+  <pre>go build ./...   # ✅
+go vet ./...     # ✅
+go test ./...    # ✅
+go run . migrate # ✅ (20261129000002)
+psql ( کوئری‌های scope/usage ) # ✅</pre>
+</section>
+
+<section>
+  <h2><span class="num">۶</span>نکات و ریسک‌ها</h2>
+  <ul>
+    <li>ثبت مصرف فقط در پرداخت موفق انجام می‌شود (اتمیک)؛ پرداخت ناموفق سهمیه را مصرف نمی‌کند.</li>
+    <li>تخفیف هرگز از صفر کمتر نمی‌شود؛ ارسال رایگان فقط هزینه ارسال را صفر می‌کند.</li>
+    <li>نمایش تخفیف در سبد با مبلغ فعلی سبد بازمحاسبه می‌شود (نه مقدار ذخیره‌شده).</li>
+    <li>آپلود/تصویر کوپن و کوپن چندمرحله‌ای (stacking) در این نسخه پشتیبانی نمی‌شود.</li>
+  </ul>
+</section>
+
+<footer>گزارش سیستم کوپن — ۱۴۰۵/۰۹/۰۸</footer>
+</div>
+</body>
+</html>

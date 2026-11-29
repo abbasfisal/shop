@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"shop/application/usecases/attribute"
+	accountUseCase "shop/application/usecases/account"
 	attributeValue "shop/application/usecases/attribute_value"
 	"shop/application/usecases/auth"
 	"shop/application/usecases/banner"
@@ -19,6 +20,7 @@ import (
 	siteBanner "shop/application/usecases/site_banner"
 	"shop/bootstrap"
 	"shop/infrastructure/database/postgres"
+	accountRepository "shop/infrastructure/repositories/account"
 	attributeRepository "shop/infrastructure/repositories/attribute"
 	attributeValueRepository "shop/infrastructure/repositories/attribute_value"
 	authRepository "shop/infrastructure/repositories/auth"
@@ -77,8 +79,9 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 	sliderSrv := sliders.NewProductSliderService(sliderRepository.NewProductSliderRepository(postgres.Get()))
 
 	feeSrv := fee.NewFeeRateService(feeRepository.NewFeeRateRepository(postgres.Get()))
+	accountSrv := accountUseCase.NewAccountService(accountRepository.NewAccountRepository(postgres.Get()))
 
-	adminHlr := AdminHandler.NewAdminHandler(authSrv, categorySrv, productSrv, attributeSrv, attributeValueSrv, brandSrv, customerSrv, orderSrv, feeSrv, dashboardSrv, bannerSrv, siteBannerSrv, sliderSrv, dep)
+	adminHlr := AdminHandler.NewAdminHandler(authSrv, categorySrv, productSrv, attributeSrv, attributeValueSrv, brandSrv, customerSrv, orderSrv, feeSrv, dashboardSrv, bannerSrv, siteBannerSrv, sliderSrv, accountSrv, dep)
 
 	// rate limiter
 	limiter := middleware.NewRateLimiter(rate.Every(time.Minute), 5)
@@ -188,6 +191,15 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.POST("/admins/customers/:id", adminHlr.UpdateCustomer)
 		authGrp.POST("/admins/customers/:id/toggle", adminHlr.ToggleCustomer)
 		authGrp.POST("/admins/customers/:id/delete", adminHlr.DeleteCustomer)
+
+		// coupons
+		authGrp.GET("/admins/coupons", adminHlr.IndexCoupons)
+		authGrp.GET("/admins/coupons/create", adminHlr.CreateCoupon)
+		authGrp.POST("/admins/coupons", adminHlr.StoreCoupon)
+		authGrp.GET("/admins/coupons/:id/edit", adminHlr.EditCoupon)
+		authGrp.POST("/admins/coupons/:id", adminHlr.UpdateCoupon)
+		authGrp.POST("/admins/coupons/:id/toggle", adminHlr.ToggleCoupon)
+		authGrp.POST("/admins/coupons/:id/delete", adminHlr.DeleteCoupon)
 
 		//order fees (shipping / packaging tariffs)
 		feesGrp := authGrp.Group("/admins/fees")

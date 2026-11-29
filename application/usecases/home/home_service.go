@@ -9,6 +9,7 @@ import (
 	"os"
 	"shop/application/dto/admin"
 	CustomerRes "shop/application/dto/web"
+	"shop/application/usecases/account"
 	"shop/bootstrap"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
@@ -27,15 +28,17 @@ import (
 )
 
 type HomeService struct {
-	dep  *bootstrap.Dependencies
-	repo repositories.HomeRepositoryInterface
+	dep        *bootstrap.Dependencies
+	repo       repositories.HomeRepositoryInterface
+	accountSrv *account.AccountService
 }
 
-func NewHomeService(dep *bootstrap.Dependencies, repo repositories.HomeRepositoryInterface, eventManager *events.EventManager) HomeServiceInterface {
+func NewHomeService(dep *bootstrap.Dependencies, repo repositories.HomeRepositoryInterface, accountSrv *account.AccountService, eventManager *events.EventManager) HomeServiceInterface {
 
 	return &HomeService{
-		dep:  dep,
-		repo: repo,
+		dep:        dep,
+		repo:       repo,
+		accountSrv: accountSrv,
 	}
 }
 
@@ -299,8 +302,35 @@ func (h *HomeService) StoreAddress(c *gin.Context, req *requests.StoreAddressReq
 // ProcessOrderPayment convert cart to order and remove cart
 func (h *HomeService) ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinpal) (*entities.Order, *entities.Payment, uint, error) {
 
+	customer, _ := helpers.GetAuthUser(c)
+
+	// resolve the coupon (if any) against the real cart total
+	var discount uint
+	var couponID uint
+	var couponCode string
+	freeShipping := false
+	if code := sessions.GET(c, "coupon_code"); code != "" && h.accountSrv != nil {
+		itemsTotal := int64(customer.Cart.CartItem.TotalSalePrice)
+		productIDs := make([]uint, 0, len(customer.Cart.CartItem.Data))
+		for _, it := range customer.Cart.CartItem.Data {
+			productIDs = append(productIDs, it.ProductID)
+		}
+		ctx := account.CouponContext{
+			ItemsTotal:   itemsTotal,
+			CustomerID:   customer.ID,
+			ProductIDs:   productIDs,
+			IsFirstOrder: h.accountSrv.CustomerOrderCount(c, customer.ID) == 0,
+		}
+		if coupon, d, fs, cerr := h.accountSrv.CouponValidate(c, code, ctx); cerr.Code == 0 {
+			discount = uint(d)
+			couponID = coupon.ID
+			couponCode = coupon.Code
+			freeShipping = fs
+		}
+	}
+
 	t := time.Now()
-	order, inventoryID, err := h.repo.GenerateOrderFromCart(c)
+	order, inventoryID, err := h.repo.GenerateOrderFromCart(c, discount, couponID, couponCode, freeShipping)
 	s := time.Since(t)
 	fmt.Println("time left : ", s)
 
@@ -311,7 +341,6 @@ func (h *HomeService) ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinp
 		return nil, nil, 0, domain_err.InternalServerErr
 	}
 
-	customer, _ := helpers.GetAuthUser(c)
 	description := "order id :" + order.OrderNumber
 
 	//paymentURL, authority, statusCode, zarinErr := zarin.NewPaymentRequest(int(order.TotalSalePrice), "http://vivify.ir/checkout/payment/verify", description, "", customer.Mobile)

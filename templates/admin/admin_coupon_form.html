@@ -1,0 +1,130 @@
+{{define "admin_coupon_form"}}
+    {{template "head" .}}
+    {{template "navbar" .}}
+    {{template "sidebar" .}}
+
+    <div class="content-wrapper">
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6"><h1 class="m-0 text-dark">{{.TITLE}}</h1></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container-fluid">
+                {{if .MESSAGE}}<div class="alert alert-info py-2">{{.MESSAGE}}</div>{{end}}
+                <div class="row">
+                    <div class="col-lg-10">
+                        <div class="card">
+                            <div class="card-header"><h3 class="card-title mb-0">اطلاعات کد تخفیف</h3></div>
+                            <form action="{{if .IS_EDIT}}/admins/coupons/{{.COUPON.ID}}{{else}}/admins/coupons{{end}}" method="post">
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="col-md-4 form-group">
+                                            <label>کد *</label>
+                                            <input type="text" name="code" class="form-control" dir="ltr" required
+                                                   value="{{if .COUPON}}{{.COUPON.Code}}{{end}}">
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>نوع *</label>
+                                            <select name="type" class="form-control">
+                                                <option value="percent" {{if .COUPON}}{{if eq .COUPON.Type "percent"}}selected{{end}}{{end}}>درصد</option>
+                                                <option value="fixed" {{if .COUPON}}{{if eq .COUPON.Type "fixed"}}selected{{end}}{{end}}>مبلغ ثابت</option>
+                                                <option value="free_shipping" {{if .COUPON}}{{if eq .COUPON.Type "free_shipping"}}selected{{end}}{{end}}>ارسال رایگان</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>مقدار (درصد یا تومان)</label>
+                                            <input type="number" min="0" name="value" class="form-control"
+                                                   value="{{if .COUPON}}{{.COUPON.Value}}{{end}}">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="col-md-4 form-group">
+                                            <label>سقف تخفیف (تومان، اختیاری)</label>
+                                            <input type="number" min="0" name="max_discount" class="form-control"
+                                                   value="{{if .COUPON}}{{.COUPON.MaxDiscount}}{{end}}">
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>حداقل مبلغ سفارش (تومان)</label>
+                                            <input type="number" min="0" name="min_order_amount" class="form-control"
+                                                   value="{{if .COUPON}}{{.COUPON.MinOrderAmount}}{{end}}">
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>سقف کل دفعات (۰ = نامحدود)</label>
+                                            <input type="number" min="0" name="max_uses" class="form-control"
+                                                   value="{{if .COUPON}}{{.COUPON.MaxUses}}{{end}}">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="col-md-4 form-group">
+                                            <label>سقف دفعات هر مشتری (۰ = نامحدود)</label>
+                                            <input type="number" min="0" name="max_uses_per_customer" class="form-control"
+                                                   value="{{if .COUPON}}{{.COUPON.MaxUsesPerCustomer}}{{end}}">
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>تاریخ شروع (اختیاری)</label>
+                                            <input type="text" class="form-control jalali-date" name="starts_at" autocomplete="off"
+                                                   value="{{if .COUPON}}{{if .COUPON.StartsAt}}{{dateValue .COUPON.StartsAt}}{{end}}{{end}}">
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>تاریخ پایان (اختیاری)</label>
+                                            <input type="text" class="form-control jalali-date" name="ends_at" autocomplete="off"
+                                                   value="{{if .COUPON}}{{if .COUPON.EndsAt}}{{dateValue .COUPON.EndsAt}}{{end}}{{end}}">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="col-md-4 form-group">
+                                            <label>دامنه</label>
+                                            <select name="scope_type" class="form-control">
+                                                <option value="all" {{if .COUPON}}{{if eq .COUPON.ScopeType "all"}}selected{{end}}{{else}}selected{{end}}>همه محصولات</option>
+                                                <option value="product" {{if .COUPON}}{{if eq .COUPON.ScopeType "product"}}selected{{end}}{{end}}>محصولات خاص</option>
+                                                <option value="category" {{if .COUPON}}{{if eq .COUPON.ScopeType "category"}}selected{{end}}{{end}}>دسته‌های خاص</option>
+                                                <option value="brand" {{if .COUPON}}{{if eq .COUPON.ScopeType "brand"}}selected{{end}}{{end}}>برندهای خاص</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-8 form-group">
+                                            <label>شناسه‌های دامنه (با کاما)</label>
+                                            <input type="text" name="scope_ids" class="form-control" dir="ltr"
+                                                   placeholder="مثلاً 1,2,3"
+                                                   value="{{range $i, $id := .SCOPE_IDS}}{{if $i}},{{end}}{{$id}}{{end}}">
+                                            <small class="text-muted">وقتی دامنه «همه» است، این فیلد نادیده گرفته می‌شود.</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="col-md-6 form-group">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" name="first_order_only" id="firstOrderOnly"
+                                                       {{if .COUPON}}{{if .COUPON.FirstOrderOnly}}checked{{end}}{{end}}>
+                                                <label class="custom-control-label" for="firstOrderOnly">فقط سفارش اول مشتری</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 form-group">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" name="active" id="couponActive"
+                                                       {{if .COUPON}}{{if .COUPON.Active}}checked{{end}}{{else}}checked{{end}}>
+                                                <label class="custom-control-label" for="couponActive">فعال</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> ذخیره</button>
+                                    <a href="/admins/coupons" class="btn btn-secondary">انصراف</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{template "footer" .}}
+{{end}}

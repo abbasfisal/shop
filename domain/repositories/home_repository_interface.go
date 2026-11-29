@@ -38,7 +38,7 @@ type HomeRepositoryInterface interface {
 	DeleteCartItem(c *gin.Context, req *requests.IncreaseCartItemQty) error
 	CreateOrUpdateAddress(c *gin.Context, req *requests.StoreAddressRequest) error
 	// GenerateOrderFromCart create new order and new order-item from cart and cart-item then remove cart
-	GenerateOrderFromCart(c *gin.Context) (orderModel *entities.Order, inventoryID uint, GenerateOrderErr error)
+	GenerateOrderFromCart(c *gin.Context, discount uint, couponID uint, couponCode string, freeShipping bool) (orderModel *entities.Order, inventoryID uint, GenerateOrderErr error)
 
 	OrderPaidSuccessfully(c *gin.Context, order *entities.Order, refID string, verified bool) (*entities.Order, bool, domain_err.CustomError)
 	CreatePayment(c *gin.Context, payment *entities.Payment) error

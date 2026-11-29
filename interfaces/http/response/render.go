@@ -202,6 +202,10 @@ func ActiveAdminMenu(path, today string) (menu, parent string) {
 	case path == "/admins/customers" || hasPathPrefix(path, "/admins/customers/"):
 		return "customers-list", "customers"
 
+	// coupons
+	case path == "/admins/coupons" || hasPathPrefix(path, "/admins/coupons/"):
+		return "coupons-list", "coupons"
+
 	// orders (?today=1 is the daily list)
 	case (path == "/admins/orders" || hasPathPrefix(path, "/admins/orders/")) && today == "1":
 		return "orders-today", "orders"

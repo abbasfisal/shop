@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"shop/application/usecases/account"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
 	"shop/interfaces/http/response"
@@ -25,6 +26,38 @@ func currentCustomerID(c *gin.Context) (uint, bool) {
 func formUint(c *gin.Context, key string) uint {
 	v, _ := strconv.ParseUint(c.PostForm(key), 10, 64)
 	return uint(v)
+}
+
+// couponView recomputes the applied coupon against the current cart so the
+// displayed discount is always accurate (the cart total may have changed).
+func (p PublicHandler) couponView(c *gin.Context) (code, discount, freeShipping string) {
+	code = sessions.GET(c, "coupon_code")
+	if code == "" {
+		return "", "", ""
+	}
+	customer, ok := helpers.GetAuthUser(c)
+	if !ok || customer.ID == 0 {
+		return "", "", ""
+	}
+	itemsTotal := int64(customer.Cart.CartItem.TotalSalePrice)
+	productIDs := make([]uint, 0, len(customer.Cart.CartItem.Data))
+	for _, it := range customer.Cart.CartItem.Data {
+		productIDs = append(productIDs, it.ProductID)
+	}
+	ctx := account.CouponContext{
+		ItemsTotal:   itemsTotal,
+		CustomerID:   customer.ID,
+		ProductIDs:   productIDs,
+		IsFirstOrder: p.accountSrv.CustomerOrderCount(c, customer.ID) == 0,
+	}
+	coupon, d, fs, err := p.accountSrv.CouponValidate(c, code, ctx)
+	if err.Code != 0 {
+		return "", "", ""
+	}
+	if fs {
+		freeShipping = "1"
+	}
+	return coupon.Code, strconv.FormatInt(d, 10), freeShipping
 }
 
 // ---------------- wishlist ----------------
@@ -119,20 +152,46 @@ func (p PublicHandler) CouponApply(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/checkout/cart")
 		return
 	}
-	// Basic validation only; the discount is stored for display. Full cart
-	// recalculation is applied at checkout.
-	if _, _, err := p.accountSrv.CouponValidate(c, code, 1); err.Code != 0 {
-		sessions.Set(c, "message", "کد تخفیف معتبر نیست.")
+	customer, ok := helpers.GetAuthUser(c)
+	if !ok || customer.ID == 0 {
+		c.Redirect(http.StatusFound, "/login")
+		return
+	}
+
+	itemsTotal := int64(customer.Cart.CartItem.TotalSalePrice)
+	productIDs := make([]uint, 0, len(customer.Cart.CartItem.Data))
+	for _, it := range customer.Cart.CartItem.Data {
+		productIDs = append(productIDs, it.ProductID)
+	}
+	ctx := account.CouponContext{
+		ItemsTotal:   itemsTotal,
+		CustomerID:   customer.ID,
+		ProductIDs:   productIDs,
+		IsFirstOrder: p.accountSrv.CustomerOrderCount(c, customer.ID) == 0,
+	}
+	coupon, discount, freeShipping, err := p.accountSrv.CouponValidate(c, code, ctx)
+	if err.Code != 0 {
+		sessions.Set(c, "message", "کد تخفیف معتبر نیست یا شرایط آن برقرار نیست.")
 		c.Redirect(http.StatusFound, "/checkout/cart")
 		return
 	}
-	sessions.Set(c, "coupon_code", code)
+	sessions.Set(c, "coupon_code", coupon.Code)
+	sessions.Set(c, "coupon_id", strconv.FormatUint(uint64(coupon.ID), 10))
+	sessions.Set(c, "coupon_discount", strconv.FormatInt(discount, 10))
+	if freeShipping {
+		sessions.Set(c, "coupon_free_shipping", "1")
+	} else {
+		sessions.Set(c, "coupon_free_shipping", "")
+	}
 	sessions.Set(c, "message", "کد تخفیف اعمال شد.")
 	c.Redirect(http.StatusFound, "/checkout/cart")
 }
 
 func (p PublicHandler) CouponRemove(c *gin.Context) {
 	sessions.Set(c, "coupon_code", "")
+	sessions.Set(c, "coupon_id", "")
+	sessions.Set(c, "coupon_discount", "")
+	sessions.Set(c, "coupon_free_shipping", "")
 	c.Redirect(http.StatusFound, "/checkout/cart")
 }
 

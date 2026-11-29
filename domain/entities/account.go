@@ -1,8 +1,6 @@
 package entities
 
 import (
-	"time"
-
 	"gorm.io/gorm"
 )
 
@@ -21,18 +19,4 @@ type Review struct {
 	Rating     int
 	Comment    string
 	Status     string
-}
-
-// Coupon is a discount code applied at checkout.
-type Coupon struct {
-	gorm.Model
-	Code           string
-	Type           string // percent | fixed
-	Value          int64
-	MaxUses        int
-	UsedCount      int
-	StartsAt       *time.Time
-	EndsAt         *time.Time
-	MinOrderAmount int64
-	Active         bool
 }

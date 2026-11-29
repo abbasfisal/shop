@@ -22,6 +22,10 @@ type Order struct {
 	Address string
 	Note    string
 
+	// coupon applied at checkout (optional)
+	CouponID   uint
+	CouponCode string
+
 	//-- relation
 
 	OrderItems []*OrderItem `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE;"`

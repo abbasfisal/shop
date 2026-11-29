@@ -101,6 +101,65 @@ func (r *AccountRepository) DeleteAddress(c *gin.Context, customerID, addressID 
 
 // ---------------- coupons ----------------
 
+func (r *AccountRepository) ListCoupons(c *gin.Context) ([]entities.Coupon, error) {
+	var coupons []entities.Coupon
+	err := r.db.WithContext(c).Preload("Scopes").Order("created_at DESC").Find(&coupons).Error
+	return coupons, err
+}
+
+func (r *AccountRepository) FindCouponByID(c *gin.Context, id uint) (*entities.Coupon, error) {
+	var coupon entities.Coupon
+	if err := r.db.WithContext(c).Preload("Scopes").First(&coupon, id).Error; err != nil {
+		return nil, err
+	}
+	return &coupon, nil
+}
+
+func (r *AccountRepository) CreateCoupon(c *gin.Context, coupon *entities.Coupon, scopes []entities.CouponScope) error {
+	return r.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(coupon).Error; err != nil {
+			return err
+		}
+		for i := range scopes {
+			scopes[i].CouponID = coupon.ID
+			if err := tx.Create(&scopes[i]).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func (r *AccountRepository) UpdateCoupon(c *gin.Context, coupon *entities.Coupon, scopes []entities.CouponScope) error {
+	return r.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&entities.Coupon{}).Where("id = ?", coupon.ID).
+			Select("code", "type", "value", "max_discount", "max_uses", "max_uses_per_customer",
+				"first_order_only", "scope_type", "starts_at", "ends_at", "min_order_amount", "active").
+			Updates(coupon).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("coupon_id = ?", coupon.ID).Delete(&entities.CouponScope{}).Error; err != nil {
+			return err
+		}
+		for i := range scopes {
+			scopes[i].CouponID = coupon.ID
+			if err := tx.Create(&scopes[i]).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func (r *AccountRepository) DeleteCoupon(c *gin.Context, id uint) error {
+	return r.db.WithContext(c).Delete(&entities.Coupon{}, id).Error
+}
+
+func (r *AccountRepository) SetCouponActive(c *gin.Context, id uint, active bool) error {
+	return r.db.WithContext(c).Model(&entities.Coupon{}).Where("id = ?", id).
+		Update("active", active).Error
+}
+
 func (r *AccountRepository) FindCoupon(c *gin.Context, code string) (*entities.Coupon, error) {
 	var coupon entities.Coupon
 	if err := r.db.WithContext(c).
@@ -119,6 +178,65 @@ func (r *AccountRepository) FindCoupon(c *gin.Context, code string) (*entities.C
 		return nil, errors.New("max_uses")
 	}
 	return &coupon, nil
+}
+
+func (r *AccountRepository) CountCustomerOrders(c *gin.Context, customerID uint) int {
+	var count int64
+	r.db.WithContext(c).Model(&entities.Order{}).
+		Where("customer_id = ? AND deleted_at IS NULL", customerID).Count(&count)
+	return int(count)
+}
+
+func (r *AccountRepository) CountCustomerCouponUsage(c *gin.Context, couponID, customerID uint) int {
+	var count int64
+	r.db.WithContext(c).Model(&entities.CouponUsage{}).
+		Where("coupon_id = ? AND customer_id = ?", couponID, customerID).Count(&count)
+	return int(count)
+}
+
+// CouponCovers reports whether the coupon scope applies to the given cart
+// product ids.
+func (r *AccountRepository) CouponCovers(c *gin.Context, coupon *entities.Coupon, productIDs []uint) bool {
+	if coupon.ScopeType == "" || coupon.ScopeType == "all" || len(productIDs) == 0 {
+		return coupon.ScopeType == "" || coupon.ScopeType == "all"
+	}
+	var count int64
+	switch coupon.ScopeType {
+	case "product":
+		r.db.WithContext(c).Raw(
+			`SELECT COUNT(*) FROM coupon_scopes cs
+			 WHERE cs.coupon_id = ? AND cs.scope_type = 'product'
+			   AND cs.scope_id IN (?)`,
+			coupon.ID, productIDs).Scan(&count)
+	case "category":
+		r.db.WithContext(c).Raw(
+			`SELECT COUNT(*) FROM coupon_scopes cs
+			 JOIN products p ON p.id IN (?) AND p.category_id = cs.scope_id
+			 WHERE cs.coupon_id = ? AND cs.scope_type = 'category'`,
+			productIDs, coupon.ID).Scan(&count)
+	case "brand":
+		r.db.WithContext(c).Raw(
+			`SELECT COUNT(*) FROM coupon_scopes cs
+			 JOIN products p ON p.id IN (?) AND p.brand_id = cs.scope_id
+			 WHERE cs.coupon_id = ? AND cs.scope_type = 'brand'`,
+			productIDs, coupon.ID).Scan(&count)
+	default:
+		return true
+	}
+	return count > 0
+}
+
+func (r *AccountRepository) RecordCouponUsage(c *gin.Context, couponID, customerID, orderID uint, amount int64) error {
+	return r.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
+		usage := entities.CouponUsage{
+			CouponID: couponID, CustomerID: customerID, OrderID: orderID, DiscountAmount: amount,
+		}
+		if err := tx.Create(&usage).Error; err != nil {
+			return err
+		}
+		return tx.Model(&entities.Coupon{}).Where("id = ?", couponID).
+			UpdateColumn("used_count", gorm.Expr("used_count + 1")).Error
+	})
 }
 
 func (r *AccountRepository) IncrementCouponUse(c *gin.Context, id uint) error {

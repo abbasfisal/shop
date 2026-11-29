@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"shop/application/usecases/account"
 	"shop/application/usecases/attribute"
 	attributeValue "shop/application/usecases/attribute_value"
 	"shop/application/usecases/auth"
@@ -50,6 +51,7 @@ type AdminHandler struct {
 	bannerSrv        *banner.BannerService
 	siteBannerSrv    *siteBanner.SiteBannerService
 	slidersSrv       *sliders.ProductSliderService
+	accountSrv       *account.AccountService
 
 	dep *bootstrap.Dependencies
 }
@@ -68,6 +70,7 @@ func NewAdminHandler(
 	bannerSrv *banner.BannerService,
 	siteBannerSrv *siteBanner.SiteBannerService,
 	slidersSrv *sliders.ProductSliderService,
+	accountSrv *account.AccountService,
 
 	dep *bootstrap.Dependencies,
 ) *AdminHandler {
@@ -85,6 +88,7 @@ func NewAdminHandler(
 		bannerSrv:        bannerSrv,
 		siteBannerSrv:    siteBannerSrv,
 		slidersSrv:       slidersSrv,
+		accountSrv:       accountSrv,
 
 		dep: dep,
 	}

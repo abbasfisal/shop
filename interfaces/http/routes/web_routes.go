@@ -27,9 +27,10 @@ import (
 func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.EventManager) {
 	// note: we need to access to the eventManager in everywhere like repo , service
 	repo := mysqlRepo.NewHomeRepository(dep, eventManager)
+	accountSrv := accountUseCase.NewAccountService(accountRepository.NewAccountRepository(postgres.Get()))
 
 	//home service
-	homeSrv := home.NewHomeService(dep, repo, eventManager)
+	homeSrv := home.NewHomeService(dep, repo, accountSrv, eventManager)
 
 	//--- [Global Middleware]
 	publicLimiter := middleware.NewRateLimiter(rate.Every(time.Minute), 60)
@@ -45,7 +46,6 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 	siteBannerSrv := siteBannerUseCase.NewSiteBannerService(siteBannerRepository.NewSiteBannerRepository(postgres.Get()))
 	sliderSrv := sliderUseCase.NewProductSliderService(sliderRepository.NewProductSliderRepository(postgres.Get()))
 	feeSrv := feeUseCase.NewFeeRateService(feeRepository.NewFeeRateRepository(postgres.Get()))
-	accountSrv := accountUseCase.NewAccountService(accountRepository.NewAccountRepository(postgres.Get()))
 
 	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, accountSrv, dep)
 

@@ -23,8 +23,20 @@ type AccountRepositoryInterface interface {
 	ListAddresses(c *gin.Context, customerID uint) ([]entities.Address, error)
 	DeleteAddress(c *gin.Context, customerID, addressID uint) error
 
-	// coupons
+	// coupons — admin CRUD
+	ListCoupons(c *gin.Context) ([]entities.Coupon, error)
+	FindCouponByID(c *gin.Context, id uint) (*entities.Coupon, error)
+	CreateCoupon(c *gin.Context, coupon *entities.Coupon, scopes []entities.CouponScope) error
+	UpdateCoupon(c *gin.Context, coupon *entities.Coupon, scopes []entities.CouponScope) error
+	DeleteCoupon(c *gin.Context, id uint) error
+	SetCouponActive(c *gin.Context, id uint, active bool) error
+
+	// coupons — validation
 	FindCoupon(c *gin.Context, code string) (*entities.Coupon, error)
+	CountCustomerOrders(c *gin.Context, customerID uint) int
+	CountCustomerCouponUsage(c *gin.Context, couponID, customerID uint) int
+	CouponCovers(c *gin.Context, coupon *entities.Coupon, productIDs []uint) bool
+	RecordCouponUsage(c *gin.Context, couponID, customerID, orderID uint, amount int64) error
 	IncrementCouponUse(c *gin.Context, id uint) error
 
 	// orders

@@ -87,29 +87,111 @@ func (s *AccountService) AddressDelete(c *gin.Context, customerID, addressID uin
 
 // ---------------- coupons ----------------
 
-// CouponValidate returns the coupon and the computed discount for an items total.
-func (s *AccountService) CouponValidate(c *gin.Context, code string, itemsTotal int64) (*entities.Coupon, int64, domain_err.CustomError) {
+// CouponContext carries everything needed to validate a coupon against a cart.
+type CouponContext struct {
+	ItemsTotal   int64
+	CustomerID   uint
+	ProductIDs   []uint
+	IsFirstOrder bool
+}
+
+// CouponValidate returns the coupon, the computed discount and whether shipping
+// is free. A non-zero CustomError.Code means the coupon is not applicable.
+func (s *AccountService) CouponValidate(c *gin.Context, code string, ctx CouponContext) (*entities.Coupon, int64, bool, domain_err.CustomError) {
 	coupon, err := s.repo.FindCoupon(c, code)
 	if err != nil {
-		return nil, 0, domain_err.HandleError(err, domain_err.RecordNotFound)
+		return nil, 0, false, domain_err.HandleError(err, domain_err.RecordNotFound)
 	}
-	if itemsTotal < coupon.MinOrderAmount {
-		return nil, 0, domain_err.HandleError(errors.New("min_order"), domain_err.SomethingWrongHappened)
+	if ctx.ItemsTotal < coupon.MinOrderAmount {
+		return nil, 0, false, domain_err.HandleError(errors.New("min_order"), domain_err.SomethingWrongHappened)
 	}
+	if coupon.FirstOrderOnly && !ctx.IsFirstOrder {
+		return nil, 0, false, domain_err.HandleError(errors.New("first_order"), domain_err.SomethingWrongHappened)
+	}
+	if coupon.MaxUsesPerCustomer > 0 &&
+		s.repo.CountCustomerCouponUsage(c, coupon.ID, ctx.CustomerID) >= coupon.MaxUsesPerCustomer {
+		return nil, 0, false, domain_err.HandleError(errors.New("per_customer"), domain_err.SomethingWrongHappened)
+	}
+	if !s.repo.CouponCovers(c, coupon, ctx.ProductIDs) {
+		return nil, 0, false, domain_err.HandleError(errors.New("scope"), domain_err.SomethingWrongHappened)
+	}
+
 	var discount int64
-	if coupon.Type == "percent" {
-		discount = itemsTotal * coupon.Value / 100
-	} else {
+	freeShipping := false
+	switch coupon.Type {
+	case "percent":
+		discount = ctx.ItemsTotal * coupon.Value / 100
+		if coupon.MaxDiscount > 0 && discount > coupon.MaxDiscount {
+			discount = coupon.MaxDiscount
+		}
+	case "fixed":
 		discount = coupon.Value
+	case "free_shipping":
+		freeShipping = true
 	}
-	if discount > itemsTotal {
-		discount = itemsTotal
+	if discount > ctx.ItemsTotal {
+		discount = ctx.ItemsTotal
 	}
-	return coupon, discount, domain_err.CustomError{}
+	return coupon, discount, freeShipping, domain_err.CustomError{}
 }
 
 func (s *AccountService) CouponIncrementUse(c *gin.Context, id uint) {
 	_ = s.repo.IncrementCouponUse(c, id)
+}
+
+// CustomerOrderCount returns how many orders a customer has (for first-order rules).
+func (s *AccountService) CustomerOrderCount(c *gin.Context, customerID uint) int {
+	return s.repo.CountCustomerOrders(c, customerID)
+}
+
+// ---------------- coupon admin ----------------
+
+func (s *AccountService) ListCoupons(c *gin.Context) ([]entities.Coupon, domain_err.CustomError) {
+	coupons, err := s.repo.ListCoupons(c)
+	if err != nil {
+		return nil, domain_err.HandleError(err, domain_err.SomethingWrongHappened)
+	}
+	return coupons, domain_err.CustomError{}
+}
+
+func (s *AccountService) GetCoupon(c *gin.Context, id uint) (*entities.Coupon, domain_err.CustomError) {
+	coupon, err := s.repo.FindCouponByID(c, id)
+	if err != nil {
+		return nil, domain_err.HandleError(err, domain_err.RecordNotFound)
+	}
+	return coupon, domain_err.CustomError{}
+}
+
+func (s *AccountService) CreateCoupon(c *gin.Context, coupon *entities.Coupon, scopes []entities.CouponScope) domain_err.CustomError {
+	if err := s.repo.CreateCoupon(c, coupon, scopes); err != nil {
+		return domain_err.HandleError(err, domain_err.SomethingWrongHappened)
+	}
+	return domain_err.CustomError{}
+}
+
+func (s *AccountService) UpdateCoupon(c *gin.Context, coupon *entities.Coupon, scopes []entities.CouponScope) domain_err.CustomError {
+	if err := s.repo.UpdateCoupon(c, coupon, scopes); err != nil {
+		return domain_err.HandleError(err, domain_err.UpdateWasFailed)
+	}
+	return domain_err.CustomError{}
+}
+
+func (s *AccountService) DeleteCoupon(c *gin.Context, id uint) domain_err.CustomError {
+	if err := s.repo.DeleteCoupon(c, id); err != nil {
+		return domain_err.HandleError(err, domain_err.SomethingWrongHappened)
+	}
+	return domain_err.CustomError{}
+}
+
+func (s *AccountService) ToggleCoupon(c *gin.Context, id uint) domain_err.CustomError {
+	coupon, err := s.repo.FindCouponByID(c, id)
+	if err != nil {
+		return domain_err.HandleError(err, domain_err.RecordNotFound)
+	}
+	if err := s.repo.SetCouponActive(c, id, !coupon.Active); err != nil {
+		return domain_err.HandleError(err, domain_err.UpdateWasFailed)
+	}
+	return domain_err.CustomError{}
 }
 
 // ---------------- orders ----------------
