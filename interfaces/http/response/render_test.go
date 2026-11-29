@@ -32,10 +32,10 @@ func TestActiveAdminMenu(t *testing.T) {
 		{"/admins/attributes/create", "", "attributes-create", "attributes"},
 		{"/admins/attributes/1/edit", "", "attributes-list", "attributes"},
 
-		{"/admins/attribute-values", "", "attr-values-list", "attr-values"},
-		{"/admins/attribute-values/create", "", "attr-values-create", "attr-values"},
-		{"/admins/attribute-values/6/edit", "", "attr-values-list", "attr-values"},
-		{"/admins/attribute/values/2/show", "", "attr-values-list", "attr-values"},
+		{"/admins/attribute-values", "", "attributes-list", "attributes"},
+		{"/admins/attribute-values/create", "", "attributes-list", "attributes"},
+		{"/admins/attribute-values/6/edit", "", "attributes-list", "attributes"},
+		{"/admins/attribute/values/2/show", "", "attributes-list", "attributes"},
 
 		{"/admins/products", "", "products-list", "products"},
 		{"/admins/products/create", "", "products-create", "products"},
