@@ -15,7 +15,10 @@ type Attribute struct {
 	// rendering: text (default) or color (picker + swatches)
 	InputType string `gorm:"type:varchar(16);default:'text'"`
 	//Category        Category
-	SortOrder       int               `gorm:"default:0"`
+	SortOrder int `gorm:"default:0"`
+	// IsActive toggles the attribute on/off in the admin panel (GORM omits
+	// the zero value on insert so the DB default TRUE applies to new rows).
+	IsActive        bool              `gorm:"default:true"`
 	AttributeValues []*AttributeValue `gorm:"foreignKey:AttributeID"` //1:M
 }
 

@@ -3,12 +3,14 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"shop/application/dto/admin"
 	"shop/domain/domain_err"
 	"shop/infrastructure/messages"
 	"shop/interfaces/http/requests/admin"
 	"shop/interfaces/http/response"
 	"shop/pkg/errors"
 	"shop/pkg/old"
+	"shop/pkg/pagination"
 	"shop/pkg/sessions"
 	"strconv"
 	"strings"
@@ -58,23 +60,109 @@ func (a *AdminHandler) StoreAttribute(c *gin.Context) {
 
 func (a *AdminHandler) IndexAttribute(c *gin.Context) {
 
-	attributes, err := a.attributeSrv.Index(c)
+	tab := c.DefaultQuery("tab", "attributes")
 
-	if err.Code == 400 {
-		c.JSON(200, gin.H{
-			"data": "empty",
-		})
-	} else if err.Code == 500 {
+	// Full (unpaginated) attribute list — feeds the create/edit modals' selects.
+	attributes, attrErr := a.attributeSrv.Index(c)
+	if attrErr.Code == 500 {
 		response.Error500(c)
 		return
 	}
+	if attributes == nil {
+		attributes = &responses.Attributes{}
+	}
+
+	// Attributes tab: search (q) + status filter + pagination (page).
+	attrPage, aErr := a.attributeSrv.AdminIndex(c, c.Query("q"), c.Query("status"), adminPage(c, "page", 10))
+	if aErr != nil {
+		response.Error500(c)
+		return
+	}
+
+	// Values tab: search (vq) + status filter (vstatus) + attribute filter
+	// (vattr) + its own pagination (vpage).
+	valPage, vErr := a.attrValueSrv.AdminIndex(c, c.Query("vq"), c.Query("vstatus"), adminUint(c, "vattr"), adminPage(c, "vpage", 10))
+	if vErr != nil {
+		response.Error500(c)
+		return
+	}
+
 	response.Render(c, 200, "admin_index_attribute",
 		gin.H{
 			"TITLE":      "لیست اتریبیوت ها",
 			"ATTRIBUTES": attributes,
+			"ATTR_PAGE":  attrPage,
+			"VAL_PAGE":   valPage,
+			"TAB":        tab,
+			"Q":          c.Query("q"),
+			"STATUS":     c.Query("status"),
+			"VQ":         c.Query("vq"),
+			"VSTATUS":    c.Query("vstatus"),
+			"VATTR":      c.Query("vattr"),
 		})
 	return
 
+}
+
+// ToggleAttributeActive flips an attribute's active flag (?active=true|false).
+func (a *AdminHandler) ToggleAttributeActive(c *gin.Context) {
+	attributeID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	active := c.Query("active") != "false"
+	if tErr := a.attributeSrv.SetActive(c, attributeID, active); tErr != nil {
+		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	sessions.Set(c, "message", custom_messages.AttributeUpdatedSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/attributes"))
+}
+
+// DeleteAttribute soft-deletes an attribute.
+func (a *AdminHandler) DeleteAttribute(c *gin.Context) {
+	attributeID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	if dErr := a.attributeSrv.Delete(c, attributeID); dErr != nil {
+		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	sessions.Set(c, "message", custom_messages.DeleteSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/attributes"))
+}
+
+// adminPage parses a positive page number from the query (defaults to 1).
+func adminPage(c *gin.Context, key string, limit int) *pagination.Pagination {
+	page, err := strconv.Atoi(c.Query(key))
+	if err != nil || page < 1 {
+		page = 1
+	}
+	return &pagination.Pagination{Limit: limit, Page: page}
+}
+
+// adminUint parses an unsigned id from the query (0 when missing/invalid).
+func adminUint(c *gin.Context, key string) uint {
+	n, err := strconv.ParseUint(c.Query(key), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return uint(n)
+}
+
+// refererOr returns the referer header, or fallback when empty.
+func refererOr(c *gin.Context, fallback string) string {
+	if r := c.Request.Referer(); r != "" {
+		return r
+	}
+	return fallback
 }
 
 func (a *AdminHandler) ShowAttribute(c *gin.Context) {

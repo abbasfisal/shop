@@ -8,6 +8,7 @@ type AttributeValue struct {
 	AttributeTitle string
 	Title          string
 	ColorHex       string
+	IsActive       bool
 }
 
 type AttributeValues struct {
@@ -21,6 +22,7 @@ func ToAttributeValue(attr *entities.AttributeValue) *AttributeValue {
 		AttributeTitle: attr.AttributeTitle,
 		Title:          attr.Value,
 		ColorHex:       attr.ColorHex(),
+		IsActive:       attr.IsActive,
 	}
 }
 

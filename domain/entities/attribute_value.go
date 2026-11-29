@@ -14,6 +14,9 @@ type AttributeValue struct {
 	AttributeTitle string
 	Value          string
 	SortOrder      int `gorm:"default:0"`
+	// IsActive toggles the value on/off in the admin panel (GORM omits the
+	// zero value on insert so the DB default TRUE applies to new rows).
+	IsActive bool `gorm:"default:true"`
 	// Meta carries dynamic extras per value; color values store
 	// {"hex": "#rrggbb"} so the storefront can paint swatches.
 	Meta datatypes.JSON `gorm:"type:jsonb;default:'{}'"`

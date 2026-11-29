@@ -153,6 +153,41 @@ func (a *AdminHandler) UpdateAttributeValues(c *gin.Context) {
 
 }
 
+// ToggleAttributeValueActive flips a value's active flag (?active=true|false).
+func (a *AdminHandler) ToggleAttributeValueActive(c *gin.Context) {
+	attValID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	active := c.Query("active") != "false"
+	if tErr := a.attrValueSrv.SetActive(c, attValID, active); tErr != nil {
+		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	sessions.Set(c, "message", custom_messages.AttributeValueUpdateSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/attributes"))
+}
+
+// DeleteAttributeValue soft-deletes an attribute value.
+func (a *AdminHandler) DeleteAttributeValue(c *gin.Context) {
+	attValID, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	if dErr := a.attrValueSrv.Delete(c, attValID); dErr != nil {
+		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		c.Redirect(http.StatusFound, "/admins/attributes")
+		return
+	}
+	sessions.Set(c, "message", custom_messages.DeleteSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/attributes"))
+}
+
 // requireColorHex validates the posted hex when the chosen attribute is a
 // color attribute. It returns false (errors already flashed) when the request
 // must stop.

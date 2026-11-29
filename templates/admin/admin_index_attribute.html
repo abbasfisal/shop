@@ -15,10 +15,17 @@
                         <h1 class="m-0 text-dark"><i class="fa fa-sliders text-primary ml-2"></i>{{.TITLE}}</h1>
                     </div>
                     <div class="col-sm-6 text-left">
-                        <button type="button" class="btn btn-primary btn-sm"
-                                data-toggle="modal" data-target="#createAttributeModal">
-                            <i class="fa fa-plus"></i> ویژگی جدید
-                        </button>
+                        {{if eq .TAB "values"}}
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    data-toggle="modal" data-target="#createValueModal">
+                                <i class="fa fa-plus"></i> مقدار جدید
+                            </button>
+                        {{else}}
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    data-toggle="modal" data-target="#createAttributeModal">
+                                <i class="fa fa-plus"></i> ویژگی جدید
+                            </button>
+                        {{end}}
                     </div>
                 </div>
             </div><!-- /.container-fluid -->
@@ -30,61 +37,242 @@
             <div class="container-fluid">
                 {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
 
-                {{if .ATTRIBUTES.Data}}
-                    <div class="attr-hub">
-                        {{range .ATTRIBUTES.Data}}
-                            <div class="card attr-hub-card">
-                                <div class="card-header d-flex align-items-center">
-                                    <h3 class="card-title mb-0">
-                                        <span class="section-icon section-icon-purple"><i class="fa fa-sliders"></i></span>
-                                        {{.Title}}
-                                        {{if eq .InputType "color"}}
-                                            <span class="badge badge-info mr-2">رنگ</span>
-                                        {{else}}
-                                            <span class="badge badge-secondary mr-2">متن</span>
-                                        {{end}}
-                                    </h3>
-                                    <div class="ml-auto">
-                                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                                onclick="openAddValue({{.ID}})">
-                                            <i class="fa fa-plus"></i> مقدار
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                data-id="{{.ID}}" data-title="{{.Title}}" data-input-type="{{.InputType}}"
-                                                onclick="openEditAttr(this)">
-                                            <i class="fa fa-edit"></i> ویرایش
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    {{if .AttributeValues.Data}}
-                                        <div class="value-chips">
-                                            {{range .AttributeValues.Data}}
-                                                <span class="value-chip">
-                                                    {{if .ColorHex}}<span class="color-swatch" style="background:{{.ColorHex}}"></span>{{end}}
-                                                    {{.Title}}
-                                                    <button type="button" class="value-chip-edit" title="ویرایش"
-                                                            data-id="{{.ID}}" data-attr-id="{{.AttributeID}}"
-                                                            data-value="{{.Title}}" data-color="{{.ColorHex}}"
-                                                            onclick="openEditValue(this)">
-                                                        <i class="fa fa-pencil"></i>
-                                                    </button>
-                                                </span>
-                                            {{end}}
-                                        </div>
-                                    {{else}}
-                                        <p class="text-muted mb-0">هنوز مقداری برای این ویژگی ثبت نشده است.</p>
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a class="nav-link {{if ne .TAB "values"}}active{{end}}" href="/admins/attributes?tab=attributes">
+                            <i class="fa fa-sliders ml-1"></i> ویژگی‌ها
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{if eq .TAB "values"}}active{{end}}" href="/admins/attributes?tab=values">
+                            <i class="fa fa-tags ml-1"></i> مقادیر ویژگی
+                        </a>
+                    </li>
+                </ul>
+
+                {{if eq .TAB "values"}}
+                    <!-- ===================== VALUES TAB ===================== -->
+                    <form method="get" action="/admins/attributes" class="form-inline mb-3">
+                        <input type="hidden" name="tab" value="values">
+                        <div class="form-group mr-2 mb-2">
+                            <input type="text" name="vq" class="form-control" placeholder="جستجوی مقدار..."
+                                   value="{{.VQ}}">
+                        </div>
+                        <div class="form-group mr-2 mb-2">
+                            <select name="vstatus" class="form-control">
+                                <option value="">همه وضعیت‌ها</option>
+                                <option value="active" {{if eq .VSTATUS "active"}}selected{{end}}>فعال</option>
+                                <option value="inactive" {{if eq .VSTATUS "inactive"}}selected{{end}}>غیرفعال</option>
+                            </select>
+                        </div>
+                        <div class="form-group mr-2 mb-2">
+                            <select name="vattr" class="form-control">
+                                <option value="0">همه ویژگی‌ها</option>
+                                {{range .ATTRIBUTES.Data}}
+                                    <option value="{{.ID}}" {{if eq $.VATTR (printf "%d" .ID)}}selected{{end}}>{{.Title}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm mb-2 mr-2">
+                            <i class="fa fa-search"></i> جستجو
+                        </button>
+                        <a href="/admins/attributes?tab=values" class="btn btn-outline-secondary btn-sm mb-2">بازنشانی</a>
+                    </form>
+
+                    <div class="card">
+                        <div class="card-body">
+                            {{if .VAL_PAGE.Rows}}
+                                <table class="table table-hover table-sm">
+                                    <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>مقدار</th>
+                                        <th>ویژگی</th>
+                                        <th>رنگ</th>
+                                        <th>وضعیت</th>
+                                        <th>عملیات</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {{range $i := .VAL_PAGE.Rows.Data}}
+                                        <tr>
+                                            <td>{{add $i 1}}</td>
+                                            <td>{{.Title}}</td>
+                                            <td>{{.AttributeTitle}}</td>
+                                            <td>
+                                                {{if .ColorHex}}<span class="color-swatch" style="background:{{.ColorHex}}"></span>{{end}}
+                                            </td>
+                                            <td>
+                                                {{if .IsActive}}
+                                                    <span class="badge badge-success">فعال</span>
+                                                {{else}}
+                                                    <span class="badge badge-secondary">غیرفعال</span>
+                                                {{end}}
+                                            </td>
+                                            <td class="text-nowrap">
+                                                {{if .IsActive}}
+                                                    <a href="/admins/attribute-values/{{.ID}}/activate?active=false"
+                                                       class="btn btn-xs btn-warning" title="غیرفعال کردن">
+                                                        <i class="fa fa-toggle-off"></i>
+                                                    </a>
+                                                {{else}}
+                                                    <a href="/admins/attribute-values/{{.ID}}/activate?active=true"
+                                                       class="btn btn-xs btn-success" title="فعال کردن">
+                                                        <i class="fa fa-toggle-on"></i>
+                                                    </a>
+                                                {{end}}
+                                                <button type="button" class="btn btn-xs btn-outline-primary value-chip-edit"
+                                                        title="ویرایش"
+                                                        data-id="{{.ID}}" data-attr-id="{{.AttributeID}}"
+                                                        data-value="{{.Title}}" data-color="{{.ColorHex}}"
+                                                        onclick="openEditValue(this)">
+                                                    <i class="fa fa-pencil"></i>
+                                                </button>
+                                                <a href="/admins/attribute-values/{{.ID}}/delete"
+                                                   class="btn btn-xs btn-danger" title="حذف"
+                                                   onclick="return confirm('آیا از حذف این مقدار مطمئن هستید؟')">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
                                     {{end}}
+                                    </tbody>
+                                </table>
+                            {{else}}
+                                <div class="text-center text-muted py-5">
+                                    <i class="fa fa-tags fa-3x mb-3"></i>
+                                    <p>مقداری یافت نشد.</p>
                                 </div>
-                            </div>
+                            {{end}}
+                        </div>
+                        <!-- /.card-body -->
+                        {{if .VAL_PAGE.TotalPages}}
+                        <div class="card-tools pb-2">
+                            <ul class="pagination pagination-sm mb-0">
+                                {{if .VAL_PAGE.PrevLink}}
+                                    <li class="page-item"><a href="{{.VAL_PAGE.PrevLink}}" class="page-link">« قبلی</a></li>
+                                {{end}}
+                                {{range $item := .VAL_PAGE.TotalPagesArr}}
+                                    <li class="page-item {{if eq $item $.VAL_PAGE.Page}}active{{end}}">
+                                        <a href="{{$.VAL_PAGE.CurrentLink}}{{.}}" class="page-link">{{.}}</a>
+                                    </li>
+                                {{end}}
+                                {{if .VAL_PAGE.NextLink}}
+                                    <li class="page-item"><a href="{{.VAL_PAGE.NextLink}}" class="page-link">بعدی »</a></li>
+                                {{end}}
+                            </ul>
+                        </div>
                         {{end}}
                     </div>
                 {{else}}
-                    <div class="card">
-                        <div class="card-body text-center text-muted py-5">
-                            <i class="fa fa-sliders fa-3x mb-3"></i>
-                            <p>ویژگی‌ای یافت نشد. با دکمه «ویژگی جدید» شروع کنید.</p>
+                    <!-- ===================== ATTRIBUTES TAB ===================== -->
+                    <form method="get" action="/admins/attributes" class="form-inline mb-3">
+                        <input type="hidden" name="tab" value="attributes">
+                        <div class="form-group mr-2 mb-2">
+                            <input type="text" name="q" class="form-control" placeholder="جستجوی عنوان ویژگی..."
+                                   value="{{.Q}}">
                         </div>
+                        <div class="form-group mr-2 mb-2">
+                            <select name="status" class="form-control">
+                                <option value="">همه وضعیت‌ها</option>
+                                <option value="active" {{if eq .STATUS "active"}}selected{{end}}>فعال</option>
+                                <option value="inactive" {{if eq .STATUS "inactive"}}selected{{end}}>غیرفعال</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm mb-2 mr-2">
+                            <i class="fa fa-search"></i> جستجو
+                        </button>
+                        <a href="/admins/attributes?tab=attributes" class="btn btn-outline-secondary btn-sm mb-2">بازنشانی</a>
+                    </form>
+
+                    <div class="card">
+                        <div class="card-body">
+                            {{if .ATTR_PAGE.Rows}}
+                                <table class="table table-hover table-sm">
+                                    <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>عنوان</th>
+                                        <th>کد</th>
+                                        <th>نوع ورودی</th>
+                                        <th>تعداد مقادیر</th>
+                                        <th>وضعیت</th>
+                                        <th>عملیات</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {{range $i := .ATTR_PAGE.Rows.Data}}
+                                        <tr>
+                                            <td>{{add $i 1}}</td>
+                                            <td>{{.Title}}</td>
+                                            <td dir="ltr">{{.Code}}</td>
+                                            <td>
+                                                {{if eq .InputType "color"}}
+                                                    <span class="badge badge-info">رنگ</span>
+                                                {{else}}
+                                                    <span class="badge badge-secondary">متن</span>
+                                                {{end}}
+                                            </td>
+                                            <td>{{len .AttributeValues.Data}}</td>
+                                            <td>
+                                                {{if .IsActive}}
+                                                    <span class="badge badge-success">فعال</span>
+                                                {{else}}
+                                                    <span class="badge badge-secondary">غیرفعال</span>
+                                                {{end}}
+                                            </td>
+                                            <td class="text-nowrap">
+                                                {{if .IsActive}}
+                                                    <a href="/admins/attributes/{{.ID}}/activate?active=false"
+                                                       class="btn btn-xs btn-warning" title="غیرفعال کردن">
+                                                        <i class="fa fa-toggle-off"></i>
+                                                    </a>
+                                                {{else}}
+                                                    <a href="/admins/attributes/{{.ID}}/activate?active=true"
+                                                       class="btn btn-xs btn-success" title="فعال کردن">
+                                                        <i class="fa fa-toggle-on"></i>
+                                                    </a>
+                                                {{end}}
+                                                <button type="button" class="btn btn-xs btn-outline-primary"
+                                                        data-id="{{.ID}}" data-title="{{.Title}}" data-input-type="{{.InputType}}"
+                                                        onclick="openEditAttr(this)" title="ویرایش">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <a href="/admins/attributes/{{.ID}}/delete"
+                                                   class="btn btn-xs btn-danger" title="حذف"
+                                                   onclick="return confirm('آیا از حذف این ویژگی مطمئن هستید؟')">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {{end}}
+                                    </tbody>
+                                </table>
+                            {{else}}
+                                <div class="text-center text-muted py-5">
+                                    <i class="fa fa-sliders fa-3x mb-3"></i>
+                                    <p>ویژگی‌ای یافت نشد. با دکمه «ویژگی جدید» شروع کنید.</p>
+                                </div>
+                            {{end}}
+                        </div>
+                        <!-- /.card-body -->
+                        {{if .ATTR_PAGE.TotalPages}}
+                        <div class="card-tools pb-2">
+                            <ul class="pagination pagination-sm mb-0">
+                                {{if .ATTR_PAGE.PrevLink}}
+                                    <li class="page-item"><a href="{{.ATTR_PAGE.PrevLink}}" class="page-link">« قبلی</a></li>
+                                {{end}}
+                                {{range $item := .ATTR_PAGE.TotalPagesArr}}
+                                    <li class="page-item {{if eq $item $.ATTR_PAGE.Page}}active{{end}}">
+                                        <a href="{{$.ATTR_PAGE.CurrentLink}}{{.}}" class="page-link">{{.}}</a>
+                                    </li>
+                                {{end}}
+                                {{if .ATTR_PAGE.NextLink}}
+                                    <li class="page-item"><a href="{{.ATTR_PAGE.NextLink}}" class="page-link">بعدی »</a></li>
+                                {{end}}
+                            </ul>
+                        </div>
+                        {{end}}
                     </div>
                 {{end}}
 
@@ -183,7 +371,7 @@
         </div>
     </div>
 
-<!-- Edit Attribute Modal -->
+    <!-- Edit Attribute Modal -->
     <div class="modal fade" id="editAttrModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -380,7 +568,7 @@
             if (editAttrId) {
                 var attrForm = document.getElementById('editAttrForm');
                 if (attrForm) attrForm.action = '/admins/attributes/' + editAttrId;
-                var attrBtn = document.querySelector('.btn-outline-secondary[data-id="' + editAttrId + '"]');
+                var attrBtn = document.querySelector('.btn-outline-primary[data-id="' + editAttrId + '"]');
                 var t = document.getElementById('editAttrTitle');
                 var ty = document.getElementById('editAttrInputType');
                 if (attrBtn) {

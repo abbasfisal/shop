@@ -127,6 +127,8 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.POST("/admins/attributes", adminHlr.StoreAttribute)
 		authGrp.GET("/admins/attributes/:id/edit", adminHlr.ShowAttribute)
 		authGrp.POST("/admins/attributes/:id", adminHlr.UpdateAttribute)
+		authGrp.GET("/admins/attributes/:id/activate", adminHlr.ToggleAttributeActive)
+		authGrp.GET("/admins/attributes/:id/delete", adminHlr.DeleteAttribute)
 
 		authGrp.GET("/admins/get-attributes/:catID", adminHlr.GetAttributesByCategoryID)
 		// JSON feed for the product create/edit combination builder (ajax)
@@ -142,6 +144,8 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/attribute/values/:id/show", adminHlr.ShowAttributeValues) //show attribute-values of an attribute
 		authGrp.GET("/admins/attribute-values/:id/edit", adminHlr.EditAttributeValues)
 		authGrp.POST("/admins/attribute-values/:id/edit", adminHlr.UpdateAttributeValues)
+		authGrp.GET("/admins/attribute-values/:id/activate", adminHlr.ToggleAttributeValueActive)
+		authGrp.GET("/admins/attribute-values/:id/delete", adminHlr.DeleteAttributeValue)
 		///admins/attributes-values/{{.ID}}/edit
 
 		//products

@@ -7,6 +7,7 @@ import (
 	"shop/domain/entities"
 	"shop/domain/repositories"
 	"shop/interfaces/http/requests/admin"
+	"shop/pkg/pagination"
 
 	"github.com/gin-gonic/gin"
 )
@@ -60,4 +61,19 @@ func (as AttributeService) Update(c *gin.Context, attributeID int, req *requests
 		return domain_err.HandleError(err, domain_err.IDIsNotCorrect)
 	}
 	return domain_err.CustomError{}
+}
+
+// AdminIndex returns a paginated, searchable/filterable page of attributes.
+func (as AttributeService) AdminIndex(c *gin.Context, q, status string, pg *pagination.Pagination) (pagination.Pagination, error) {
+	return as.repo.AdminPaginate(c, q, status, pg)
+}
+
+// Delete soft-deletes an attribute.
+func (as AttributeService) Delete(c *gin.Context, attributeID int) error {
+	return as.repo.Delete(c, attributeID)
+}
+
+// SetActive flips the is_active flag of an attribute.
+func (as AttributeService) SetActive(c *gin.Context, attributeID int, active bool) error {
+	return as.repo.SetActive(c, attributeID, active)
 }

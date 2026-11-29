@@ -2,9 +2,11 @@ package attribute
 
 import (
 	"context"
+	"shop/application/dto/admin"
 	"shop/domain/entities"
 	"shop/domain/repositories"
 	"shop/interfaces/http/requests/admin"
+	"shop/pkg/pagination"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -66,4 +68,53 @@ func (ar *AttributeRepository) Update(c *gin.Context, attributeID int, req *requ
 		"title":      strings.TrimSpace(req.Title),
 		"input_type": req.NormalizedInputType(),
 	}).Error
+}
+
+// AdminPaginate returns a paginated, searchable/filterable page of attributes
+// for the admin list. q matches the title (case-insensitive), status is one of
+// "active" / "inactive" / "" (all).
+func (ar *AttributeRepository) AdminPaginate(c *gin.Context, q, status string, pg *pagination.Pagination) (pagination.Pagination, error) {
+	base := ar.db.WithContext(c).Model(&entities.Attribute{})
+	if q = strings.TrimSpace(q); q != "" {
+		base = base.Where("title ILIKE ?", "%"+q+"%")
+	}
+	switch status {
+	case "active":
+		base = base.Where("is_active = ?", true)
+	case "inactive":
+		base = base.Where("is_active = ?", false)
+	}
+	pg.Sort = "sort_order ASC, id ASC"
+
+	query, ok := pagination.PaginateFiltered(c, base, &entities.Attribute{}, pg, "page")
+	if !ok {
+		return *pg, nil
+	}
+
+	var attributes []*entities.Attribute
+	err := query.
+		Preload("AttributeValues", func(db *gorm.DB) *gorm.DB {
+			return db.Order("sort_order ASC, id ASC")
+		}).
+		Find(&attributes).Error
+	if err != nil {
+		return *pg, err
+	}
+
+	pg.Rows = responses.ToAttributes(attributes)
+	return *pg, nil
+}
+
+// Delete soft-deletes an attribute (values are kept; GORM's soft delete only
+// flips deleted_at).
+func (ar *AttributeRepository) Delete(ctx context.Context, attributeID int) error {
+	return ar.db.WithContext(ctx).Delete(&entities.Attribute{}, attributeID).Error
+}
+
+// SetActive flips the is_active flag of an attribute.
+func (ar *AttributeRepository) SetActive(ctx context.Context, attributeID int, active bool) error {
+	return ar.db.WithContext(ctx).
+		Model(&entities.Attribute{}).
+		Where("id = ?", attributeID).
+		Update("is_active", active).Error
 }

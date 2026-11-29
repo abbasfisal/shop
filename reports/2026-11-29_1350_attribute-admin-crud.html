@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش: افزودن فعال/غیرفعال، حذف، جستجو، فیلتر و صفحه‌بندی به ویژگی‌ها و مقادیر</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --fg:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --code:#0b1220; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family: Tahoma, Vazirmatn, sans-serif; line-height:1.9; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 18px 80px; }
+  h1 { font-size: 1.6rem; color: var(--accent); margin: 0 0 6px; }
+  h2 { font-size: 1.25rem; margin-top: 38px; border-right: 4px solid var(--accent); padding-right: 10px; }
+  h3 { font-size: 1.05rem; margin-top: 22px; color:#cbd5e1; }
+  .sub { color: var(--muted); margin-bottom: 22px; }
+  .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .tldr { background: linear-gradient(135deg,#0b3b52,#0f172a); border:1px solid #0e7490; }
+  blockquote { background:#0b1220; border-right:4px solid var(--warn); margin:10px 0; padding:10px 14px; color:#fde68a; border-radius:8px; }
+  table { width:100%; border-collapse: collapse; margin: 12px 0; font-size: .92rem; }
+  th, td { border: 1px solid #334155; padding: 8px 10px; text-align: right; vertical-align: top; }
+  th { background:#0b1220; color:var(--accent); }
+  code { background: var(--code); padding: 1px 6px; border-radius: 5px; color:#7dd3fc; font-family: monospace; }
+  pre { background: var(--code); border:1px solid #334155; border-radius:10px; padding:14px; overflow:auto; direction:ltr; text-align:left; }
+  pre code { background:none; padding:0; color:#d1d5db; direction:ltr; text-align:left; }
+  ul, ol { padding-right: 22px; }
+  li { margin: 5px 0; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .muted { color: var(--muted); }
+  .tag { display:inline-block; font-size:.78rem; padding:1px 8px; border-radius:999px; background:#0e7490; color:#e0f2fe; margin-right:6px; }
+  .pill { display:inline-block; font-size:.75rem; padding:1px 8px; border-radius:999px; background:#334155; color:#cbd5e1; }
+  footer { margin-top: 50px; color: var(--muted); font-size:.85rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>افزودن مدیریت وضعیت (فعال/غیرفعال)، حذف، جستجو، فیلتر و صفحه‌بندی به ویژگی‌ها و مقادیر ویژگی</h1>
+  <p class="sub">گزارش تکلیف · ۱۳۹۹/۰۹/۰۸ · ۱۳:۵۰</p>
+
+  <div class="card tldr">
+    <h2 style="margin-top:0;border:none;padding:0;">۱) عنوان و خلاصه اجرایی</h2>
+    <p>
+      در پنل ادمین، صفحهٔ «ویژگی‌ها» (<code>/admins/attributes</code>) که پیش‌تر یک نمای «هاب» کارتی بدون صفحه‌بندی بود،
+      به دو تب مستقل «ویژگی‌ها» و «مقادیر ویژگی» بازطراحی شد. برای هر دو موجودیت اکنون امکان
+      <b>فعال/غیرفعال‌سازی</b>، <b>حذف نرم</b>، <b>جستجو</b>، <b>فیلتر وضعیت</b> و <b>صفحه‌بندی</b> فراهم است.
+      یک ستون <code>is_active</code> (با مقدار پیش‌فرض TRUE) به هر دو جدول اضافه شد و لایهٔ
+      repository/usecase/handler/route/template به‌صورت کاملاینر‌سیمال (minimal) و سازگار با معماری Clean Architecture پروژه گسترش یافت.
+      بیلد، <code>go vet</code>، تست‌ها و پارسر قالب‌ها همگی موفق‌اند.
+    </p>
+  </div>
+
+  <h2>۲) درخواست اصلی</h2>
+  <blockquote>
+    «در پنل ادمین برای اتریبیوت‌ها و attribute value ها باید این امکان گذاشته بشه که بشه فعال غیر فعال و همچنین امکان حذف هم بذاریم همچنین قابلیت سرچ و فیلتر کردن و pagination رو هم داشته باشه»
+  </blockquote>
+  <p class="muted">در ادامه: «تمام این تسکی که در بالا گفتم رو در یک کامیت پوش کن» — بنابراین کل کار در یک کامیت جمع‌بندی و پوش شد.</p>
+
+  <h2>۳) زمینه و کشف</h2>
+  <p>از دانش‌گراف <code>graphify</code> برای یافتن نقاط تماس استفاده شد:</p>
+  <ul>
+    <li><code>graphify query "admin attribute attribute value list create edit delete handler usecase repository"</code> → کلاسترهای «Admin Attribute Value Edit Page»، «admin_index_attribute_value Template» و DTOهای <code>attribute_resposne.go</code>.</li>
+    <li><code>graphify explain "Admin Attribute Values Index Page"</code> → اتصال به «Attribute / AttributeValue Administration» و «.Data Pagination Envelope».</li>
+  </ul>
+  <p>فایل‌های کلیدی که بررسی/تغییر کردند:</p>
+  <table>
+    <tr><th>لایه</th><th>فایل(ها)</th></tr>
+    <tr><td>DB</td><td><code>migrations/20260923000000_create_shop_tables.sql</code>، <code>..._product_variants.sql</code>، <code>..._attribute_value_meta.sql</code></td></tr>
+    <tr><td>Entities</td><td><code>domain/entities/attribute.go</code>، <code>attribute_value.go</code></td></tr>
+    <tr><td>DTO</td><td><code>application/dto/admin/attribute_resposne.go</code>، <code>attribute_value_resposne.go</code></td></tr>
+    <tr><td>Repo</td><td><code>infrastructure/repositories/attribute/…</code>، <code>…/attribute_value/…</code></td></tr>
+    <tr><td>Usecase</td><td><code>application/usecases/attribute/…</code>، <code>…/attribute_value/…</code></td></tr>
+    <tr><td>Handler/Routes</td><td><code>interfaces/http/handlers/admin/attribute_handler.go</code>، <code>attribute_value_handler.go</code>، <code>routes/admin_routes.go</code></td></tr>
+    <tr><td>Template</td><td><code>templates/admin/admin_index_attribute.html</code></td></tr>
+    <tr><td>Shared</td><td><code>pkg/pagination/pagination.go</code></td></tr>
+  </table>
+
+  <h2>۴) تصمیم‌ها و چرایی (ADR-style)</h2>
+
+  <h3>تصمیم ۱ — ویرایش قالب یخ‌زده</h3>
+  <p><span class="tag">ADR</span></p>
+  <ul>
+    <li><b>گزینه‌های بررسی‌شده:</b> (الف) فقط بک‌اند و بدون تغییر قالب؛ (ب) ویرایش <code>admin_index_attribute.html</code>.</li>
+    <li><b>گزینه انتخاب‌شده:</b> (ب) — با تأیید کاربر (پرسش مستقیم پرسیده شد و کاربر «Allow editing this template» را انتخاب کرد).</li>
+    <li><b>دلیل:</b> هیچ‌کدام از ۵ قابلیت بدون UI قابل ارائه نیست؛ قراردادهای موجود قالب (مثل <code>.ATTRIBUTES.Data</code>، <code>.ID</code>، <code>.Title</code>، <code>.InputType</code>، <code>.ColorHex</code> و نام فیلدهای فرم) حفظ شدند تا صفحه‌های دیگر نشکنند.</li>
+    <li><b>ریسک پذیرفته‌شده:</b> شکستن قاعدهٔ «templates frozen»؛ با حفظ کامل قراردادها و تأیید کاربر مدیریت شد.</li>
+  </ul>
+
+  <h3>تصمیم ۲ — تک‌صفحه‌ای با دو تب (به‌جای دو صفحه)</h3>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) دو روت/صفحه جدا؛ (ب) یک صفحه با دو تب؛ (ج) هاب کارتی با صفحه‌بندی ویژگی‌ها.</li>
+    <li><b>انتخاب:</b> (ب).</li>
+    <li><b>دلیل:</b> سایدبار (قالب یخ‌زده) فقط یک لینک به <code>/admins/attributes</code> دارد؛ دو صفحه نیاز به لینک جدید در سایدبار داشت. تب‌ها هر دو موجودیت را با پارامترهای مستقل (<code>page</code> برای ویژگی‌ها، <code>vpage</code> برای مقادیر) نگه می‌دارند.</li>
+    <li><b>ریسک:</b> پیچیدگی بیشتر قالب؛ با پارامترهای مجزا و لینک‌های صفحه‌بندی که کوئری‌های موجود را حفظ می‌کنند مدیریت شد.</li>
+  </ul>
+
+  <h3>تصمیم ۳ — پارامترized pagination به‌جای شرط رشته‌ای</h3>
+  <ul>
+    <li><b>مسئله:</b> <code>pagination.Paginate</code> یک <code>condition string</code> می‌گیرد که برای جستجوی کاربر ناامن (SQL injection) است و شرط را در کوئری اصلی اعمال نمی‌کند.</li>
+    <li><b>انتخاب:</b> افزودن <code>PaginateFiltered(c, base *gorm.DB, entity, pg, pageKey)</code> که یک کوئری ازپیش‌فیلترشده (با <code>Where</code> پارامتری) می‌گیرد و لینک‌ها را با <code>pageKey</code> دلخواه می‌سازد.</li>
+    <li><b>دلیل:</b> امنیت (پارامتری) + امکان چند لیست صفحه‌بندی‌شده در یک صفحه + عدم شکستن <code>Paginate</code> موجود (غیر‌قابل‌تغییر، فقط الحاقی).</li>
+    <li><b>ریسک:</b> تکرار منطق لینک‌سازی؛ با فانکشن‌های محلی <code>buildLinkKey</code> کمینه شد.</li>
+  </ul>
+
+  <h3>تصمیم ۴ — حذف نرم و پیش‌فرض فعال</h3>
+  <ul>
+    <li><b>انتخاب:</b> <code>is_active BOOLEAN NOT NULL DEFAULT TRUE</code> + <code>Delete</code> با حذف نرم GORM (<code>deleted_at</code>)، بدون حذف آبشاری مقادیر.</li>
+    <li><b>دلیل:</b>.MINIMAL ریسک؛ رکوردهای حذف‌شده برای تاریخچه/ارجاع محصول سالم می‌مانند. مقدار پیش‌فرض TRUE تضمین می‌کند پس از مهاجرت هیچ رکوردی ناپدید نشود.</li>
+    <li><b>ریسک:</b> مقادیر یک ویژگی حذف‌شده «یتیم» می‌شوند؛ چون حذف نرم است و ویژگیِ حذف‌شده دیگر در UI فعال نیست، قابل قبول است.</li>
+  </ul>
+
+  <h2>۵) مراحل انجام کار</h2>
+  <ol>
+    <li>کشف با graphify و خواندن مستقیم فایل‌های لایه‌های مختلف.</li>
+    <li>ایجاد مهاجرت <code>20261129000003_attribute_is_active.sql</code>.</li>
+    <li>افزودن <code>IsActive</code> به entity و DTO هر دو موجودیت.</li>
+    <li>افزودن <code>PaginateFiltered</code> به <code>pkg/pagination</code>.</li>
+    <li>گسترش اینترفیس و پیاده‌سازی repositoryها: <code>AdminPaginate</code>، <code>Delete</code>، <code>SetActive</code>.</li>
+    <li>گسترش اینترفیس و سرویس‌های usecase با همان متدها.</li>
+    <li>بازنویسی <code>IndexAttribute</code> (دو تب) و افزودن هندلرهای <code>ToggleAttributeActive/DeleteAttribute/ToggleAttributeValueActive/DeleteAttributeValue</code>.</li>
+    <li>افزودن روت‌های <code>:id/activate</code> و <code>:id/delete</code> برای هر دو.</li>
+    <li>بازطراحی <code>admin_index_attribute.html</code> با تب‌ها، نوار جستجو/فیلتر، جدول، دکمه‌های فعال/غیرفعال و حذف، و صفحه‌بندی.</li>
+    <li>اجرا: <code>go build ./...</code>، <code>go vet ./...</code>، <code>go test ./...</code>، و پارسر قالب‌ها.</li>
+    <li>کامیت و پوش در یک کامیت.</li>
+  </ol>
+
+  <h2>۶) تغییرات فایل‌ها</h2>
+  <table>
+    <tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>migrations/20261129000003_attribute_is_active.sql</code></td><td>add</td><td>افزودن <code>is_active</code> + ایندکس به attributes و attribute_values</td></tr>
+    <tr><td><code>domain/entities/attribute.go</code></td><td>edit</td><td>فیلد <code>IsActive</code> با default:true</td></tr>
+    <tr><td><code>domain/entities/attribute_value.go</code></td><td>edit</td><td>فیلد <code>IsActive</code> با default:true</td></tr>
+    <tr><td><code>application/dto/admin/attribute_resposne.go</code></td><td>edit</td><td>افزودن <code>IsActive</code> به پاسخ</td></tr>
+    <tr><td><code>application/dto/admin/attribute_value_resposne.go</code></td><td>edit</td><td>افزودن <code>IsActive</code> به پاسخ</td></tr>
+    <tr><td><code>pkg/pagination/pagination.go</code></td><td>edit</td><td>تابع <code>PaginateFiltered</code> + لینک‌ساز <code>pageKey</code></td></tr>
+    <tr><td><code>domain/repositories/attribute_repository_interface.go</code></td><td>edit</td><td>AdminPaginate/Delete/SetActive</td></tr>
+    <tr><td><code>domain/repositories/attribute_value_repository_interface.go</code></td><td>edit</td><td>AdminPaginate/Delete/SetActive</td></tr>
+    <tr><td><code>infrastructure/repositories/attribute/attribute_repository.go</code></td><td>edit</td><td>پیاده‌سازی AdminPaginate/Delete/SetActive</td></tr>
+    <tr><td><code>infrastructure/repositories/attribute_value/attribute_value_repository.go</code></td><td>edit</td><td>پیاده‌سازی AdminPaginate/Delete/SetActive</td></tr>
+    <tr><td><code>application/usecases/attribute/attribute_service_interface.go</code></td><td>edit</td><td>AdminIndex/Delete/SetActive</td></tr>
+    <tr><td><code>application/usecases/attribute/attribute_service.go</code></td><td>edit</td><td>پیاده‌سازی</td></tr>
+    <tr><td><code>application/usecases/attribute_value/attribute_service_interface.go</code></td><td>edit</td><td>AdminIndex/Delete/SetActive</td></tr>
+    <tr><td><code>application/usecases/attribute_value/attribute_value_service.go</code></td><td>edit</td><td>پیاده‌سازی</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/attribute_handler.go</code></td><td>edit</td><td>تب‌ها + هندلرهای toggle/delete + helper</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/attribute_value_handler.go</code></td><td>edit</td><td>toggle/delete مقادیر</td></tr>
+    <tr><td><code>interfaces/http/routes/admin_routes.go</code></td><td>edit</td><td>روت‌های activate/delete</td></tr>
+    <tr><td><code>templates/admin/admin_index_attribute.html</code></td><td>edit</td><td>بازطراحی کامل با تب/جستجو/فیلتر/صفحه‌بندی</td></tr>
+  </table>
+
+  <h2>۷) باگ‌ها و مشکلات برخوردشده</h2>
+  <ul>
+    <li><span class="warn">استفاده از تابع <code>inc</code> در قالب</span> — این تابع در <code>SetFuncMap</code> ثبت نشده بود. <b>ریشه:</b> فقط <code>add/sub</code> موجود بود. <b>رفع:</b> جایگزینی با <code>{{add $i 1}}</code>. <b>اعتبارسنجی:</b> پارسر قالب‌ها بدون خطا ۷۸ قالب را پارس کرد.</li>
+    <li><span class="warn">خطر SQL injection در جستجو</span> — <code>Paginate</code> قدیمی شرط رشته‌ای می‌گیرد. <b>رفع:</b> <code>PaginateFiltered</code> با <code>Where</code> پارامتری و <code>ILIKE</code>.</li>
+    <li><span class="warn">تداخل پارامتر صفحه بین دو تب</span> — <b>رفع:</b> <code>page</code> برای ویژگی‌ها و <code>vpage</code> برای مقادیر + لینک‌ساز <code>pageKey</code>.</li>
+  </ul>
+
+  <h2>۸) تست و اعتبارسنجی</h2>
+  <pre><code>$ go build ./...        # BUILD_DONE (بدون خطا)
+$ go vet ./...          # VET_DONE (بدون هشدار)
+$ go test ./...         # تمام پکیج‌ها ok یا [no test files]
+$ go run /tmp/tplcheck.go
+OK: parsed 78 templates</code></pre>
+  <p class="muted">توجه: تست‌های یکپارچه‌سازی (integration) بدون <code>TEST_DATABASE_URL</code> skip می‌شوند؛ مهاجرت باید پیش از تست دستی اجرا شود: <code>go run . migrate</code>.</p>
+
+  <h2>۹) نکات آموزشی</h2>
+  <ul>
+    <li>در GORM، فیلد بولین با <code>default:true</code> و مقدار صفر (false) هنگام Insert省略 می‌شود تا DEFAULT دیتابیس اعمال شود؛ بنابراین رکوردهای جدید بدون تنظیم دستی فعال‌اند.</li>
+    <li>برای چند لیست صفحه‌بندی‌شده در یک صفحه، پارامتر صفحه را جدا کن (<code>page</code>/<code>vpage</code>) و لینک‌ها را طوری بساز که کوئری‌های موجود را حفظ کنند.</li>
+    <li>هرگز ورودی کاربر را مستقیم در <code>Where(conditionString)</code> نگذار؛ از <code>Where("col ILIKE ?", "%"+q+"%")</code> استفاده کن.</li>
+    <li>حذف نرم (<code>deleted_at</code>) داده را برای ارجاع/تاریخچه نگه می‌دارد و از شکستن کلیدهای خارجی جلوگیری می‌کند.</li>
+    <li>قراردادهای قالب‌های یخ‌زده (نام فیلدها و <code>.ID/.Title/...</code>) را هنگام بازطراحی حفظ کن تا صفحات وابسته نشکنند.</li>
+    <li>تغییرات لایه‌ای را از پایین به بالا (entity→repo→usecase→handler→route→template) اعمال کن تا بیلد در هر مرحله سبز بماند.</li>
+  </ul>
+
+  <h2>۱۰) کارهای باقی‌مانده / ریسک‌ها</h2>
+  <ul>
+    <li>فیلتر کردن مقادیر/ویژگی‌های غیرفعال در <b>فروشگاه</b> (combination builder و <code>/admins/api/attributes</code>) هنوز اعمال نشده؛ فقط در پنل ادمین اعمال شده. در صورت نیاز، <code>GetAttributesJSON</code> و read-model باید <code>is_active</code> را فیلتر کنند.</li>
+    <li>حذف ویژگی، مقادیرش را حذف نمی‌کند (قصدی/حذف نرم). در صورت نیاز به حذف آبشاری، باید در ریپو انجام شود.</li>
+    <li>تست یکپارچه‌سازی با DB واقعی اجرا نشد (نیاز به <code>TEST_DATABASE_URL</code>).</li>
+    <li>مهاجرت <code>is_active</code> باید روی DB目标 اجرا شود (<code>go run . migrate</code>).</li>
+  </ul>
+
+  <footer>گزارش تولیدشده توسط opencode · معماری Clean Architecture · PostgreSQL 18 · Gin</footer>
+</div>
+</body>
+</html>

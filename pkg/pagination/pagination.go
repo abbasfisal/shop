@@ -117,3 +117,56 @@ func buildLinkCurrent(c *gin.Context) string {
 	// Construct new URL with updated page
 	return fmt.Sprintf("?%s&page=", queryString)
 }
+
+// PaginateFiltered paginates an already-filtered base query. Unlike Paginate
+// it takes a *gorm.DB (so callers can use parameterized Where clauses for
+// search/filter safely) and a pageKey (the query parameter that holds the page
+// number, e.g. "page" or "vpage") so several paginated lists can live on the
+// same page without clobbering each other's page state. The returned *gorm.DB
+// already carries the base filters plus offset/limit/order and is ready for
+// Preload/Find. ok=false means there are no rows (or the count failed).
+func PaginateFiltered(c *gin.Context, base *gorm.DB, entity interface{}, pg *Pagination, pageKey string) (*gorm.DB, bool) {
+	var totalRows int64
+	if err := base.Session(&gorm.Session{}).Model(entity).Count(&totalRows).Error; err != nil {
+		return nil, false
+	}
+	if totalRows <= 0 {
+		return nil, false
+	}
+
+	pg.TotalRows = totalRows
+	totalPages := int(math.Ceil(float64(totalRows) / float64(pg.GetLimit())))
+	pg.TotalPages = totalPages
+
+	pg.TotalPagesArr = nil
+	for i := 1; i <= totalPages; i++ {
+		pg.TotalPagesArr = append(pg.TotalPagesArr, i)
+	}
+
+	pg.CurrentLink = buildLinkKey(c, pageKey)
+	if pg.GetPage() > 1 {
+		pg.PrevLink = buildLinkKeyPage(c, pageKey, pg.GetPage()-1)
+	}
+	if pg.GetPage() < totalPages {
+		pg.NextLink = buildLinkKeyPage(c, pageKey, pg.GetPage()+1)
+	}
+
+	return base.Session(&gorm.Session{}).
+		Offset(pg.GetOffset()).
+		Limit(pg.GetLimit()).
+		Order(pg.GetSort()), true
+}
+
+// buildLinkKey mirrors buildLink but for a custom page-key, so a second
+// paginated list on the same page keeps its own page param.
+func buildLinkKey(c *gin.Context, pageKey string) string {
+	queryParams := c.Request.URL.Query()
+	queryParams.Del(pageKey)
+	return fmt.Sprintf("?%s&%s=", queryParams.Encode(), pageKey)
+}
+
+func buildLinkKeyPage(c *gin.Context, pageKey string, page int) string {
+	queryParams := c.Request.URL.Query()
+	queryParams.Del(pageKey)
+	return fmt.Sprintf("?%s&%s=%d", queryParams.Encode(), pageKey, page)
+}

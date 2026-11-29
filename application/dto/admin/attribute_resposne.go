@@ -9,6 +9,7 @@ type Attribute struct {
 	SortOrder       int
 	InputType       string
 	InputTypeLabel  string
+	IsActive        bool
 	AttributeValues *AttributeValues
 }
 
@@ -28,6 +29,7 @@ func ToAttribute(attr *entities.Attribute) *Attribute {
 		SortOrder:       attr.SortOrder,
 		InputType:       inputType,
 		InputTypeLabel:  entities.AttributeInputTypeLabel(inputType),
+		IsActive:        attr.IsActive,
 		AttributeValues: ToAttributeValues(attr.AttributeValues),
 	}
 }
