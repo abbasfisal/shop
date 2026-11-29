@@ -18,7 +18,7 @@ func NewDashboardRepository(db *gorm.DB) repositories.DashboardRepositoryInterfa
 
 // soldStatuses are the order statuses that count as revenue.
 // (confirmed, preparing, ready, shipped, in-transit, delivered, completed)
-const soldStatuses = "1,3,4,5,6,7,9"
+const soldStatuses = "(1,3,4,5,6,7,9)"
 
 func (d *DashboardRepository) GetDashboardStates() (*entities.DashboardData, error) {
 	var data entities.DashboardData
@@ -41,10 +41,10 @@ func (d *DashboardRepository) GetDashboardStates() (*entities.DashboardData, err
 			(SELECT COUNT(*) FROM (
 				SELECT p.id
 				FROM products p
-				LEFT JOIN product_inventories pi ON pi.product_id = p.id AND pi.deleted_at IS NULL
+				LEFT JOIN product_variants pi ON pi.product_id = p.id AND pi.deleted_at IS NULL
 				WHERE p.deleted_at IS NULL
 				GROUP BY p.id
-				HAVING COALESCE(SUM(pi.quantity - pi.reserved_stock),0) < 5
+				HAVING COALESCE(SUM(pi.stock - pi.reserved_stock),0) < 5
 			) low) AS low_stock_count
 		FROM orders
 	`, today, monthStart, today, entities.OrderPending).Scan(&data.Stats).Error
@@ -82,12 +82,12 @@ func (d *DashboardRepository) GetDashboardStates() (*entities.DashboardData, err
 	// ---- low stock products ----
 	err = d.db.Raw(`
 		SELECT p.id, p.title AS name,
-		       COALESCE(SUM(pi.quantity - pi.reserved_stock),0) AS stock
+		       COALESCE(SUM(pi.stock - pi.reserved_stock),0) AS stock
 		FROM products p
-		LEFT JOIN product_inventories pi ON pi.product_id = p.id AND pi.deleted_at IS NULL
+		LEFT JOIN product_variants pi ON pi.product_id = p.id AND pi.deleted_at IS NULL
 		WHERE p.deleted_at IS NULL
 		GROUP BY p.id
-		HAVING COALESCE(SUM(pi.quantity - pi.reserved_stock),0) < 5
+		HAVING COALESCE(SUM(pi.stock - pi.reserved_stock),0) < 5
 		ORDER BY stock ASC
 		LIMIT 10
 	`).Scan(&data.LowStockItems).Error
