@@ -58,103 +58,35 @@
                         </li>
 
                         <!-- Categories -->
-                        <li class="nav-item has-treeview {{if eq .ACTIVE_PARENT "categories"}}menu-open{{end}}">
-                            <a href="#" class="nav-link {{if eq .ACTIVE_PARENT "categories"}}active{{end}}">
+                        <li class="nav-item">
+                            <a href="/admins/categories" class="nav-link {{if eq .ACTIVE_PARENT "categories"}}active{{end}}">
                                 <i class="nav-icon fa fa-sitemap"></i>
-                                <p>
-                                    دسته‌بندی‌ها
-                                    <i class="fa fa-angle-left right"></i>
-                                </p>
+                                <p>دسته‌بندی‌ها</p>
                             </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="/admins/categories" class="nav-link {{if eq .ACTIVE_MENU "categories-list"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>لیست دسته‌بندی‌ها</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="/admins/categories/create" class="nav-link {{if eq .ACTIVE_MENU "categories-create"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>افزودن دسته‌بندی</p>
-                                    </a>
-                                </li>
-                            </ul>
                         </li>
 
                         <!-- Brands -->
-                        <li class="nav-item has-treeview {{if eq .ACTIVE_PARENT "brands"}}menu-open{{end}}">
-                            <a href="#" class="nav-link {{if eq .ACTIVE_PARENT "brands"}}active{{end}}">
+                        <li class="nav-item">
+                            <a href="/admins/brands" class="nav-link {{if eq .ACTIVE_PARENT "brands"}}active{{end}}">
                                 <i class="nav-icon fa fa-tags"></i>
-                                <p>
-                                    برندها
-                                    <i class="fa fa-angle-left right"></i>
-                                </p>
+                                <p>برندها</p>
                             </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="/admins/brands" class="nav-link {{if eq .ACTIVE_MENU "brands-list"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>لیست برندها</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="/admins/brands/create" class="nav-link {{if eq .ACTIVE_MENU "brands-create"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>افزودن برند</p>
-                                    </a>
-                                </li>
-                            </ul>
                         </li>
 
                         <!-- Attributes -->
-                        <li class="nav-item has-treeview {{if eq .ACTIVE_PARENT "attributes"}}menu-open{{end}}">
-                            <a href="#" class="nav-link {{if eq .ACTIVE_PARENT "attributes"}}active{{end}}">
+                        <li class="nav-item">
+                            <a href="/admins/attributes" class="nav-link {{if eq .ACTIVE_PARENT "attributes"}}active{{end}}">
                                 <i class="nav-icon fa fa-sliders"></i>
-                                <p>
-                                    ویژگی‌ها
-                                    <i class="fa fa-angle-left right"></i>
-                                </p>
+                                <p>ویژگی‌ها</p>
                             </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="/admins/attributes" class="nav-link {{if eq .ACTIVE_MENU "attributes-list"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>لیست ویژگی‌ها</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="/admins/attributes/create" class="nav-link {{if eq .ACTIVE_MENU "attributes-create"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>افزودن ویژگی</p>
-                                    </a>
-                                </li>
-                            </ul>
                         </li>
 
                         <!-- Attribute Values -->
-                        <li class="nav-item has-treeview {{if eq .ACTIVE_PARENT "attr-values"}}menu-open{{end}}">
-                            <a href="#" class="nav-link {{if eq .ACTIVE_PARENT "attr-values"}}active{{end}}">
+                        <li class="nav-item">
+                            <a href="/admins/attribute-values" class="nav-link {{if eq .ACTIVE_PARENT "attr-values"}}active{{end}}">
                                 <i class="nav-icon fa fa-list-ul"></i>
-                                <p>
-                                    مقادیر ویژگی‌ها
-                                    <i class="fa fa-angle-left right"></i>
-                                </p>
+                                <p>مقادیر ویژگی‌ها</p>
                             </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="/admins/attribute-values" class="nav-link {{if eq .ACTIVE_MENU "attr-values-list"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>لیست مقادیر</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="/admins/attribute-values/create" class="nav-link {{if eq .ACTIVE_MENU "attr-values-create"}}active{{end}}">
-                                        <i class="fa fa-circle-o nav-icon"></i>
-                                        <p>افزودن مقدار</p>
-                                    </a>
-                                </li>
-                            </ul>
                         </li>
 
                         <!-- ===================== سفارش‌ها ===================== -->

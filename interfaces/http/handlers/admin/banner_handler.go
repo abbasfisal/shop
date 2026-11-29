@@ -34,6 +34,10 @@ func (a *AdminHandler) IndexBanner(c *gin.Context) {
 		"TITLE":      "لیست بنرهای پروموشن",
 		"BANNERS":    responses.ToBanners(banners),
 		"MEDIA_PATH": util.GetBannerStoragePath(),
+		// defaults for the inline "create" modal (banner_form)
+		"LAYOUT":    "two",
+		"STATUS":    "1",
+		"CREAT_URL": "/admins/banners/create",
 	})
 	return
 }

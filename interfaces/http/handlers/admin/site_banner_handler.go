@@ -38,6 +38,14 @@ func (a *AdminHandler) IndexSiteBanner(c *gin.Context) {
 		"MEDIA_PATH": util.GetSiteBannerStoragePath(),
 		"CREAT_URL":  "/admins/site-banners/create",
 		"INDEX_URL":  "/admins/site-banners",
+		// defaults for the inline "create" modal (site_banner_form)
+		"PLACEMENT": func() string {
+			if placement == "main" {
+				return "main"
+			}
+			return "header"
+		}(),
+		"STATUS": "1",
 	})
 	return
 }

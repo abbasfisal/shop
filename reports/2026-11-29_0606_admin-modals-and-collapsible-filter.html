@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مودال‌های ایجاد در پنل ادمین + فیلتر جمع‌شونده محصولات</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#171a2b; --card2:#1e2238; --line:#2a2f4a;
+    --txt:#e8ebf5; --muted:#9aa3c0; --brand:#6c8cff; --brand2:#8b5cf6;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --info:#38bdf8; --chip:#242a44;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);
+    color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.9;font-size:15px}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1100px 380px at 85% -10%,rgba(108,140,255,.25),transparent),
+    radial-gradient(800px 360px at 0% 0%,rgba(139,92,246,.22),transparent),var(--card);
+    border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:26px}
+  header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;
+    margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:21px;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;
+    font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  h3{font-size:17px;margin:20px 0 10px;color:#dfe5ff}
+  p{color:#d7dcf0}
+  ul,ol{padding-right:22px} li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2;font-weight:600}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+    direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .callout.warn{border-right-color:var(--warn);background:rgba(245,158,11,.08)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .b-add{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-edit{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  .b-css{background:rgba(139,92,246,.14);color:#c9b3ff;border:1px solid rgba(139,92,246,.35)}
+  .muted{color:var(--muted)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>مودال‌های ایجاد در سایر صفحات ادمین + فیلتر جمع‌شونده محصولات</h1>
+  <p>گسترش الگوی مودال به بنر/اسلایدر/تعرفه/بنر سایت، فاصله‌ی بیشتر مودال از بالای صفحه، و جمع‌شونده‌کردن سایدبار فیلتر در لیست محصولات</p>
+  <div class="meta">
+    <span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span>
+    <span class="chip">Go · Gin · Bootstrap 4 (AdminLTE)</span>
+    <span class="chip">RTL</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>الگوی «ایجاد با مودال» که پیش‌تر برای دسته‌بندی/برند/ویژگی/مقدار ویژگی پیاده شده بود، به چهار صفحه‌ی دیگر ادمین تعمیم داده شد: <b>بنر پروموشن</b>، <b>اسلایدر محصول</b>، <b>تعرفه (ارسال/بسته‌بندی)</b> و <b>بنر سایت</b>. فرم‌های مشترک موجود (بدون تکرار کد) داخل مودال بازخوانی شدند و صفحه‌های create قدیمی به‌عنوان fallback باقی ماندند. همچنین با یک قاعده‌ی CSS سراسری، فاصله‌ی مودال از بالای صفحه بیشتر شد تا هدر مودال زیر هدر داشبورد پنهان نشود. در نهایت سایدبار فیلتر در لیست محصولات جمع‌شونده (collapse) شد و با جمع‌شدن، جدول نتایج تمام‌عرض می‌شود.</p>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>درخواست اصلی</h2>
+  <div class="callout">«این روند رو در جاهای دیگه ادمین پنل هم بررسی کن وجایی که نیاز بود مودال بذار — نکته: مودال هایی که میذاری باید کمی بیشتر از بالای صفحه فاصله داشته باشند چرا که الان بخشی از هدر مودال زیر هدر داشبورد می افتد — همچنین در لیست محصولات ایا میتوانی که ساید منوی فیلتر ها را قابل collapse شدن بذاری اگر بله پیاده سازی کن»</div>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>زمینه و کشف</h2>
+  <p>برای یافتن صفحاتی که «روند مودال» را نداشتند، مسیرها و تمپلیت‌های ادمین بررسی شد:</p>
+  <ul>
+    <li><code>interfaces/http/routes/admin_routes.go</code> → صفحات create موجود: <code>banners/create</code>، <code>sliders/create</code>، <code>fees/:kind/create</code>، <code>site-banners/create</code>، <code>products/create</code>.</li>
+    <li>بررسی <code>templates/admin/admin_index_*.html</code> → مشخص شد فقط category/brand/attribute/attribute-value مودال دارند؛ بقیه به صفحه‌ی create می‌روند.</li>
+    <li>بررسی <code>response.WithGlobalData</code> → همیشه <code>OLD</code> و <code>ERRORS</code> را تزریق می‌کند؛ بنابراین فرم‌های مشترک (banner_form/slider_form/fee_form/site_banner_form) روی صفحه‌ی index هم امن رندر می‌شوند (خطای «index of untyped nil» رخ نمی‌دهد).</li>
+    <li>بررسی <code>public/dist/css/admin-theme.css</code> → استایل مودال از قبل بود ولی offset بالای صفحه نداشت.</li>
+  </ul>
+  <div class="callout ok"><b>نتیجه:</b> چون فرم‌های مشترک به متغیرهای خاصی (LAYOUT/STATUS/PLACEMENT/POSITIONS/CATEGORIES/SLIDER/SELECTED_JSON) نیاز داشتند، همان داده‌ها در هندلرهای index تزریق شد تا بدون تکرار کد، مودال درست کار کند.</div>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>تصمیم‌ها و چرایی</h2>
+  <table>
+    <tr><th>تصمیم</th><th>گزینه‌های بررسی‌شده</th><th>انتخاب و دلیل</th></tr>
+    <tr>
+      <td>روش افزودن مودال</td>
+      <td>الف) فرم اختصاصی داخل index؛ ب) بازخوانی فرم مشترک با تزریق داده در هندلر</td>
+      <td><b>گزینه ب.</b> DRY و بدون تکرار؛ چون <code>WithGlobalData</code> تضمین می‌کند OLD/ERRORS همیشه موجودند. ریسک: نیاز به تزریق چند متغیر در هندلر (پذیرفته شد).</td>
+    </tr>
+    <tr>
+      <td>فاصله‌ی مودال از بالا</td>
+      <td>الف) <code>padding-top</code> روی <code>.modal</code>؛ ب) <code>margin-top</code> روی <code>.modal-dialog</code></td>
+      <td><b>گزینه ب.</b> استانداردتر و بدون شکستن اسکرول؛ <code>margin-top:80px</code> + نسخه‌ی موبایل ۶۴px.</td>
+    </tr>
+    <tr>
+      <td>فیلتر جمع‌شونده</td>
+      <td>الف) مخفی‌کردن کل کارت؛ ب) collapse روی body + تغییر عرض ستون‌ها</td>
+      <td><b>گزینه ب.</b> هدر کارت (دکمه) همیشه دیده می‌شود و با رویدادهای <code>shown/hidden.bs.collapse</code> عرض نتایج تمام‌عرض می‌شود.</td>
+    </tr>
+    <tr>
+      <td>صفحه‌ی create</td>
+      <td>حذف یا نگهداشتن</td>
+      <td><b>نگهداشتن</b> به‌عنوان fallback (به‌ویژه برای محصولات پیچیده و مواقع خطای اعتبارسنجی که هندلر به create ریدایرکت می‌کند).</td>
+    </tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>مراحل انجام کار</h2>
+  <ol>
+    <li>بررسی مسیرها/تمپلیت‌ها و مشخص‌کردن صفحات بدون مودال.</li>
+    <li>افزودن offset بالای مودال در <code>admin-theme.css</code>.</li>
+    <li>جمع‌شونده‌کردن فیلتر محصولات + اسکریپت تغییر عرض.</li>
+    <li>تزریق داده‌های فرم در هندلرهای index (banner/site_banner/slider).</li>
+    <li>جایگزینی دکمه‌ی «ایجاد» با مودال و افزودن بلوک مودال به چهار تمپلیت.</li>
+    <li>اعتبارسنجی: <code>go build ./...</code>، <code>go vet ./...</code>، <code>go test ./...</code> و یک تست موقت برای parse شدن همه‌ی تمپلیت‌ها.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="num">۶</span>تغییرات فایل‌ها</h2>
+  <table>
+    <tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>public/dist/css/admin-theme.css</code></td><td><span class="badge b-css">CSS</span></td><td>margin-top مودال (۸۰px / ۶۴px موبایل) + استایل چرخش آیکون فیلتر.</td></tr>
+    <tr><td><code>templates/admin/admin_index_prodcut.html</code></td><td><span class="badge b-edit">Edit</span></td><td>فیلتر جمع‌شونده (<code>collapse</code>) + <code>id</code> ستون‌ها + اسکریپت تغییر عرض.</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/banner_handler.go</code></td><td><span class="badge b-edit">Edit</span></td><td>تزریق <code>LAYOUT/STATUS/CREAT_URL</code> برای مودال.</td></tr>
+    <tr><td><code>templates/admin/admin_index_banner.html</code></td><td><span class="badge b-add">Add</span></td><td>دکمه + مودال ایجاد (بازخوانی <code>banner_form</code>).</td></tr>
+    <tr><td><code>templates/admin/admin_index_fee.html</code></td><td><span class="badge b-add">Add</span></td><td>دکمه + مودال ایجاد (بازخوانی <code>fee_form</code>).</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/site_banner_handler.go</code></td><td><span class="badge b-edit">Edit</span></td><td>تزریق <code>PLACEMENT/STATUS</code> برای مودال.</td></tr>
+    <tr><td><code>templates/admin/admin_index_site_banner.html</code></td><td><span class="badge b-add">Add</span></td><td>دکمه + مودال ایجاد (بازخوانی <code>site_banner_form</code>).</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/product_slider_handler.go</code></td><td><span class="badge b-edit">Edit</span></td><td>تزریق <code>POSITIONS/CATEGORIES/SLIDER/SELECTED_JSON</code> برای مودال.</td></tr>
+    <tr><td><code>templates/admin/admin_index_slider.html</code></td><td><span class="badge b-add">Add</span></td><td>دکمه + مودال ایجاد (بازخوانی <code>slider_form</code>).</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۷</span>باگ‌ها و مشکلات</h2>
+  <div class="callout warn">
+    <b>خطای build:</b> <code>undefined: entities</code> در <code>site_banner_handler.go</code> — چون این فایل پکیج <code>entities</code> را import نکرده بود. <b>رفع:</b> استفاده از رشته‌های <code>"main"</code>/<code>"header"</code> به‌جای ثابت‌ها (بدون نیاز به import جدید). با <code>go build ./...</code> تأیید شد.
+  </div>
+  <p>همچنین پیش از تصمیم، با یک برنامه‌ی کوچک Go تأیید شد که <code>index .OLD "x"</code> روی مقدار nil خطای «index of untyped nil» می‌دهد؛ به همین دلیل اتکا به <code>WithGlobalData</code> (که OLD/ERRORS را همیشه می‌سازد) ایمن است.</p>
+</section>
+
+<section>
+  <h2><span class="num">۸</span>تست و اعتبارسنجی</h2>
+  <pre>go build ./...   # ✅ بدون خطا
+go vet ./...     # ✅ بدون خطا
+go test ./...    # ✅ همه‌ی پکیج‌ها ok / no test files</pre>
+  <p>به‌علاوه یک تست موقت <code>TestTemplatesParse</code> با همان FuncMap سرور (شامل <code>sub</code>) همه‌ی <code>templates/*/*.html</code> را با <code>LoadHTMLGlob</code> پارس کرد: <b>ok</b> — سپس فایل موقت حذف شد.</p>
+</section>
+
+<section>
+  <h2><span class="num">۹</span>نکات آموزشی</h2>
+  <ul>
+    <li>در این پروژه <code>WithGlobalData</code> همیشه <code>OLD</code>/<code>ERRORS</code> را تزریق می‌کند؛ پس تمپلیت‌های فرم را می‌توان روی صفحه‌های مختلف بدون خطای nil استفاده کرد.</li>
+    <li>برای offset مودال در Bootstrap 4 بهتر است <code>.modal-dialog</code> را <code>margin-top</code> داد، نه <code>.modal</code> را <code>padding-top</code> (اسکرول سالم می‌ماند).</li>
+    <li>رویدادهای <code>shown.bs.collapse</code>/<code>hidden.bs.collapse</code> (jQuery) بهترین جا برای تغییر چیدمان ستون‌ها هنگام جمع‌شدن سایدبار هستند.</li>
+    <li>فرم‌های مشترک را می‌توان در مودال بازخوانی کرد به‌شرطی که متغیرهای موردنیازشان در هندلر index موجود باشند.</li>
+    <li>نگه‌داشتن صفحه‌ی create به‌عنوان fallback، ریسک ریدایرکت‌های اعتبارسنجی را صفر می‌کند.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">۱۰</span>کارهای باقی‌مانده / ریسک‌ها</h2>
+  <ul>
+    <li>برای مودال بنر/اسلایدر/تعرفه/بنر سایت، خطای اعتبارسنجی همچنان به صفحه‌ی create ریدایرکت می‌شود (مودال بسته می‌شود). اگر reopen خودکار مودال با خطا مطلوب است، باید هندلر index داده‌ی خطا/olds را هم پاس دهد.</li>
+    <li>صفحه‌ی محصول (create) به‌دلیل پیچیدگی (واریانت/تصویر/ویژگی) عمداً صفحه ماند.</li>
+    <li>تست یکپارچه‌سازی UI با مرورگر توصیه می‌شود (این گزارش بدون اجرای سرور و فقط با build/vet/test/parse اعتبارسنجی شد).</li>
+  </ul>
+</section>
+
+<footer>گزارش انجام کار — ۱۴۰۵/۰۹/۰۸ · shop</footer>
+
+</div>
+</body>
+</html>

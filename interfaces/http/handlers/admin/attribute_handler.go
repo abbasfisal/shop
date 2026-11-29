@@ -41,7 +41,7 @@ func (a *AdminHandler) StoreAttribute(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/attributes/create")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
@@ -50,12 +50,12 @@ func (a *AdminHandler) StoreAttribute(c *gin.Context) {
 	if Aerr != nil || newAttr.ID <= 0 {
 		fmt.Println("Error in creating new attribute : ", err)
 		sessions.Set(c, "message", custom_messages.AttributeCreateFailed)
-		c.Redirect(http.StatusFound, "/admins/attributes/create")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
 	sessions.Set(c, "message", custom_messages.AttributeCreateSuccessful)
-	c.Redirect(http.StatusFound, "/admins/attributes/create")
+	c.Redirect(http.StatusFound, "/admins/attributes")
 	return
 }
 

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش مودال ایجاد، صفحه‌بندی و بازطراحی جداول ادمین</title>
+<style>
+    :root{
+        --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+        --border:#e2e8f0; --accent:#6366f1; --accent2:#8b5cf6;
+        --sidebar:#0f172a; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--text); font-family:Vazir, Tahoma, sans-serif; line-height:1.9}
+    .wrap{max-width:1000px; margin:0 auto; padding:28px 18px 60px}
+    header.hero{background:linear-gradient(135deg,var(--sidebar),#312e81); color:#fff;
+        border-radius:20px; padding:34px 30px; margin-bottom:26px; box-shadow:0 18px 40px rgba(15,23,42,.25)}
+    header.hero h1{margin:0 0 8px; font-size:1.65rem}
+    header.hero p{margin:0; color:#c7d2fe}
+    .badge-row{margin-top:16px; display:flex; gap:8px; flex-wrap:wrap}
+    .chip{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); padding:4px 12px; border-radius:999px; font-size:.78rem}
+    section{background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+        padding:24px 26px; margin-bottom:20px; box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+    section h2{margin:0 0 14px; font-size:1.15rem; color:var(--accent); border-right:4px solid var(--accent); padding-right:12px}
+    section h3{margin:18px 0 8px; font-size:.98rem; color:#334155}
+    p{margin:8px 0}
+    ul,ol{margin:8px 0; padding-right:22px}
+    li{margin:5px 0}
+    blockquote{margin:10px 0; padding:12px 16px; background:#f8fafc; border-right:4px solid var(--accent2); border-radius:10px; color:#334155}
+    table{width:100%; border-collapse:collapse; margin:12px 0; font-size:.9rem}
+    th,td{border:1px solid var(--border); padding:9px 12px; text-align:right; vertical-align:top}
+    th{background:#f8fafc; color:var(--muted); font-weight:700}
+    tr:nth-child(even) td{background:#fcfdff}
+    code{background:#0f172a; color:#e2e8f0; padding:2px 7px; border-radius:6px; font-family:ui-monospace,monospace; font-size:.85em; direction:ltr; display:inline-block}
+    pre{background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:12px; overflow:auto; direction:ltr; text-align:left; font-size:.82rem; line-height:1.6}
+    pre code{background:none; color:inherit; padding:0}
+    .ok{color:#059669; font-weight:700}
+    .warn{color:#d97706; font-weight:700}
+    .muted{color:var(--muted)}
+    .tag{display:inline-block; background:#eef2ff; color:#4338ca; border-radius:8px; padding:2px 9px; font-size:.75rem; margin:2px}
+    footer{text-align:center; color:var(--muted); font-size:.8rem; margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+    <h1>مودال ایجاد + صفحه‌بندی + بازطراحی جداول ادمین</h1>
+    <p>ایجاد برند/دسته‌بندی/ویژگی/مقدار در مودال، صفحه‌بندی با تعداد قابل انتخاب، جدول و آیکون‌های مدرن</p>
+    <div class="badge-row">
+        <span class="chip">Modal Create</span>
+        <span class="chip">Pagination + Page Size</span>
+        <span class="chip">Redesigned Tables</span>
+        <span class="chip">RTL</span>
+    </div>
+</header>
+
+<section>
+    <h2>۱. عنوان و خلاصه اجرایی</h2>
+    <p>
+        چهار صفحه لیست (برند، دسته‌بندی، ویژگی، مقادیر ویژگی) بازطراحی شدند: فرم «ایجاد» به یک مودال
+        جذاب منتقل شد، جدول‌ها با هدر تمیز و دکمه‌های عملیات آیکونی مدرن شدند، و صفحه‌بندی سمت کلاینت
+        با انتخاب تعداد رکورد در صفحه (۵/۱۰/۲۵/۵۰/۱۰۰) اضافه شد. برای هماهنگی با مودال، مسیرهای
+        بازگشت (redirect) در Handlerهای Store به صفحه لیست تغییر کردند تا پس از ایجاد/خطا، مودال روی همان
+        صفحه باز شود. صحت با build/vet، تجزیه ۷۹ قالب و بررسی نحوی JS تأیید شد.
+    </p>
+</section>
+
+<section>
+    <h2>۲. درخواست اصلی</h2>
+    <blockquote>«به نظرم که در یک مودال باز بشه جذاب تره همچنین باید قابلیت pagination هم داشته باشه و تعداد pagination هم قابل انتخاب توسط کاربر باشه - جداولش هم ریدیزاین بشه و ایکون ها بهتر»</blockquote>
+</section>
+
+<section>
+    <h2>۳. زمینه و کشف</h2>
+    <ul>
+        <li>صفحات لیست: <code>admin_index_brand/category/attribute/attribute_value.html</code> — ساختار جدول و دکمه «افزودن» بررسی شد.</li>
+        <li>صفحات ایجاد: <code>admin_create_brand/category/attribute/attribute_values.html</code> — فیلدها و نام فیلدها استخراج شد.</li>
+        <li>Handlerها: <code>brand/category/attribute/attribute_value_handler.go</code> — مسیرهای redirect در متدهای Store شناسایی شد.</li>
+        <li>DTOها: <code>brand/category/attribute/attribute_value_resposne.go</code> — فیلدهای قابل نمایش (ID/Title/Slug/Image/InputType/ColorHex…) بررسی شد.</li>
+        <li><code>templates/layouts/footer.html</code> — محل افزودن اسکریپت صفحه‌بندی.</li>
+        <li><code>public/dist/css/admin-theme.css</code> — استایل جدول/مودال/صفحه‌بندی/آیکون.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۴. تصمیم‌ها و چرایی (ADR-style)</h2>
+
+    <h3>تصمیم ۱: صفحه‌بندی سمت کلاینت به‌جای سمت سرور</h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> (الف) تغییر کامل لایه‌های repository/service/DTO برای pagination سمت سرور، (ب) صفحه‌بندی سمت کلاینت با JS.</li>
+        <li><b>انتخاب‌شده:</b> (ب).</li>
+        <li><b>دلیل:</b> این چهار جدول حجم کمی دارند و تغییر لایه‌های repository/service/DTO پرریسک و زمان‌بر بود؛ (ب) سریع، بدون تغییر بک‌اند و با انتخاب تعداد توسط کاربر است.</li>
+        <li><b>ریسک پذیرفته‌شده:</b> با حجم داده بسیار زیاد، همه ردیف‌ها به مرورگر ارسال می‌شوند؛ در صورت رشد داده، مهاجرت به سمت سرور توصیه می‌شود.</li>
+    </ul>
+
+    <h3>تصمیم ۲: مودال با POST عادی (بدون AJAX)</h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> (الف) ارسال AJAX با FormData، (ب) فرم داخل مودال با ارسال عادی.</li>
+        <li><b>انتخاب‌شده:</b> (ب).</li>
+        <li><b>دلیل:</b> با منطق موجود (validation/flash/redirect) سازگار است و نیاز به بازنویسی Handler ندارد؛ فقط redirect به لیست تغییر کرد. ریسک: ارسال فایل multipart داخل مودال مشکلی ندارد.</li>
+    </ul>
+
+    <h3>تصمیم ۳: بازگشت به لیست پس از ایجاد/خطا</h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> ماندن روی صفحه create یا بازگشت به لیست.</li>
+        <li><b>انتخاب‌شده:</b> بازگشت به لیست.</li>
+        <li><b>دلیل:</b> با حذف منوی «افزودن» و استفاده از مودال، صفحه create دیگر مقصد طبیعی نیست؛ بازگشت به لیست + بازشدن خودکار مودال در خطا (با <code>{{if .ERRORS}}</code>) تجربه روان می‌دهد.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۵. مراحل انجام کار</h2>
+    <ol>
+        <li>ساخت <code>public/dist/js/admin-table.js</code> (pagination + انتخاب تعداد).</li>
+        <li>افزودن اسکریپت به <code>footer.html</code>.</li>
+        <li>افزودن استایل جدول/مودال/صفحه‌بندی/آیکون به <code>admin-theme.css</code>.</li>
+        <li>بازنویسی چهار قالب لیست: کارت + دکمه مودال + جدول <code>js-paginate</code> + مودال فرم + auto-open روی خطا.</li>
+        <li>تغییر redirect متدهای Store در چهار Handler به صفحه لیست.</li>
+        <li>اعتبارسنجی build/vet، تجزیه قالب‌ها و <code>node --check</code> روی JS.</li>
+        <li>تولید گزارش.</li>
+    </ol>
+    <pre><code>go build ./... &amp;&amp; go vet ./...        # موفق
+go run /tmp/opencode/tplcheck/main.go   # OK: parsed 79 templates
+node --check public/dist/js/admin-table.js  # JS OK</code></pre>
+</section>
+
+<section>
+    <h2>۶. تغییرات فایل‌ها</h2>
+    <table>
+        <thead><tr><th>مسیر</th><th>نوع تغییر</th><th>خلاصه</th></tr></thead>
+        <tbody>
+            <tr><td><code>public/dist/js/admin-table.js</code></td><td>افزودن</td><td>صفحه‌بندی کلاینت‌ساید + انتخاب تعداد (۵..۱۰۰).</td></tr>
+            <tr><td><code>templates/layouts/footer.html</code></td><td>ویرایش</td><td>بارگذاری اسکریپت صفحه‌بندی.</td></tr>
+            <tr><td><code>public/dist/css/admin-theme.css</code></td><td>ویرایش</td><td>استایل جدول، دکمه‌های آیکونی، صفحه‌بندی، مودال، سواچ رنگ.</td></tr>
+            <tr><td><code>templates/admin/admin_index_brand.html</code></td><td>بازنویسی</td><td>کارت + مودال ایجاد + جدول + pagination.</td></tr>
+            <tr><td><code>templates/admin/admin_index_category.html</code></td><td>بازنویسی</td><td>کارت + مودال ایجاد + جدول + pagination.</td></tr>
+            <tr><td><code>templates/admin/admin_index_attribute.html</code></td><td>بازنویسی</td><td>کارت + مودال ایجاد + جدول + pagination.</td></tr>
+            <tr><td><code>templates/admin/admin_index_attribute_value.html</code></td><td>بازنویسی</td><td>کارت + مودال ایجاد + نمایش مقادیر با سواچ رنگ + pagination.</td></tr>
+            <tr><td><code>interfaces/http/handlers/admin/brand_handler.go</code></td><td>ویرایش</td><td>redirectهای Store به <code>/admins/brands</code>.</td></tr>
+            <tr><td><code>interfaces/http/handlers/admin/category_handler.go</code></td><td>ویرایش</td><td>redirectهای Store به <code>/admins/categories</code>.</td></tr>
+            <tr><td><code>interfaces/http/handlers/admin/attribute_handler.go</code></td><td>ویرایش</td><td>redirectهای Store به <code>/admins/attributes</code>.</td></tr>
+            <tr><td><code>interfaces/http/handlers/admin/attribute_value_handler.go</code></td><td>ویرایش</td><td>redirectهای Store به <code>/admins/attribute-values</code>.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h2>۷. باگ‌ها و مشکلات برخوردشده</h2>
+    <ul>
+        <li><b>مسیر بازگشت صفحه create:</b> Storeها پس از ایجاد به صفحه create می‌رفتند که با مودال ناسازگار بود؛ با تغییر redirect به لیست رفع شد.</li>
+        <li><b>خطای ساختگی CSS:</b> هنگام افزودن استایل، یک بلوک <code>@media</code> ناقص شد؛ با بازنویسی بخش پایانی و توازن براکت‌ها (۱۳۶/۱۳۶) رفع و تأیید شد.</li>
+        <li><b>نمایش مقادیر ویژگی:</b> ساختار قبلی (select داخل هر ردیف) برای pagination و زیبایی نامناسب بود؛ به چیپ‌های رنگی با سواچ تبدیل شد.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۸. تست و اعتبارسنجی</h2>
+    <table>
+        <thead><tr><th>آیتم</th><th>نتیجه</th></tr></thead>
+        <tbody>
+            <tr><td><code>go build ./...</code></td><td class="ok">موفق</td></tr>
+            <tr><td><code>go vet ./...</code></td><td class="ok">موفق</td></tr>
+            <tr><td>تجزیه ۷۹ قالب HTML</td><td class="ok">موفق</td></tr>
+            <tr><td><code>node --check</code> روی <code>admin-table.js</code></td><td class="ok">موفق</td></tr>
+            <tr><td>توازن براکت CSS (۱۳۶/۱۳۶)</td><td class="ok">متوازن</td></tr>
+        </tbody>
+    </table>
+    <p class="muted">تست رندر واقعی مرورگر (باز/بسته‌شدن مودال، تغییر تعداد صفحه) با اجرای سرور توصیه می‌شود.</p>
+</section>
+
+<section>
+    <h2>۹. نکات آموزشی</h2>
+    <ul>
+        <li>برای فرم‌های مودال با ارسال عادی، کافی است Handler پس از موفقیت/خطا به صفحه لیست redirect کند و صفحه لیست در صورت وجود خطا مودال را باز کند.</li>
+        <li>صفحه‌بندی کلاینت‌ساید برای داده‌های کم‌حجم سریع و بدون تغییر بک‌اند است؛ برای حجم بالا به سمت سرور مهاجرت کنید.</li>
+        <li>دکمه‌های عملیات را با کلاس <code>.btn-icon</code> و رنگ‌های معنایی (ویرایش/مشاهده/محصولات) یکدست کنید.</li>
+        <li>برای نمایش مقادیر رنگی، از سواچ دایره‌ای با <code>background</code> همان hex استفاده کنید.</li>
+        <li>پس از هر تغییر قالب، کل قالب‌ها را با FuncMap کامل تجزیه کنید تا خطای تابع سفارشی در رندر پنهان نماند.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۱۰. کارهای باقی‌مانده / ریسک‌ها</h2>
+    <ul>
+        <li>صفحه‌های create جداگانه هنوز موجودند (برای سازگاری)؛ در صورت تمایل می‌توان لینک/مسیرشان را حذف کرد.</li>
+        <li>صفحه‌بندی سمت کلاینت برای داده‌های بزرگ مناسب نیست؛ در آن صورت pagination سمت سرور لازم است.</li>
+        <li>تست مرورگری (مودال/صفحه‌بندی/آپلود فایل) توصیه می‌شود.</li>
+    </ul>
+</section>
+
+<footer>گزارش تولیدشده توسط opencode — ۲۰۲۶-۱۱-۲۹</footer>
+</div>
+</body>
+</html>

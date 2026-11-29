@@ -5,7 +5,6 @@
     <!-- Main Sidebar Container -->
     {{template "sidebar" .}}
 
-
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">
         <!-- Content Header (Page header) -->
@@ -15,71 +14,170 @@
                     <div class="col-sm-6">
                         <h1 class="m-0 text-dark">{{.TITLE}}</h1>
                     </div><!-- /.col -->
-
                 </div><!-- /.row -->
             </div><!-- /.container-fluid -->
         </div>
         <!-- /.content-header -->
 
-
         <!-- Main content -->
         <div class="content">
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <a href="/admins/attribute-values/create" class="btn btn-info float-right">attribute-value
-                            جدید</a>
-                        <br>
-                        <br>
-                        {{if .MESSAGE}} <span class="text-info p-5">{{.MESSAGE}}</span> {{end}}
-                        <br>
-                        <br>
-                        {{if .ATTRIBUTES.Data}}
-                            <table class="table table-hover">
-                                <thead>
-                                <tr>
-                                    <td>ID</td>
-                                    <td>attribute</td>
-                                    <td>attribute value</td>
-                                    <td>عملیات</td>
-                                </tr>
-                                </thead>
-                                {{range .ATTRIBUTES.Data}}
-                                    <tr>
-                                        <td>{{.ID}}</td>
-                                        <td>{{.Title}}</td>
+                {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
 
-                                        <td>
-                                            <select name="" id="" class="form-control">
-                                                {{range .AttributeValues.Data}}
-                                                    <option value="">{{.Title}}</option>
-                                                {{end}}
-                                            </select>
-
-                                        </td>
-                                        <td>
-                                            <a href="/admins/attribute/values/{{.ID}}/show">
-                                                مشاهده و ویرایش
-                                                <i class="nav-icon text-danger fa fa-edit"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                {{end}}
-
-                            </table>
-                        {{end}}
-
+                <div class="card">
+                    <div class="card-header d-flex align-items-center">
+                        <h3 class="card-title mb-0"><i class="fa fa-list-ul text-primary ml-2"></i> مقادیر ویژگی‌ها</h3>
+                        <button type="button" class="btn btn-primary btn-sm mr-auto"
+                                data-toggle="modal" data-target="#createAttributeValueModal">
+                            <i class="fa fa-plus"></i> مقدار جدید
+                        </button>
                     </div>
-                    <!-- /.col-md-6 -->
-
-
+                    <div class="card-body p-0">
+                        {{if .ATTRIBUTES.Data}}
+                            <div class="table-responsive">
+                                <table class="table table-hover js-paginate">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>ویژگی</th>
+                                            <th>مقادیر</th>
+                                            <th class="text-center">عملیات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{range .ATTRIBUTES.Data}}
+                                            <tr>
+                                                <td class="text-muted">{{.ID}}</td>
+                                                <td class="font-weight-bold">{{.Title}}</td>
+                                                <td>
+                                                    {{if .AttributeValues.Data}}
+                                                        {{range .AttributeValues.Data}}
+                                                            <span class="badge badge-light border mr-1 mb-1">
+                                                                {{if .ColorHex}}<span class="color-swatch" style="background:{{.ColorHex}}"></span>{{end}}
+                                                                {{.Title}}
+                                                            </span>
+                                                        {{end}}
+                                                    {{else}}
+                                                        <span class="text-muted">—</span>
+                                                    {{end}}
+                                                </td>
+                                                <td class="text-center">
+                                                    <a href="/admins/attribute/values/{{.ID}}/show"
+                                                       class="btn-icon btn-edit" title="مشاهده و ویرایش">
+                                                        <i class="fa fa-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {{end}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {{else}}
+                            <div class="text-center text-muted py-5">
+                                <i class="fa fa-list-ul fa-3x mb-3"></i>
+                                <p>مقداری یافت نشد.</p>
+                            </div>
+                        {{end}}
+                    </div>
                 </div>
-                <!-- /.row -->
+
             </div><!-- /.container-fluid -->
         </div>
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
+
+    <!-- Create Attribute Value Modal -->
+    <div class="modal fade" id="createAttributeValueModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form action="/admins/attribute-values" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-plus ml-2"></i> مقدار جدید</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>ویژگی</label>
+                            <select class="form-control" name="attribute_id" id="attribute">
+                                <option value="0">انتخاب کنید</option>
+                                {{range .ATTRIBUTES.Data}}
+                                    <option value="{{.ID}}" data-input-type="{{.InputType}}"
+                                        {{if eq (printf "%d" .ID) $.OLD.attribute_id}}selected{{end}}>{{.Title}}</option>
+                                {{end}}
+                            </select>
+                            <div class="text-danger small mt-1">{{.ERRORS.attribute_id}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>مقدار</label>
+                            <input type="text" name="value" class="form-control"
+                                   value="{{range .OLDS.value}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1">{{.ERRORS.value}}</div>
+                        </div>
+                        <div id="colorRow" style="display:none;">
+                            <div class="form-group">
+                                <label>کد رنگ</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="color" id="colorPicker" class="form-control mr-2"
+                                           style="max-width:80px; height:38px; padding:2px;" value="#7c3aed">
+                                    <input type="text" name="color_hex" id="colorHex" dir="ltr"
+                                           class="form-control" placeholder="#rrggbb"
+                                           value="{{range .OLDS.color_hex}}{{.}}{{end}}">
+                                </div>
+                                <small class="text-muted">در فروشگاه به‌صورت دایره رنگی نمایش داده می‌شود</small>
+                                <div class="text-danger small mt-1">{{.ERRORS.color_hex}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> ایجاد</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function syncColorInputs(fromPicker) {
+            var picker = document.getElementById('colorPicker');
+            var hex = document.getElementById('colorHex');
+            if (!picker || !hex) return;
+            if (fromPicker) {
+                hex.value = picker.value;
+            } else if (/^#[0-9a-fA-F]{6}$/.test(hex.value.trim())) {
+                picker.value = hex.value.trim();
+            }
+        }
+        function toggleColorRow() {
+            var sel = document.getElementById('attribute');
+            var row = document.getElementById('colorRow');
+            if (!sel || !row) return;
+            var opt = sel.options[sel.selectedIndex];
+            var isColor = opt && opt.dataset && opt.dataset.inputType === 'color';
+            row.style.display = isColor ? '' : 'none';
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            var sel = document.getElementById('attribute');
+            var picker = document.getElementById('colorPicker');
+            var hex = document.getElementById('colorHex');
+            if (sel) sel.addEventListener('change', toggleColorRow);
+            if (picker) picker.addEventListener('input', function () { syncColorInputs(true); });
+            if (hex) hex.addEventListener('input', function () { syncColorInputs(false); });
+            toggleColorRow();
+            syncColorInputs(false);
+        });
+    </script>
+
+    {{if .ERRORS}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            $('#createAttributeValueModal').modal('show');
+        });
+    </script>
+    {{end}}
 
     <!-- Main Footer -->
     {{template "footer" .}}

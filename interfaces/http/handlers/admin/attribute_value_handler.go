@@ -48,12 +48,12 @@ func (a *AdminHandler) StoreAttributeValues(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/attribute-values/create")
+		c.Redirect(http.StatusFound, "/admins/attribute-values")
 		return
 	}
 
 	if !requireColorHex(c, a, req.AttributeID, req.ColorHex) {
-		c.Redirect(http.StatusFound, "/admins/attribute-values/create")
+		c.Redirect(http.StatusFound, "/admins/attribute-values")
 		return
 	}
 
@@ -71,7 +71,7 @@ func (a *AdminHandler) StoreAttributeValues(c *gin.Context) {
 	}
 
 	sessions.Set(c, "message", custom_messages.AttValueCreatedSuccessfully)
-	c.Redirect(http.StatusFound, "/admins/attribute-values/create")
+	c.Redirect(http.StatusFound, "/admins/attribute-values")
 	return
 }
 

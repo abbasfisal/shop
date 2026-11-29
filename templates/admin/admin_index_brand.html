@@ -5,7 +5,6 @@
     <!-- Main Sidebar Container -->
     {{template "sidebar" .}}
 
-
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">
         <!-- Content Header (Page header) -->
@@ -15,7 +14,6 @@
                     <div class="col-sm-6">
                         <h1 class="m-0 text-dark">{{.TITLE}}</h1>
                     </div><!-- /.col -->
-
                 </div><!-- /.row -->
             </div><!-- /.container-fluid -->
         </div>
@@ -24,59 +22,124 @@
         <!-- Main content -->
         <div class="content">
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <a href="/admins/brands/create" class="btn btn-info float-right"><i class="fa fa-plus"></i>
-                            برند جدید</a>
-                        <br>
-                        <br>
-                        {{if .MESSAGE}} <span class="text-info p-5">{{.MESSAGE}}</span> {{end}}
-                        <br>
-                        <br>
-                        {{if .BRANDS.Data}}
-                            <table class="table-responsive  table">
-                                <tr>
-                                    <td>#</td>
-                                    <td>عنوان</td>
-                                    <td>اسلاگ</td>
-                                    <td>تصویر</td>
-                                    <td>عملیات</td>
-                                </tr>
-                                {{range .BRANDS.Data}}
-                                    <tr>
-                                        <td>{{.ID}}</td>
-                                        <td>{{.Title}}</td>
-                                        <td>{{.Slug}}</td>
-                                        <td>{{.Image}}</td>
-                                        <td>
-                                            <a href="/admins/brands/{{.ID}}/edit">
-                                                <i class="nav-icon text-danger fa fa-edit"></i>
-                                            </a>
-                                            |
-                                            <a href="/admins/brands/{{.ID}}">
-                                                <i class="nav-icon text-info fa fa-eye"></i>
-                                            </a>
-                                            |
-                                            <a class="text-success"
-                                               href="/admins/brands/{{.ID}}/products">Products</a>
-                                        </td>
-                                    </tr>
-                                {{end}}
+                {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
 
-                            </table>
-                        {{end}}
-
+                <div class="card">
+                    <div class="card-header d-flex align-items-center">
+                        <h3 class="card-title mb-0"><i class="fa fa-tags text-primary ml-2"></i> برندها</h3>
+                        <button type="button" class="btn btn-primary btn-sm mr-auto"
+                                data-toggle="modal" data-target="#createBrandModal">
+                            <i class="fa fa-plus"></i> برند جدید
+                        </button>
                     </div>
-                    <!-- /.col-md-6 -->
-
-
+                    <div class="card-body p-0">
+                        {{if .BRANDS.Data}}
+                            <div class="table-responsive">
+                                <table class="table table-hover js-paginate">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>عنوان</th>
+                                            <th>اسلاگ</th>
+                                            <th>تصویر</th>
+                                            <th class="text-center">عملیات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{range .BRANDS.Data}}
+                                            <tr>
+                                                <td class="text-muted">{{.ID}}</td>
+                                                <td class="font-weight-bold">{{.Title}}</td>
+                                                <td><span class="text-muted" dir="ltr">{{.Slug}}</span></td>
+                                                <td>
+                                                    {{if .Image}}
+                                                        <span class="text-muted small" dir="ltr">{{.Image}}</span>
+                                                    {{else}}
+                                                        <span class="text-muted">—</span>
+                                                    {{end}}
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="table-actions">
+                                                        <a href="/admins/brands/{{.ID}}/edit" class="btn-icon btn-edit" title="ویرایش">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                        <a href="/admins/brands/{{.ID}}" class="btn-icon btn-view" title="مشاهده">
+                                                            <i class="fa fa-eye"></i>
+                                                        </a>
+                                                        <a href="/admins/brands/{{.ID}}/products" class="btn-icon btn-box" title="محصولات">
+                                                            <i class="fa fa-cube"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {{end}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {{else}}
+                            <div class="text-center text-muted py-5">
+                                <i class="fa fa-tags fa-3x mb-3"></i>
+                                <p>برندی یافت نشد.</p>
+                            </div>
+                        {{end}}
+                    </div>
                 </div>
-                <!-- /.row -->
+
             </div><!-- /.container-fluid -->
         </div>
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
+
+    <!-- Create Brand Modal -->
+    <div class="modal fade" id="createBrandModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form action="/admins/brands/create" method="post" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-plus ml-2"></i> برند جدید</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>عنوان</label>
+                            <input type="text" name="title" class="form-control"
+                                   value="{{range .OLDS.title}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1">{{.ERRORS.title}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>اسلاگ</label>
+                            <input type="text" name="slug" class="form-control" dir="ltr"
+                                   value="{{range .OLDS.slug}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1">{{.ERRORS.slug}}</div>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label>تصویر</label>
+                            <div class="custom-file">
+                                <input type="file" name="image" class="custom-file-input" id="brandImage">
+                                <label class="custom-file-label" for="brandImage">انتخاب عکس</label>
+                            </div>
+                            <div class="text-danger small mt-1">{{.ERRORS.image}}</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> ایجاد</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{if .ERRORS}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            $('#createBrandModal').modal('show');
+        });
+    </script>
+    {{end}}
 
     <!-- Main Footer -->
     {{template "footer" .}}

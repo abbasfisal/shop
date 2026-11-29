@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش تلفیق و جذاب‌سازی منوهای ادمین</title>
+<style>
+    :root{
+        --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+        --border:#e2e8f0; --accent:#6366f1; --accent2:#8b5cf6;
+        --sidebar:#0f172a; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--text); font-family:Vazir, Tahoma, sans-serif; line-height:1.9}
+    .wrap{max-width:980px; margin:0 auto; padding:28px 18px 60px}
+    header.hero{background:linear-gradient(135deg,var(--sidebar),#312e81); color:#fff;
+        border-radius:20px; padding:34px 30px; margin-bottom:26px; box-shadow:0 18px 40px rgba(15,23,42,.25)}
+    header.hero h1{margin:0 0 8px; font-size:1.7rem}
+    header.hero p{margin:0; color:#c7d2fe}
+    .badge-row{margin-top:16px; display:flex; gap:8px; flex-wrap:wrap}
+    .chip{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); padding:4px 12px; border-radius:999px; font-size:.78rem}
+    section{background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+        padding:24px 26px; margin-bottom:20px; box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+    section h2{margin:0 0 14px; font-size:1.15rem; color:var(--accent); border-right:4px solid var(--accent); padding-right:12px}
+    section h3{margin:18px 0 8px; font-size:.98rem; color:#334155}
+    p{margin:8px 0}
+    ul,ol{margin:8px 0; padding-right:22px}
+    li{margin:5px 0}
+    blockquote{margin:10px 0; padding:12px 16px; background:#f8fafc; border-right:4px solid var(--accent2); border-radius:10px; color:#334155}
+    table{width:100%; border-collapse:collapse; margin:12px 0; font-size:.9rem}
+    th,td{border:1px solid var(--border); padding:9px 12px; text-align:right; vertical-align:top}
+    th{background:#f8fafc; color:var(--muted); font-weight:700}
+    tr:nth-child(even) td{background:#fcfdff}
+    code{background:#0f172a; color:#e2e8f0; padding:2px 7px; border-radius:6px; font-family:ui-monospace,monospace; font-size:.85em; direction:ltr; display:inline-block}
+    pre{background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:12px; overflow:auto; direction:ltr; text-align:left; font-size:.82rem; line-height:1.6}
+    pre code{background:none; color:inherit; padding:0}
+    .ok{color:#059669; font-weight:700}
+    .muted{color:var(--muted)}
+    .tag{display:inline-block; background:#eef2ff; color:#4338ca; border-radius:8px; padding:2px 9px; font-size:.75rem; margin:2px}
+    footer{text-align:center; color:var(--muted); font-size:.8rem; margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+    <h1>تلفیق و جذاب‌سازی منوهای ادمین</h1>
+    <p>ادغام «لیست + افزودن» در چهار منو و تبدیل آیکون‌های سطح‌بالا به چیپ‌های رنگی</p>
+    <div class="badge-row">
+        <span class="chip">تلفیق منو</span>
+        <span class="chip">آیکون چیپی</span>
+        <span class="chip">حفظ هایلایت فعال</span>
+    </div>
+</header>
+
+<section>
+    <h2>۱. عنوان و خلاصه اجرایی</h2>
+    <p>
+        منوهای «دسته‌بندی‌ها»، «برندها»، «ویژگی‌ها» و «مقادیر ویژگی‌ها» هرکدام یک زیرمنوی دو‌گزینه‌ای
+        (لیست + افزودن) بودند. طبق درخواست، این چهار منو به یک ورودی تک‌لینکی ادغام شدند که مستقیم به صفحه
+        لیست می‌رود؛ دکمه «افزودن» از قبل در بالای همان صفحه لیست موجود است. برای جذاب‌تر شدن، آیکون‌های
+        سطح‌بالای سایدبار به چیپ‌های رنگی گرد تبدیل شدند. هایلایت منوی فعال با استفاده از
+        <code>ACTIVE_PARENT</code> حفظ شد تا در صفحه لیست و صفحه افزودن هر دو، منو فعال بماند.
+        صحت با build/vet و تجزیه ۷۹ قالب تأیید شد.
+    </p>
+</section>
+
+<section>
+    <h2>۲. درخواست اصلی</h2>
+    <blockquote>«منو های برند و لیست برند وایجادش به نظرم شاید بشه تلفیقشون کرد و جذاب تر بشه همچنین دسته بندی ها و برند ها و مقادیر ویژگی و ويژگی ها»</blockquote>
+</section>
+
+<section>
+    <h2>۳. زمینه و کشف</h2>
+    <ul>
+        <li><code>templates/layouts/sidebar.html</code> — ساختار منو؛ چهار بلوک treeview شناسایی و تک‌لینکی شدند.</li>
+        <li><code>interfaces/http/response/render.go</code> — منطق <code>ActiveAdminMenu</code>؛ بررسی شد که <code>ACTIVE_PARENT</code> برای لیست و ایجاد هر چهار بخش یکسان است (<code>categories</code>/<code>brands</code>/<code>attributes</code>/<code>attr-values</code>).</li>
+        <li>صفحات لیست <code>admin_index_category/brand/attribute/attribute_value.html</code> — وجود دکمه «افزودن» در بالای هرکدام تأیید شد (بدون نیاز به تغییر قالب).</li>
+        <li><code>public/dist/css/admin-theme.css</code> — افزودن استایل چیپ آیکون.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۴. تصمیم‌ها و چرایی (ADR-style)</h2>
+
+    <h3>تصمیم ۱: تک‌لینکی کردن چهار منو</h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> (الف) نگه‌داشتن ساختار treeview، (ب) ادغام در یک لینک به صفحه لیست.</li>
+        <li><b>انتخاب‌شده:</b> (ب).</li>
+        <li><b>دلیل:</b> چون دکمه «افزودن» در صفحه لیست موجود است، زیرمنوی «افزودن» تکراری بود و منو را طولانی می‌کرد. گزینه (الف) همان مشکل را حفظ می‌کرد.</li>
+        <li><b>ریسک:</b> بسیار کم؛ هیچ قرارداد قالب یا مسیری تغییر نکرد.</li>
+    </ul>
+
+    <h3>تصمیم ۲: هایلایت با <code>ACTIVE_PARENT</code> به‌جای <code>ACTIVE_MENU</code></h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> استفاده از <code>ACTIVE_MENU</code> (فقط لیست) یا <code>ACTIVE_PARENT</code> (لیست + ایجاد).</li>
+        <li><b>انتخاب‌شده:</b> <code>ACTIVE_PARENT</code>.</li>
+        <li><b>دلیل:</b> در صفحه «افزودن» مقدار <code>ACTIVE_MENU</code> برابر <code>*-create</code> است و با لینک لیست هم‌خوانی ندارد؛ اما <code>ACTIVE_PARENT</code> در هر دو حالت مقدار ثابت بخش را دارد. ریسک: هیچ.</li>
+    </ul>
+
+    <h3>تصمیم ۳: چیپ رنگی آیکون</h3>
+    <ul>
+        <li><b>گزینه‌ها:</b> آیکون ساده یا آیکون داخل کادر گرد.</li>
+        <li><b>انتخاب‌شده:</b> چیپ گرد با پس‌زمینه نیمه‌شفاف.</li>
+        <li><b>دلیل:</b> جذابیت بیشتر و اسکن سریع‌تر بصری بدون شلوغی. ریسک: نیاز به <code>display:inline-block</code> برای اعمال عرض/ارتفاع روی <code>&lt;i&gt;</code>.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۵. مراحل انجام کار</h2>
+    <ol>
+        <li>بررسی وجود دکمه «افزودن» در صفحات لیست چهار بخش.</li>
+        <li>تبدیل چهار بلوک treeview در <code>sidebar.html</code> به لینک تک‌لینکی با هایلایت <code>ACTIVE_PARENT</code>.</li>
+        <li>افزودن استایل چیپ آیکون در <code>admin-theme.css</code>.</li>
+        <li>اعتبارسنجی build/vet و تجزیه قالب‌ها.</li>
+        <li>تولید گزارش.</li>
+    </ol>
+    <pre><code>go build ./... &amp;&amp; go vet ./...       # موفق
+go run /tmp/opencode/tplcheck/main.go  # OK: parsed 79 templates</code></pre>
+</section>
+
+<section>
+    <h2>۶. تغییرات فایل‌ها</h2>
+    <table>
+        <thead><tr><th>مسیر</th><th>نوع تغییر</th><th>خلاصه</th></tr></thead>
+        <tbody>
+            <tr><td><code>templates/layouts/sidebar.html</code></td><td>ویرایش</td><td>چهار منو (دسته‌بندی/برند/ویژگی/مقادیر ویژگی) تک‌لینکی شدند؛ هایلایت با <code>ACTIVE_PARENT</code>.</td></tr>
+            <tr><td><code>public/dist/css/admin-theme.css</code></td><td>ویرایش</td><td>استایل چیپ گرد برای آیکون‌های سطح‌بالا (idle/hover/active).</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h2>۷. باگ‌ها و مشکلات برخوردشده</h2>
+    <p>مشکل قابل‌توجهی رخ نداد. ریسک شناسایی‌شده: اعمال عرض/ارتفاع روی تگ <code>&lt;i&gt;</code> بدون <code>display:inline-block</code> ممکن بود نادیده گرفته شود؛ با افزودن <code>display:inline-block</code> پیشگیری شد.</p>
+</section>
+
+<section>
+    <h2>۸. تست و اعتبارسنجی</h2>
+    <table>
+        <thead><tr><th>آیتم</th><th>نتیجه</th></tr></thead>
+        <tbody>
+            <tr><td><code>go build ./...</code></td><td class="ok">موفق</td></tr>
+            <tr><td><code>go vet ./...</code></td><td class="ok">موفق</td></tr>
+            <tr><td>تجزیه ۷۹ قالب HTML</td><td class="ok">موفق</td></tr>
+            <tr><td>توازن براکت‌های CSS (open=99 / close=99)</td><td class="ok">متوازن</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h2>۹. نکات آموزشی</h2>
+    <ul>
+        <li>هنگام حذف زیرمنو، همیشه بررسی کنید که عملیات (مثل «افزودن») جای دیگری در دسترس باشد.</li>
+        <li>برای هایلایت منو در صفحات فرعی (create/edit/show) از <code>ACTIVE_PARENT</code> استفاده کنید، نه <code>ACTIVE_MENU</code>.</li>
+        <li>برای ابعاد روی عناصر <code>&lt;i&gt;</code>/inline باید <code>display:inline-block</code> یا <code>flex</code> تنظیم شود.</li>
+        <li>تغییر ظاهر را در لایه CSS نگه دارید تا قالب‌ها و قراردادها دست‌نخورده بمانند.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>۱۰. کارهای باقی‌مانده / ریسک‌ها</h2>
+    <ul>
+        <li>منوهای «محصولات» و «سفارش‌ها» همچنان treeview هستند (طبق درخواست فعلی تغییر نکردند)؛ در صورت تمایل قابل ادغام/بازچینش‌اند.</li>
+        <li>تست رندر واقعی در مرورگر با اجرای سرور توصیه می‌شود.</li>
+    </ul>
+</section>
+
+<footer>گزارش تولیدشده توسط opencode — ۲۰۲۶-۱۱-۲۹</footer>
+</div>
+</body>
+</html>

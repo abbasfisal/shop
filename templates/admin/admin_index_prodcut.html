@@ -27,10 +27,19 @@
         <div class="content">
             <div class="container-fluid">
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-3" id="filterCol">
                         <div class="card">
-                            <div class="card-header"><b>فیلترها</b></div>
-                            <div class="card-body">
+                            <div class="card-header d-flex align-items-center">
+                                <b>فیلترها</b>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary ml-auto filter-collapse-toggle"
+                                        data-toggle="collapse" data-target="#productFilterBody"
+                                        aria-expanded="true" aria-controls="productFilterBody"
+                                        title="باز/بستن پنل فیلترها">
+                                    <i class="fa fa-chevron-up"></i>
+                                </button>
+                            </div>
+                            <div class="card-body collapse show" id="productFilterBody">
                                 <form method="GET" action="/admins/products" id="filterForm">
                                     <div class="form-group">
                                         <label>جستجو</label>
@@ -110,7 +119,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-9">
+                    <div class="col-md-9" id="resultsCol">
                         <div class="card">
                             <div class="card-header">
                                 <a href="/admins/products/create" class="btn btn-info float-left">محصول جدید</a>
@@ -195,6 +204,30 @@
         <!-- /.content -->
     </div>
     <!-- /.content-wrapper -->
+
+    <script>
+        // Collapse/expand the filter sidebar; when hidden the results table
+        // takes the full width (col-md-3/9 -> col-md-12).
+        $(function () {
+            var $filterCol = $('#filterCol');
+            var $resultsCol = $('#resultsCol');
+            var $body = $('#productFilterBody');
+
+            function setWide(wide) {
+                if (wide) {
+                    $filterCol.removeClass('col-md-3').addClass('col-md-12');
+                    $resultsCol.removeClass('col-md-9').addClass('col-md-12');
+                } else {
+                    $filterCol.removeClass('col-md-12').addClass('col-md-3');
+                    $resultsCol.removeClass('col-md-12').addClass('col-md-9');
+                }
+            }
+
+            $body.on('hidden.bs.collapse', function () { setWide(true); });
+            $body.on('shown.bs.collapse', function () { setWide(false); });
+        });
+    </script>
+
     <!-- Main Footer -->
     {{template "footer" .}}
 

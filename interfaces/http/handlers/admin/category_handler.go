@@ -67,7 +67,7 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/categories/create")
+		c.Redirect(http.StatusFound, "/admins/categories")
 		return
 	}
 
@@ -81,7 +81,7 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/categories/create")
+		c.Redirect(http.StatusFound, "/admins/categories")
 		return
 	}
 
@@ -100,7 +100,7 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 	//	old.Set(c)
 	//	sessions.Set(c, "olds", old.ToString())
 	//
-	//	c.Redirect(http.StatusFound, "/admins/categories/create")
+	//	c.Redirect(http.StatusFound, "/admins/categories")
 	//
 	//	return
 	//}
@@ -119,7 +119,7 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
 
-			c.Redirect(http.StatusFound, "/admins/categories/create")
+			c.Redirect(http.StatusFound, "/admins/categories")
 			return
 		}
 
@@ -137,7 +137,7 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
 
-			c.Redirect(http.StatusFound, "/admins/categories/create")
+			c.Redirect(http.StatusFound, "/admins/categories")
 
 			return
 		}
@@ -152,12 +152,12 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 	if err != nil || newCategory.ID <= 0 {
 		_ = os.Remove(pathToUpload)
 		sessions.Set(c, "message", "خطا در ایجاد دسته بندی")
-		c.Redirect(http.StatusFound, "/admins/categories/create")
+		c.Redirect(http.StatusFound, "/admins/categories")
 		return
 	}
 
 	sessions.Set(c, "message", "ایجاد دسته بندی با موفقیت انجام شد")
-	c.Redirect(http.StatusFound, "/admins/categories/create")
+	c.Redirect(http.StatusFound, "/admins/categories")
 	return
 }
 

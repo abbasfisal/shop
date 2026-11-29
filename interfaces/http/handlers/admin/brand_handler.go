@@ -221,7 +221,7 @@ func (a *AdminHandler) StoreBrand(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/brands/create")
+		c.Redirect(http.StatusFound, "/admins/brands")
 		return
 	}
 
@@ -235,7 +235,7 @@ func (a *AdminHandler) StoreBrand(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/brands/create")
+		c.Redirect(http.StatusFound, "/admins/brands")
 		return
 	}
 
@@ -254,7 +254,7 @@ func (a *AdminHandler) StoreBrand(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/brands/create")
+		c.Redirect(http.StatusFound, "/admins/brands")
 
 		return
 	}
@@ -273,7 +273,7 @@ func (a *AdminHandler) StoreBrand(c *gin.Context) {
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
 
-			c.Redirect(http.StatusFound, "/admins/brands/create")
+			c.Redirect(http.StatusFound, "/admins/brands")
 			return
 		}
 
@@ -291,7 +291,7 @@ func (a *AdminHandler) StoreBrand(c *gin.Context) {
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
 
-			c.Redirect(http.StatusFound, "/admins/brands/create")
+			c.Redirect(http.StatusFound, "/admins/brands")
 
 			return
 		}
@@ -311,7 +311,7 @@ func (a *AdminHandler) StoreBrand(c *gin.Context) {
 	}
 
 	sessions.Set(c, "message", "ایجاد برند با موفقیت انجام شد")
-	c.Redirect(http.StatusFound, "/admins/brands/create")
+	c.Redirect(http.StatusFound, "/admins/brands")
 	return
 
 }

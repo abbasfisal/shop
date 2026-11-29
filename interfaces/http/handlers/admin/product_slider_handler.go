@@ -94,10 +94,19 @@ func (a *AdminHandler) IndexProductSlider(c *gin.Context) {
 		sliders = filtered
 	}
 
+	// data for the inline "create" modal (slider_form reuses the create markup)
+	formData := a.sliderViewData(c)
+	formData["SLIDER"] = responses.ProductSlider{Position: "after_categories", Status: "published"}
+	formData["SELECTED_JSON"] = "[]"
+
 	response.Render(c, http.StatusOK, "admin_index_slider", gin.H{
 		"TITLE":           title,
 		"SLIDERS":         responses.ToSliders(sliders),
 		"POSITION_FILTER": position,
+		"POSITIONS":       formData["POSITIONS"],
+		"CATEGORIES":      formData["CATEGORIES"],
+		"SLIDER":          formData["SLIDER"],
+		"SELECTED_JSON":   formData["SELECTED_JSON"],
 	})
 	return
 }

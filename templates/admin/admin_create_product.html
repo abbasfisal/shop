@@ -11,13 +11,16 @@
         <!-- Content Header (Page header) -->
         <div class="content-header">
             <div class="container-fluid">
-                <div class="row mb-2">
+                <div class="row mb-2 align-items-center">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">{{.TITLE}}</h1>
-                        <br>
-                        <span class="text-success">{{if .MESSAGE}}{{.MESSAGE}}{{end}}</span>
-                    </div><!-- /.col -->
-                </div><!-- /.row -->
+                        <h1 class="m-0 text-dark"><i class="fa fa-cube text-primary ml-2"></i>{{.TITLE}}</h1>
+                    </div>
+                    <div class="col-sm-6 text-left">
+                        <a href="/admins/products" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-arrow-right ml-1"></i> بازگشت به لیست
+                        </a>
+                    </div>
+                </div>
             </div><!-- /.container-fluid -->
         </div>
         <!-- /.content-header -->
@@ -41,66 +44,73 @@
 
                         <input type="hidden" id="oldVariants" value="{{.OLDVARIANTS}}">
                         <form action="/admins/products" method="post" enctype="multipart/form-data" id="productForm">
+
+                            <!-- ======== اطلاعات پایه ======== -->
                             <div class="card">
-                                <div class="card-header"><b>اطلاعات پایه</b></div>
+                                <div class="card-header">
+                                    <h3 class="card-title mb-0">
+                                        <span class="section-icon section-icon-primary"><i class="fa fa-info-circle"></i></span>
+                                        اطلاعات پایه
+                                    </h3>
+                                </div>
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-md-4 form-group">
-                                            <label>عنوان محصول *</label>
+                                            <label>عنوان محصول <span class="text-danger">*</span></label>
                                             <input type="text" class="form-control" name="title"
                                                    value="{{range .OLDS.title}}{{.}}{{end}}">
-                                            <span class="text-danger">{{.ERRORS.title}}</span>
+                                            <span class="text-danger small">{{.ERRORS.title}}</span>
                                         </div>
                                         <div class="col-md-4 form-group">
-                                            <label>اسلاگ *</label>
-                                            <input type="text" class="form-control" name="slug"
+                                            <label>اسلاگ <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" name="slug" dir="ltr"
                                                    value="{{range .OLDS.slug}}{{.}}{{end}}">
-                                            <span class="text-danger">{{.ERRORS.slug}}</span>
+                                            <span class="text-danger small">{{.ERRORS.slug}}</span>
                                         </div>
                                         <div class="col-md-4 form-group">
-                                            <label>شناسه محصول sku *</label>
-                                            <input type="text" class="form-control" name="sku"
+                                            <label>شناسه محصول (SKU) <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" name="sku" dir="ltr"
                                                    value="{{range .OLDS.sku}}{{.}}{{end}}">
-                                            <span class="text-danger">{{.ERRORS.sku}}</span>
+                                            <span class="text-danger small">{{.ERRORS.sku}}</span>
                                         </div>
                                     </div>
 
                                     <div class="row">
                                         <div class="col-md-3 form-group">
-                                            <label>دسته بندی *</label>
+                                            <label>دسته بندی <span class="text-danger">*</span></label>
                                             <select class="form-control" name="category_id">
                                                 <option value="">— انتخاب —</option>
                                                 {{range .CATEGORIES.Data}}
                                                     <option value="{{.ID}}" {{if eq (index $.OLD "category_id") (printf "%d" .ID)}}selected{{end}}>{{.Title}}</option>
                                                 {{end}}
                                             </select>
-                                            <span class="text-danger">{{.ERRORS.category_id}}{{.ERRORS.categoryid}}</span>
+                                            <span class="text-danger small">{{.ERRORS.category_id}}{{.ERRORS.categoryid}}</span>
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>برند *</label>
+                                            <label>برند <span class="text-danger">*</span></label>
                                             <select class="form-control" name="brand_id">
                                                 <option value="">— انتخاب —</option>
                                                 {{range .BRANDS}}
                                                     <option value="{{.ID}}" {{if eq (index $.OLD "brand_id") (printf "%d" .ID)}}selected{{end}}>{{.Title}}</option>
                                                 {{end}}
                                             </select>
-                                            <span class="text-danger">{{.ERRORS.brand_id}}{{.ERRORS.brandid}}</span>
+                                            <span class="text-danger small">{{.ERRORS.brand_id}}{{.ERRORS.brandid}}</span>
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>وضعیت *</label>
+                                            <label>وضعیت <span class="text-danger">*</span></label>
                                             <select class="form-control" name="status">
                                                 {{$status := index .OLD "status"}}
                                                 <option value="draft" {{if eq $status "draft"}}selected{{end}}>پیش‌نویس</option>
                                                 <option value="published" {{if or (eq $status "published") (eq $status "")}}selected{{end}}>منتشر شده</option>
                                                 <option value="archived" {{if eq $status "archived"}}selected{{end}}>بایگانی</option>
                                             </select>
-                                            <span class="text-danger">{{.ERRORS.status}}</span>
+                                            <span class="text-danger small">{{.ERRORS.status}}</span>
                                         </div>
                                         <div class="col-md-3 form-group">
                                             <label>تاریخ انقضای محصول</label>
                                             <input type="date" class="form-control" name="expires_at"
                                                    value="{{range .OLDS.expires_at}}{{.}}{{end}}">
-                                            <span class="text-danger">{{.ERRORS.expires_at}}</span>
+                                            <span class="text-danger small">{{.ERRORS.expires_at}}</span>
                                         </div>
                                     </div>
 
@@ -109,58 +119,84 @@
                                             <label>توضیحات</label>
                                             <textarea name="description" rows="4"
                                                       class="form-control">{{range .OLDS.description}}{{.}}{{end}}</textarea>
-                                            <span class="text-danger">{{.ERRORS.description}}</span>
+                                            <span class="text-danger small">{{.ERRORS.description}}</span>
                                         </div>
                                         <div class="col-md-6 form-group">
                                             <label>تصاویر</label>
                                             <input type="file" multiple name="images[]" class="form-control-file">
-                                            <span class="text-danger">{{.ERRORS.images}}</span>
+                                            <small class="text-muted">چند تصویر می‌توانید انتخاب کنید</small>
+                                            <span class="text-danger small">{{.ERRORS.images}}</span>
                                         </div>
                                     </div>
 
                                     <div class="row">
                                         <div class="col-md-4 form-group">
-                                            <label>قیمت اصلی (قبل از تخفیف) *</label>
+                                            <label>قیمت اصلی (قبل از تخفیف) <span class="text-danger">*</span></label>
                                             <input type="number" min="0" class="form-control" name="original_price"
                                                    value="{{range .OLDS.original_price}}{{.}}{{end}}">
                                             <small class="text-muted">قیمتی که در سایت خط می‌خورد</small>
-                                            <span class="text-danger">{{.ERRORS.original_price}}{{.ERRORS.originalprice}}</span>
+                                            <span class="text-danger small">{{.ERRORS.original_price}}{{.ERRORS.originalprice}}</span>
                                         </div>
                                         <div class="col-md-4 form-group">
-                                            <label>قیمت فروش (پرداختی) *</label>
+                                            <label>قیمت فروش (پرداختی) <span class="text-danger">*</span></label>
                                             <input type="number" min="0" class="form-control" name="sale_price"
                                                    value="{{range .OLDS.sale_price}}{{.}}{{end}}">
                                             <small class="text-muted">قیمت عادی به کاربر — برای محصول ساده همان قیمت واریانت است</small>
-                                            <span class="text-danger">{{.ERRORS.sale_price}}{{.ERRORS.saleprice}}</span>
+                                            <span class="text-danger small">{{.ERRORS.sale_price}}{{.ERRORS.saleprice}}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
+                            <!-- ======== نوع محصول ======== -->
                             <div class="card">
-                                <div class="card-header"><b>نوع محصول</b></div>
+                                <div class="card-header">
+                                    <h3 class="card-title mb-0">
+                                        <span class="section-icon section-icon-purple"><i class="fa fa-th-large"></i></span>
+                                        نوع محصول
+                                    </h3>
+                                </div>
                                 <div class="card-body">
-                                    <div class="custom-control custom-radio custom-control-inline">
-                                        <input class="custom-control-input" type="radio" name="product_type" id="typeSimple"
-                                               value="simple"
-                                               {{if ne (index .OLD "product_type") "variable"}}checked{{end}}
-                                               onchange="switchType('simple')">
-                                        <label class="custom-control-label" for="typeSimple">ساده (بدون ویژگی)</label>
+                                    <div class="type-cards">
+                                        <div class="type-card">
+                                            <input class="custom-control-input" type="radio" name="product_type" id="typeSimple"
+                                                   value="simple"
+                                                   {{if ne (index .OLD "product_type") "variable"}}checked{{end}}
+                                                   onchange="switchType('simple')">
+                                            <label class="type-card-label" for="typeSimple">
+                                                <span class="type-card-icon"><i class="fa fa-cube"></i></span>
+                                                <span>
+                                                    <b>محصول ساده</b>
+                                                    <small>بدون ویژگی و واریانت</small>
+                                                </span>
+                                            </label>
+                                        </div>
+                                        <div class="type-card">
+                                            <input class="custom-control-input" type="radio" name="product_type" id="typeVariable"
+                                                   value="variable"
+                                                   {{if eq (index .OLD "product_type") "variable"}}checked{{end}}
+                                                   onchange="switchType('variable')">
+                                            <label class="type-card-label" for="typeVariable">
+                                                <span class="type-card-icon"><i class="fa fa-sliders"></i></span>
+                                                <span>
+                                                    <b>محصول واریانت‌دار</b>
+                                                    <small>با ویژگی و ترکیب‌های متعدد</small>
+                                                </span>
+                                            </label>
+                                        </div>
                                     </div>
-                                    <div class="custom-control custom-radio custom-control-inline">
-                                        <input class="custom-control-input" type="radio" name="product_type" id="typeVariable"
-                                               value="variable"
-                                               {{if eq (index .OLD "product_type") "variable"}}checked{{end}}
-                                               onchange="switchType('variable')">
-                                        <label class="custom-control-label" for="typeVariable">واریانت‌دار (با ویژگی)</label>
-                                    </div>
-                                    <span class="text-danger d-block">{{.ERRORS.product_type}}</span>
+                                    <span class="text-danger small d-block mt-2">{{.ERRORS.product_type}}</span>
                                 </div>
                             </div>
 
                             <!-- ======== simple ======== -->
                             <div class="card" id="simpleBox">
-                                <div class="card-header"><b>قیمت و موجودی</b></div>
+                                <div class="card-header">
+                                    <h3 class="card-title mb-0">
+                                        <span class="section-icon section-icon-success"><i class="fa fa-archive"></i></span>
+                                        قیمت و موجودی
+                                    </h3>
+                                </div>
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-md-3 form-group">
@@ -168,28 +204,28 @@
                                             <input type="number" min="0" class="form-control" name="simple_discount_price"
                                                    value="{{range .OLDS.simple_discount_price}}{{.}}{{end}}">
                                             <small class="text-muted">اختیاری — اگر پر شود، قیمت فروش خط می‌خورد</small>
-                                            <span class="text-danger">{{.ERRORS.simple_discount_price}}</span>
+                                            <span class="text-danger small">{{.ERRORS.simple_discount_price}}</span>
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>موجودی *</label>
+                                            <label>موجودی <span class="text-danger">*</span></label>
                                             <input type="number" min="0" class="form-control" name="simple_stock"
                                                    value="{{range .OLDS.simple_stock}}{{.}}{{end}}">
-                                            <span class="text-danger">{{.ERRORS.simple_stock}}</span>
+                                            <span class="text-danger small">{{.ERRORS.simple_stock}}</span>
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>وضعیت واریانت *</label>
+                                            <label>وضعیت واریانت <span class="text-danger">*</span></label>
                                             <select class="form-control" name="simple_status">
                                                 {{$s := index .OLD "simple_status"}}
                                                 <option value="active" {{if ne $s "inactive"}}selected{{end}}>فعال</option>
                                                 <option value="inactive" {{if eq $s "inactive"}}selected{{end}}>غیرفعال</option>
                                             </select>
-                                            <span class="text-danger">{{.ERRORS.simple_status}}</span>
+                                            <span class="text-danger small">{{.ERRORS.simple_status}}</span>
                                         </div>
                                         <div class="col-md-3 form-group">
                                             <label>تاریخ انقضای واریانت</label>
                                             <input type="date" class="form-control" name="simple_expires_at"
                                                    value="{{range .OLDS.simple_expires_at}}{{.}}{{end}}">
-                                            <span class="text-danger">{{.ERRORS.simple_expires_at}}</span>
+                                            <span class="text-danger small">{{.ERRORS.simple_expires_at}}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -197,21 +233,36 @@
 
                             <!-- ======== variable ======== -->
                             <div class="card d-none" id="variableBox">
-                                <div class="card-header"><b>ویژگی‌ها</b></div>
+                                <div class="card-header">
+                                    <h3 class="card-title mb-0">
+                                        <span class="section-icon section-icon-purple"><i class="fa fa-sliders"></i></span>
+                                        ویژگی‌ها و ترکیب‌ها
+                                    </h3>
+                                </div>
                                 <div class="card-body">
                                     <p class="text-muted mb-2">مقادیر مورد نظر را انتخاب کن — ترکیب‌ها خودکار ساخته می‌شوند.</p>
                                     <div id="attributesBox">
                                         <span class="text-muted">در حال بارگذاری ویژگی‌ها...</span>
                                     </div>
 
-                                    <span class="text-danger">{{.ERRORS.variants}}</span>
+                                    <span class="text-danger small">{{.ERRORS.variants}}</span>
                                     <div id="variantsBox"></div>
                                 </div>
                             </div>
 
-                            <div class="mt-3 mb-5">
-                                <button type="submit" class="btn btn-primary btn-lg">ذخیره محصول</button>
-                                <a href="/admins/products" class="btn btn-secondary btn-lg">انصراف</a>
+                            <!-- ======== action bar ======== -->
+                            <div class="sticky-actions">
+                                <div class="sticky-actions-summary">
+                                    <span class="summary-chip"><i class="fa fa-cube text-primary ml-1"></i><span id="sumType">ساده</span></span>
+                                    <span class="summary-chip"><i class="fa fa-money text-success ml-1"></i><span id="sumPrice">—</span></span>
+                                    <span class="summary-chip"><i class="fa fa-archive text-warning ml-1"></i><span id="sumStock">—</span></span>
+                                </div>
+                                <div>
+                                    <a href="/admins/products" class="btn btn-secondary btn-lg">انصراف</a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fa fa-check ml-1"></i> ذخیره محصول
+                                    </button>
+                                </div>
                             </div>
                         </form>
 
@@ -237,11 +288,27 @@
         function switchType(type) {
             document.getElementById('simpleBox').classList.toggle('d-none', type !== 'simple');
             document.getElementById('variableBox').classList.toggle('d-none', type !== 'variable');
+            updateSummary();
         }
 
         function currentType() {
             const checked = document.querySelector('input[name=product_type]:checked');
             return checked ? checked.value : 'simple';
+        }
+
+        function updateSummary() {
+            const typeEl = document.getElementById('sumType');
+            const priceEl = document.getElementById('sumPrice');
+            const stockEl = document.getElementById('sumStock');
+            if (!typeEl) return;
+            const type = currentType();
+            typeEl.textContent = type === 'variable' ? 'واریانت‌دار' : 'ساده';
+            const price = document.querySelector('input[name="sale_price"]');
+            priceEl.textContent = price && price.value ? Number(price.value).toLocaleString('fa-IR') + ' تومان' : '—';
+            const stock = type === 'variable'
+                ? (document.querySelectorAll('#variantsBox input[name$="[stock]"]').length + ' ترکیب')
+                : (document.querySelector('input[name="simple_stock"]')?.value || '—');
+            stockEl.textContent = stock;
         }
 
         async function loadAttributes() {
@@ -266,9 +333,9 @@
             let html = '';
             ATTRS.forEach(attr => {
                 if (!attr.values || !attr.values.length) return;
-                html += '<div class="border rounded p-3 mb-2"><b>' + attr.title + '</b><div class="mt-2">';
+                html += '<div class="border rounded p-3 mb-2 attr-group"><b>' + attr.title + '</b><div class="mt-2">';
                 attr.values.forEach(v => {
-                    html += '<label class="mr-3 text-nowrap">' +
+                    html += '<label class="mr-3 text-nowrap value-pill">' +
                         '<input type="checkbox" class="value-checkbox mr-1" ' +
                         'data-attr-id="' + attr.id + '" ' +
                         'data-attr-title="' + attr.title + '" ' +
@@ -300,6 +367,7 @@
             const box = document.getElementById('variantsBox');
             if (attrIds.length === 0) {
                 box.innerHTML = '';
+                updateSummary();
                 return;
             }
 
@@ -314,8 +382,10 @@
                 combos = next;
             });
 
-            let html = '<h5 class="mt-4">ترکیب‌ها (' + combos.length + ')</h5>' +
-                '<div class="table-responsive"><table class="table table-bordered table-sm">' +
+            let html = '<div class="d-flex align-items-center mt-4 mb-2">' +
+                '<h5 class="mb-0">ترکیب‌ها <span class="badge badge-primary mr-2">' + combos.length + '</span></h5>' +
+                '</div>' +
+                '<div class="table-responsive"><table class="table table-bordered table-sm variants-table">' +
                 '<thead><tr>' +
                 '<th style="width:14%">ترکیب</th>' +
                 '<th>قیمت اصلی *</th>' +
@@ -356,11 +426,20 @@
 
             html += '</tbody></table></div>';
             box.innerHTML = html;
+            updateSummary();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             switchType(currentType());
             loadAttributes();
+
+            // live summary
+            const form = document.getElementById('productForm');
+            if (form) {
+                form.addEventListener('input', updateSummary);
+                form.addEventListener('change', updateSummary);
+            }
+            updateSummary();
         });
     </script>
 {{end}}
