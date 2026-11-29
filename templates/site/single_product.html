@@ -20,6 +20,7 @@
         <link rel="stylesheet" href="/assets/shop/plugin/iran-map/iranmap.css">
         <link rel="stylesheet" href="/assets/shop/css/main.css">
         <link rel="stylesheet" href="/assets/shop/css/shop-cards.css">
+            {{template "seo_head" .}}
     </head>
 
     <body>
@@ -195,10 +196,11 @@
                             <!-- Product Info -->
                             <div class="col-lg-8 col-md-6 py-2">
                                 <div class="product-info dt-sl">
+                                    <h1 class="sr-only">{{.PRODUCT.product.Title}}</h1>
                                     <div class="product-title dt-sl mb-3">
-                                        <h1>
+                                        <h2>
                                             {{.PRODUCT.product.Title}}
-                                        </h1>
+                                        </h2>
                                         <h3>{{.PRODUCT.product.Brand.Title}}</h3>
                                     </div>
                                     <div class="row">
@@ -545,9 +547,9 @@
                                         <h2>نقد و بررسی</h2>
                                     </div>
                                     <div class="product-title dt-sl">
-                                        <h1>
+                                        <h2>
                                             {{.PRODUCT.product.Title}}
-                                        </h1>
+                                        </h2>
                                         <h3>{{.PRODUCT.product.Brand.Title}}</h3>
                                     </div>
                                     <div class="description-product dt-sl mt-3 mb-3">
@@ -562,9 +564,9 @@
                                         <h2>مشخصات </h2>
                                     </div>
                                     <div class="product-title dt-sl mb-3">
-                                        <h1>
+                                        <h2>
                                             {{.PRODUCT.product.Title}}
-                                        </h1>
+                                        </h2>
                                         <h3>{{.PRODUCT.product.Brand.Title}}</h3>
                                     </div>
                                     <section>

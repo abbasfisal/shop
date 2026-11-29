@@ -50,6 +50,8 @@ func WithGlobalData(c *gin.Context, data gin.H) gin.H {
 	}
 	data["ACTIVE_MENU"] = activeMenu
 	data["ACTIVE_PARENT"] = activeParent
+	data["SEO"] = buildSEO(c, data)
+	data["GA_ID"] = viper.GetString("Analytics.GA4")
 
 	user := helpers.Auth(c)
 	if user.ID != 0 {
@@ -96,6 +98,8 @@ func customerWithGlobalData(c *gin.Context, data gin.H) gin.H {
 	activeMenu, activeParent := ActiveAdminMenu(c.Request.URL.Path, c.Query("today"))
 	data["ACTIVE_MENU"] = activeMenu
 	data["ACTIVE_PARENT"] = activeParent
+	data["SEO"] = buildSEO(c, data)
+	data["GA_ID"] = viper.GetString("Analytics.GA4")
 
 	menu, _ := c.Get("menu") //We load the menu using the LoadMenu() middleware and ignore the ok variable because if there is any error in LoadMenu(), a 500 error will be returned
 	data["MENU"] = menu

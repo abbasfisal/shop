@@ -61,6 +61,10 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 	r.GET("/tsearch/show", publicHdl.ShowTypeSenceForm)   //show typesence html form
 	r.GET("/compare", publicHdl.Compare)                  //client-side product comparison
 
+	// SEO: robots.txt + sitemap.xml
+	r.GET("/robots.txt", publicHdl.Robots)
+	r.GET("/sitemap.xml", publicHdl.Sitemap)
+
 	publicAuthGrp := r.RouterGroup
 	customerRoute := r.RouterGroup
 	customerRoute.Use(limiter.Middleware(), middleware.CheckCustomerSessionID())

@@ -330,11 +330,74 @@ func (p PublicHandler) SingleProduct(c *gin.Context) {
 			"REVIEW_COUNT": reviewCount,
 			"REVIEW_AVG":   reviewAvg,
 			"WISHLISTED":   wishlisted,
+			// structured data for search engines
+			"PRODUCT_JSONLD": buildProductJSONLD(product, c),
 			// variants of this product already sitting in the cart: the picker
 			// swaps «افزودن به سبد» for «مشاهده سبد خرید» per combination
 			"CART_INVENTORY_IDS_JSON": cartInventoryIDsJSON(c, product),
 		})
 	return
+}
+
+// buildProductJSONLD produces schema.org/Product JSON for the single-product
+// page. It is defensive: any missing field is simply omitted.
+func buildProductJSONLD(product map[string]interface{}, c *gin.Context) string {
+	p, _ := product["product"].(map[string]interface{})
+	if p == nil {
+		return ""
+	}
+	title, _ := p["Title"].(string)
+	sku, _ := p["Sku"].(string)
+	slug, _ := p["Slug"].(string)
+	desc, _ := p["Description"].(string)
+
+	price := 0
+	switch v := p["SalePrice"].(type) {
+	case int64:
+		price = int(v)
+	case int:
+		price = v
+	case float64:
+		price = int(v)
+	}
+	available := true
+	if raw, ok := product["in_stock"]; ok {
+		if b, ok := raw.(bool); ok {
+			available = b
+		}
+	}
+
+	scheme := "https"
+	if c.Request.TLS == nil {
+		scheme = "http"
+	}
+	url := scheme + "://" + c.Request.Host + "/product/" + sku + "/" + slug
+
+	obj := map[string]interface{}{
+		"@context": "https://schema.org",
+		"@type":    "Product",
+		"name":     title,
+		"sku":      sku,
+		"url":      url,
+	}
+	if desc != "" {
+		obj["description"] = desc
+	}
+	if price > 0 {
+		availability := "https://schema.org/OutOfStock"
+		if available {
+			availability = "https://schema.org/InStock"
+		}
+		obj["offers"] = map[string]interface{}{
+			"@type":         "Offer",
+			"price":         price,
+			"priceCurrency": "IRR",
+			"availability":  availability,
+			"url":           url,
+		}
+	}
+	b, _ := json.Marshal(obj)
+	return string(b)
 }
 
 // cartInventoryIDsJSON serializes the inventory ids of this product that the

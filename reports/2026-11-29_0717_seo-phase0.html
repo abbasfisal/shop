@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پیاده‌سازی فاز ۰ سئو (متا، canonical، JSON-LD، robots، sitemap، GA4)</title>
+<style>
+  :root{--bg:#0f1220;--card:#171a2b;--card2:#1e2238;--line:#2a2f4a;--txt:#e8ebf5;--muted:#9aa3c0;--brand:#6c8cff;--brand2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--chip:#242a44}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1000px 360px at 85% -10%,rgba(108,140,255,.25),transparent),var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:25px} header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  p{color:#d7dcf0} ul,ol{padding-right:22px} li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .b-add{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-edit{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>پیاده‌سازی فاز ۰ سئو</h1>
+  <p>متا/canonical/Open Graph/JSON-LD، robots.txt، sitemap.xml، GA4، اصلاح H1 و تصویر — بدون تغییر محتوای صفحات</p>
+  <div class="meta"><span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span><span class="chip">Technical SEO</span><span class="chip">RTL</span></div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>فاز ۰ سئو (موارد فنی و سریع) پیاده شد: یک view-model سئو در <code>response</code> ساخته شد که عنوان/توضیحات/canonical/Open Graph/Twitter و JSON-LD (Organization + WebSite + SearchAction) را به همه‌ی صفحات تزریق می‌کند؛ یک تمپلیت <code>seo_head</code> در ۱۸ تمپلیت سایت وارد شد؛ <code>robots.txt</code> و <code>sitemap.xml</code> (محصولات + دسته‌ها) اضافه شد؛ JSON-LD محصول (Product/Offer) در صفحه محصول تولید می‌شود؛ H1 صفحه اصلی/محصول اصلاح شد؛ و اتصال GA4 از طریق <code>Analytics.GA4</code> فراهم شد.</p>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>درخواست اصلی</h2>
+  <div class="callout">«و بعد برو سراغ SEO که یک داکیومنت هست ... که در فاز فعلی فقط موارد مرتبط با SEO پیاده سازی شود»</div>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>تغییرات</h2>
+  <table>
+    <tr><th>فایل</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>interfaces/http/response/seo.go</code></td><td><span class="badge b-add">Add</span></td><td>ساخت SEO (متا/canonical/OG/JSON-LD) + تزریق GA_ID</td></tr>
+    <tr><td><code>interfaces/http/response/render.go</code></td><td><span class="badge b-edit">Edit</span></td><td>افزودن <code>SEO</code> و <code>GA_ID</code> به view-model</td></tr>
+    <tr><td><code>templates/layouts/seo_tmpl.html</code></td><td><span class="badge b-add">Add</span></td><td>تمپلیت <code>seo_head</code></td></tr>
+    <tr><td>۱۸ تمپلیت سایت</td><td><span class="badge b-edit">Edit</span></td><td>افزودن <code>{{template "seo_head" .}}</code></td></tr>
+    <tr><td><code>interfaces/http/handlers/web/seo_handlers.go</code></td><td><span class="badge b-add">Add</span></td><td><code>/robots.txt</code> و <code>/sitemap.xml</code></td></tr>
+    <tr><td><code>handlers/web/handlers.go</code></td><td><span class="badge b-edit">Edit</span></td><td>تولید JSON-LD محصول (Product/Offer)</td></tr>
+    <tr><td><code>routes/web_routes.go</code></td><td><span class="badge b-edit">Edit</span></td><td>مسیرهای robots/sitemap</td></tr>
+    <tr><td><code>home.html</code>، <code>single_product.html</code>، <code>header_tmpl.html</code></td><td><span class="badge b-edit">Edit</span></td><td>اصلاح H1 (یک H1 در هر صفحه) + alt تصویر</td></tr>
+    <tr><td><code>.env.example</code></td><td><span class="badge b-edit">Edit</span></td><td>کلید <code>Analytics.GA4</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>خروجی‌های سئو</h2>
+  <pre>/robots.txt   → Allow: /  + Disallow برای /admins /checkout /cart /profile /orders /login /wishlist
+                 + Sitemap: .../sitemap.xml
+/sitemap.xml  → home + هر محصول (/product/{sku}/{slug}) + هر دسته (/search/{slug})
+<head>        → description, robots, canonical, og:*, twitter:*, JSON-LD (Organization/WebSite/SearchAction)
+محصول        → JSON-LD Product + Offer (قیمت/ارز IRR/موجودی)
+GA4           → در صورت تنظیم Analytics.GA4، gtag تزریق می‌شود</pre>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>تست و اعتبارسنجی</h2>
+  <pre>go build ./...   # ✅
+go vet ./...     # ✅
+go test ./...    # ✅ (شامل parse تمپلیت‌ها)</pre>
+</section>
+
+<section>
+  <h2><span class="num">۶</span>کارهای باقی‌مانده (فازهای بعدی سئو)</h2>
+  <ul>
+    <li>فیلدهای متا/سئوی محصول/دسته/برند در ادمین (meta_title/description) و Redirect 301.</li>
+    <li>تکمیل alt تصاویر (فقط ۱۲۰ از ۲۷۵).</li>
+    <li>Breadcrumb نمایشی + BreadcrumbList اسکیما.</li>
+    <li>hreflang/چندزبانه و بهینه‌سازی Core Web Vitals/CDN/WebP.</li>
+    <li>ثبت سایت در Search Console و اتصال GA4 واقعی.</li>
+  </ul>
+</section>
+
+<footer>گزارش فاز ۰ سئو — ۱۴۰۵/۰۹/۰۸</footer>
+</div>
+</body>
+</html>
