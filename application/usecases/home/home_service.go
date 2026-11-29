@@ -22,6 +22,7 @@ import (
 	"shop/pkg/helpers"
 	"shop/pkg/pagination"
 	"shop/pkg/sessions"
+	"shop/pkg/util"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -400,4 +401,77 @@ func (h *HomeService) GetOrderBy(c *gin.Context, orderNumber string) (interface{
 		return nil, err
 	}
 	return CustomerRes.ToCustomerOrder(order), err
+}
+
+// ---------------------------------------------------------------------------
+// storefront home feed (new Home6 design)
+// ---------------------------------------------------------------------------
+
+// HomeFeed is everything the new storefront home renders.
+type HomeFeed struct {
+	// rails
+	Latest      *responses.HomeProducts
+	Discounted  *responses.HomeProducts
+	BestSelling *responses.HomeProducts
+	// showcases
+	Categories *responses.HomeCategories
+	Brands     *responses.HomeBrands
+	Services   *responses.HomeServices
+	Stories    *responses.HomeStories
+	// banners / sliders (already grouped by their homepage slot)
+	SlidersByPosition map[string][]responses.ProductSlider
+	BannersTwo        []responses.Banner
+	BannersFour       []responses.Banner
+	// hero (image banners of the main placement)
+	HeroBanners []responses.SiteBanner
+	// amazing strip (all slider products, deduped, in slot order)
+	Amazing        []responses.SliderProduct
+	AmazingURL     string
+	MainSlider     *responses.ProductSlider
+	MediaPath      string
+	BannerPath     string
+	SiteBannerPath string
+}
+
+// GetHomeFeed loads every block the new home needs. Each block is defensive:
+// a failing block degrades to an empty list instead of a blank page.
+func (h *HomeService) GetHomeFeed(ctx context.Context) (*HomeFeed, domain_err.CustomError) {
+	feed := &HomeFeed{
+		Services:  responses.DefaultHomeServices(),
+		MediaPath: util.GetProductStoragePath(),
+	}
+
+	if products, err := h.repo.GetHomeProducts(ctx, 12); err == nil {
+		feed.Latest = responses.ToHomeProducts(products)
+		feed.Stories = responses.ToHomeStories(products)
+	} else {
+		feed.Latest = &responses.HomeProducts{}
+		feed.Stories = &responses.HomeStories{}
+	}
+
+	if products, err := h.repo.GetHomeDiscountedProducts(ctx, 20); err == nil {
+		feed.Discounted = responses.ToHomeProducts(products)
+	} else {
+		feed.Discounted = &responses.HomeProducts{}
+	}
+
+	if products, err := h.repo.GetHomeBestSellingProducts(ctx, 10); err == nil {
+		feed.BestSelling = responses.ToHomeProducts(products)
+	} else {
+		feed.BestSelling = &responses.HomeProducts{}
+	}
+
+	if categories, err := h.repo.GetHomeCategories(ctx, 20); err == nil {
+		feed.Categories = responses.ToHomeCategories(categories)
+	} else {
+		feed.Categories = &responses.HomeCategories{}
+	}
+
+	if brands, err := h.repo.GetHomeBrands(ctx, 20); err == nil {
+		feed.Brands = responses.ToHomeBrands(brands)
+	} else {
+		feed.Brands = &responses.HomeBrands{}
+	}
+
+	return feed, domain_err.CustomError{}
 }

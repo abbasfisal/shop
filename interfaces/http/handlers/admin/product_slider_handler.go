@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	stderrors "errors"
 	"net/http"
 	"strings"
 
@@ -205,6 +206,87 @@ func (a *AdminHandler) DeleteProductSlider(c *gin.Context) {
 	}
 	c.Redirect(http.StatusFound, "/admins/sliders")
 	return
+}
+
+// ToggleProductSliderStatus flips a slider between published and draft
+// (POST /admins/sliders/:id/status with form field `status`).
+func (a *AdminHandler) ToggleProductSliderStatus(c *gin.Context) {
+	sliderID := util.StringToUint(c.Param("id"))
+	if sliderID == 0 {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/sliders")
+		return
+	}
+
+	status := strings.TrimSpace(c.PostForm("status"))
+	if !entities.ValidProductStatus(status) {
+		// toggle based on the current value when nothing valid was posted
+		slider, err := a.slidersSrv.Show(c, sliderID)
+		if err != nil {
+			sessions.Set(c, "message", domain_err.RecordNotFound)
+			c.Redirect(http.StatusFound, "/admins/sliders")
+			return
+		}
+		if slider.Status == entities.ProductStatusPublished {
+			status = entities.ProductStatusDraft
+		} else {
+			status = entities.ProductStatusPublished
+		}
+	}
+
+	if err := a.slidersSrv.SetStatus(c, sliderID, status); err != nil {
+		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		c.Redirect(http.StatusFound, "/admins/sliders")
+		return
+	}
+
+	sessions.Set(c, "message", custom_messages.ProductUpdatedSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/sliders"))
+}
+
+// AddProductToSlider attaches one product to a slider (POST /admins/sliders/:id/products).
+func (a *AdminHandler) AddProductToSlider(c *gin.Context) {
+	sliderID := util.StringToUint(c.Param("id"))
+	productID := util.StringToUint(c.PostForm("product_id"))
+	if sliderID == 0 || productID == 0 {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/sliders")
+		return
+	}
+
+	if err := a.slidersSrv.AddProduct(c, sliderID, productID); err != nil {
+		if stderrors.Is(err, domain_err.ErrSliderProductLimit) {
+			sessions.Set(c, "message", "حداکثر تعداد محصول برای هر اسلایدر ۱۰ مورد است.")
+		} else {
+			sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		}
+		c.Redirect(http.StatusFound, refererOr(c, "/admins/sliders"))
+		return
+	}
+
+	sessions.Set(c, "message", custom_messages.ProductUpdatedSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/sliders"))
+}
+
+// RemoveProductFromSlider detaches one product from a slider
+// (POST /admins/sliders/:id/products/:productID/delete).
+func (a *AdminHandler) RemoveProductFromSlider(c *gin.Context) {
+	sliderID := util.StringToUint(c.Param("id"))
+	productID := util.StringToUint(c.Param("productID"))
+	if sliderID == 0 || productID == 0 {
+		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
+		c.Redirect(http.StatusFound, "/admins/sliders")
+		return
+	}
+
+	if err := a.slidersSrv.RemoveProduct(c, sliderID, productID); err != nil {
+		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		c.Redirect(http.StatusFound, "/admins/sliders")
+		return
+	}
+
+	sessions.Set(c, "message", custom_messages.DeleteSuccessfully)
+	c.Redirect(http.StatusFound, refererOr(c, "/admins/sliders"))
 }
 
 // SearchProductsJSON is the AJAX product picker used by the slider form

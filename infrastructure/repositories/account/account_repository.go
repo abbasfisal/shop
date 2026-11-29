@@ -268,3 +268,63 @@ func (r *AccountRepository) UpdateOrderStatus(c *gin.Context, customerID, orderI
 	}
 	return nil
 }
+
+// ---------------- profile summary ----------------
+
+// CountOrdersByStatus counts the customer's orders whose status is in the set.
+func (r *AccountRepository) CountOrdersByStatus(c *gin.Context, customerID uint, statuses []uint, out *int64) {
+	q := r.db.WithContext(c).Model(&entities.Order{}).
+		Where("customer_id = ? AND deleted_at IS NULL", customerID)
+	if len(statuses) > 0 {
+		q = q.Where("order_status IN ?", statuses)
+	}
+	q.Count(out)
+}
+
+// ListCustomerReviews returns every review the customer wrote (newest first).
+func (r *AccountRepository) ListCustomerReviews(c *gin.Context, customerID uint) ([]*entities.Review, error) {
+	var reviews []*entities.Review
+	err := r.db.WithContext(c).
+		Where("customer_id = ? AND deleted_at IS NULL", customerID).
+		Order("created_at DESC").
+		Find(&reviews).Error
+	return reviews, err
+}
+
+// FrequentProducts returns the products this customer ordered the most.
+func (r *AccountRepository) FrequentProducts(c *gin.Context, customerID uint, limit int) ([]*entities.Product, error) {
+	var products []*entities.Product
+	err := r.db.WithContext(c).
+		Table("products").
+		Select("products.*").
+		Joins("JOIN order_items oi ON oi.product_id = products.id").
+		Joins("JOIN orders o ON o.id = oi.order_id AND o.customer_id = ?", customerID).
+		Where("products.deleted_at IS NULL").
+		Group("products.id").
+		Order("SUM(oi.quantity) DESC, MAX(oi.id) DESC").
+		Limit(limit).
+		Preload("Category").
+		Preload("Brand").
+		Preload("ProductImages").
+		Find(&products).Error
+	return products, err
+}
+
+// RecentProducts returns the products of the customer's latest orders.
+func (r *AccountRepository) RecentProducts(c *gin.Context, customerID uint, limit int) ([]*entities.Product, error) {
+	var products []*entities.Product
+	err := r.db.WithContext(c).
+		Table("products").
+		Select("products.*").
+		Joins("JOIN order_items oi ON oi.product_id = products.id").
+		Joins("JOIN orders o ON o.id = oi.order_id AND o.customer_id = ?", customerID).
+		Where("products.deleted_at IS NULL").
+		Group("products.id").
+		Order("MAX(o.created_at) DESC").
+		Limit(limit).
+		Preload("Category").
+		Preload("Brand").
+		Preload("ProductImages").
+		Find(&products).Error
+	return products, err
+}

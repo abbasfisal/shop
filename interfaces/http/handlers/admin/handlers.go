@@ -17,6 +17,7 @@ import (
 	"shop/application/usecases/customer"
 	"shop/application/usecases/dashboard"
 	"shop/application/usecases/fee"
+	"shop/application/usecases/home_category"
 	"shop/application/usecases/order"
 	"shop/application/usecases/product"
 	sliders "shop/application/usecases/product_slider"
@@ -52,6 +53,7 @@ type AdminHandler struct {
 	siteBannerSrv    *siteBanner.SiteBannerService
 	slidersSrv       *sliders.ProductSliderService
 	accountSrv       *account.AccountService
+	homeCategorySrv  *homeCategory.HomeCategoryService
 
 	dep *bootstrap.Dependencies
 }
@@ -72,6 +74,8 @@ func NewAdminHandler(
 	slidersSrv *sliders.ProductSliderService,
 	accountSrv *account.AccountService,
 
+	homeCategorySrv *homeCategory.HomeCategoryService,
+
 	dep *bootstrap.Dependencies,
 ) *AdminHandler {
 	return &AdminHandler{
@@ -89,6 +93,7 @@ func NewAdminHandler(
 		siteBannerSrv:    siteBannerSrv,
 		slidersSrv:       slidersSrv,
 		accountSrv:       accountSrv,
+		homeCategorySrv:  homeCategorySrv,
 
 		dep: dep,
 	}
@@ -330,7 +335,7 @@ func (a *AdminHandler) DeleteProductImage(c *gin.Context) {
 	if os.Getenv("STORAGE_STATUS") == "active" {
 		go func() {
 			fmt.Println("-- image address to delete : ", image.OriginalPath)
-			err := a.dep.Storage.DeleteFile(os.Getenv("STORAGE_PRODUCT_PATH") + image.OriginalPath)
+			err := a.dep.Storage.DeleteFile(util.StorageKey(os.Getenv("STORAGE_PRODUCT_PATH"), image.OriginalPath))
 			if err != nil {
 				log.Println("-- s3 delete file failed: ", err)
 			}
@@ -401,7 +406,7 @@ func (a *AdminHandler) UploadProductImages(c *gin.Context) {
 			go func() {
 				{
 					imageFile, _ := image.Open()
-					err := a.dep.Storage.UploadFile(imageFile, os.Getenv("STORAGE_PRODUCT_PATH")+imageGenerateFileName)
+					err := a.dep.Storage.UploadFile(imageFile, util.StorageKey(os.Getenv("STORAGE_PRODUCT_PATH"), imageGenerateFileName))
 					if err != nil {
 						log.Println("-- failed to upload file to s3 : ", err)
 					}

@@ -204,32 +204,67 @@ func Trace(input interface{}) {
 	}
 }
 
-// GetProductStoragePath if key value set to active then address will be bucket address else address will be server address
-// GetBannerStoragePath is the banner image URL prefix (bucket when storage is
+// StorageKey joins a storage directory (a STORAGE_*_PATH env value) with a
+// file name into a clean S3 key: no leading slash and exactly one slash between
+// the two. Using the same normalization for uploads and public URLs keeps the
+// generated URL pointing at the exact object S3 stored (path-style endpoints
+// like s3.ir-central1.arvanstorage.ir/<bucket>/<key>).
+func StorageKey(dir, name string) string {
+	dir = strings.Trim(strings.TrimSpace(dir), "/")
+	name = strings.TrimLeft(strings.TrimSpace(name), "/")
+	if dir == "" {
+		return name
+	}
+	if name == "" {
+		return dir
+	}
+	return dir + "/" + name
+}
+
+// storagePublicBase is the path-style public base of the bucket
+// (endpoint/bucket). Empty when the endpoint or bucket is not configured.
+func storagePublicBase() string {
+	endpoint := strings.TrimRight(strings.TrimSpace(os.Getenv("STORAGE_ENDPOINT_URL")), "/")
+	bucket := strings.Trim(strings.TrimSpace(os.Getenv("STORAGE_BUCKET_NAME")), "/")
+	if endpoint == "" || bucket == "" {
+		return ""
+	}
+	return endpoint + "/" + bucket
+}
+
+// storageURL builds the public URL prefix for a storage folder. When storage is
+// active it is <endpoint>/<bucket>/<dir>/ (matching the S3 object key); with an
+// empty dir env it falls back to the local folder. Otherwise the local mount
+// prefix is returned.
+func storageURL(dirEnv, localFallback string) string {
+	if os.Getenv("STORAGE_STATUS") == "active" {
+		if base := storagePublicBase(); base != "" {
+			dir := strings.Trim(strings.TrimSpace(os.Getenv(dirEnv)), "/")
+			if dir == "" {
+				dir = strings.Trim(localFallback, "/")
+			}
+			return base + "/" + dir + "/"
+		}
+	}
+	return localFallback
+}
+
+// GetProductStoragePath is the product image URL prefix (bucket when storage is
 // active, the local /uploads mount otherwise).
 func GetBannerStoragePath() string {
-	if os.Getenv("STORAGE_STATUS") == "active" {
-		return fmt.Sprintf("https://%s.parspack.net/uploads/media/banners/", os.Getenv("STORAGE_BUCKET_NAME"))
-	}
-	return "/uploads/media/banners/"
+	return storageURL("STORAGE_BANNER_PATH", "/uploads/media/banners/")
 }
 
 func GetProductStoragePath() string {
-	if os.Getenv("STORAGE_STATUS") == "active" {
-		return fmt.Sprintf("https://%s.parspack.net/uploads/media/products/", os.Getenv("STORAGE_BUCKET_NAME"))
-	}
-
-	return "/uploads/media/products/"
-
+	return storageURL("STORAGE_PRODUCT_PATH", "/uploads/media/products/")
 }
 
-// GetSiteBannerStoragePath is the fixed site-banner image URL prefix (bucket
-// when storage is active, the local /uploads mount otherwise). Falls back to
+// GetSiteBannerStoragePath is the site-banner image URL prefix. Falls back to
 // the banners prefix when STORAGE_SITE_BANNER_PATH is not configured, so a
 // deploy that only sets the banner path keeps working.
 func GetSiteBannerStoragePath() string {
-	if os.Getenv("STORAGE_STATUS") == "active" {
-		return fmt.Sprintf("https://%s.parspack.net/uploads/media/site-banners/", os.Getenv("STORAGE_BUCKET_NAME"))
+	if os.Getenv("STORAGE_SITE_BANNER_PATH") != "" {
+		return storageURL("STORAGE_SITE_BANNER_PATH", "/uploads/media/site-banners/")
 	}
-	return "/uploads/media/site-banners/"
+	return storageURL("STORAGE_BANNER_PATH", "/uploads/media/banners/")
 }

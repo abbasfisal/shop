@@ -3,6 +3,7 @@ package account
 import (
 	"errors"
 
+	responses "shop/application/dto/admin"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
 	"shop/domain/repositories"
@@ -224,4 +225,77 @@ func (s *AccountService) OrderReturnRequest(c *gin.Context, customerID, orderID 
 		return domain_err.HandleError(err, domain_err.UpdateWasFailed)
 	}
 	return domain_err.CustomError{}
+}
+
+// ---------------- profile summary ----------------
+
+// ProfileSummary is the data the new profile dashboard renders.
+type ProfileSummary struct {
+	// order-status counters
+	OrderCounts responses.ProfileOrderCounts
+	// rails
+	Wishlist  *responses.HomeProducts
+	Frequent  *responses.HomeProducts
+	Recent    *responses.HomeProducts
+	Comments  *responses.ProfileComments
+	Addresses []entities.Address
+	// menu + static labels
+	Menu *responses.ProfileMenu
+}
+
+// ProfileSummary loads everything the profile dashboard needs. Every block is
+// defensive: a failing block degrades to an empty list.
+func (s *AccountService) ProfileSummary(c *gin.Context, customerID uint) (*ProfileSummary, domain_err.CustomError) {
+	summary := &ProfileSummary{
+		Menu: responses.DefaultProfileMenu(),
+	}
+
+	// order-status counters
+	var current, delivered, returned int64
+	s.repo.CountOrdersByStatus(c, customerID, []uint{
+		entities.OrderPending, entities.OrderConfirmed, entities.OrderPreparing,
+		entities.OrderReadyToShip, entities.OrderShipped, entities.OrderInTransit,
+	}, &current)
+	s.repo.CountOrdersByStatus(c, customerID, []uint{entities.OrderDelivered, entities.OrderCompleted}, &delivered)
+	s.repo.CountOrdersByStatus(c, customerID, []uint{entities.OrderReturned}, &returned)
+	summary.OrderCounts = responses.ProfileOrderCounts{
+		Current:   int(current),
+		Delivered: int(delivered),
+		Returned:  int(returned),
+	}
+
+	// wishlist rail
+	if products, err := s.repo.ListWishlistProducts(c, customerID); err == nil {
+		summary.Wishlist = responses.ToHomeProductList(products)
+	} else {
+		summary.Wishlist = &responses.HomeProducts{}
+	}
+
+	// frequent purchases (products ordered more than once by this customer)
+	if products, err := s.repo.FrequentProducts(c, customerID, 10); err == nil {
+		summary.Frequent = responses.ToHomeProducts(products)
+	} else {
+		summary.Frequent = &responses.HomeProducts{}
+	}
+
+	// recently viewed (customer's latest orders' products)
+	if products, err := s.repo.RecentProducts(c, customerID, 10); err == nil {
+		summary.Recent = responses.ToHomeProducts(products)
+	} else {
+		summary.Recent = &responses.HomeProducts{}
+	}
+
+	// the customer's own comments
+	if reviews, err := s.repo.ListCustomerReviews(c, customerID); err == nil {
+		summary.Comments = responses.ToProfileComments(reviews)
+	} else {
+		summary.Comments = &responses.ProfileComments{}
+	}
+
+	// addresses
+	if addresses, err := s.repo.ListAddresses(c, customerID); err == nil {
+		summary.Addresses = addresses
+	}
+
+	return summary, domain_err.CustomError{}
 }

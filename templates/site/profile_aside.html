@@ -1,0 +1,68 @@
+{{define "profile_aside"}}
+    <div class="profile-aside g-col-2">
+        <div class="radius-medium border-lg-gray-200 w-p-100 theiaStickySidebar">
+            <div class="profile-asid-userInfo mx-5 mx-lg-4 py-lg-4 ">
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-5 pb-lg-0 ">
+                    <div class="d-flex flex-column">
+                        <span class="h5 color-gray-800">{{if .AUTH.FirstName}}{{.AUTH.FirstName}} {{.AUTH.LastName}}{{else}}{{.AUTH.Mobile}}{{end}}</span>
+                        <span class="text-medium-2 fanumber color-gray-400">{{.AUTH.Mobile}}</span>
+                    </div>
+                    <a href="/profile/edit">
+                        <i class="icon-edit color-secondary-500"></i>
+                    </a>
+                </div>
+            </div>
+
+            {{if .ORDERSTAT}}
+            <div class="d-lg-none mb-4 mt-4">
+                <div class="d-flex justify-content-between px-5 ">
+                    <div class=" py-3">
+                        <p class="h5 color-gray-900">سفارش‌های من</p>
+                        <div class="title-underline  mt-2 bg-primary-700"></div>
+                    </div>
+                    <a class="d-flex align-items-center text-button-1 color-secondary-500" href="/orders">
+                        <span>مشاهده همه</span>
+                        <i class="icon-chevronLeft icon-fs-medium"></i>
+                    </a>
+                </div>
+
+                <div class="d-flex  my-5 pe-lg-6">
+                    {{range $i, $st := .ORDERSTAT.Data}}
+                    <div class="d-flex flex-column align-items-center {{if $i}}border-r-gray-100 {{end}}flex-grow-1">
+                        <div class="profile-orderStatus-img position-relative">
+                            <img width="60" src="{{$st.Icon}}" />
+                            <span class="profile-orderStatus-Countbadge text-subtitle-strong color-gray-700 radius-small d-flex justify-content-center position-absolute start-0 bottom-0 fanumber">
+                                {{$st.Count}}
+                            </span>
+                        </div>
+                        <span class="text-strong">{{$st.Title}}</span>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+            {{end}}
+
+            <div class="h-2 bg-gray-100 w-p-100 d-lg-none mb-3" ></div>
+            <div class="pb-2">
+                {{range .PROFILE_MENU.Data}}
+                <div class="profile-asid-menuItem px-5 position-relative">
+                    <div class="profile-asid-menuItem-selectedLine position-absolute bg-primary-700 end-0"></div>
+                    <a href="{{.Href}}" class="border-t-gray-100 py-3 d-flex align-items-center color-gray-700">
+                        <i class="{{.Icon}} ms-4"></i>
+                        <span class="text-strong-2 ms-auto">{{.Title}}</span>
+                        <i class="icon-chevronLeft color-gray-400 d-lg-none"></i>
+                    </a>
+                </div>
+                {{end}}
+                <div class="profile-asid-menuItem px-5 position-relative">
+                    <div class="profile-asid-menuItem-selectedLine position-absolute bg-primary-700 end-0"></div>
+                    <a href="/logout" class="border-t-gray-100 py-3 d-flex align-items-center color-gray-700">
+                        <i class="icon-signOut ms-4"></i>
+                        <span class="text-strong-2 ms-auto">خروج</span>
+                        <i class="icon-chevronLeft color-gray-400 d-lg-none"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{{end}}

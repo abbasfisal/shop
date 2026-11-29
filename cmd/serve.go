@@ -79,6 +79,11 @@ func RunHttpServer(ctx context.Context, dependencies *bootstrap.Dependencies, em
 	r.SetFuncMap(template.FuncMap{
 		"stringToUint": util.StringToUint,
 		"hasSuffix":    util.HasSuffix,
+		// hasPrefix is the mirror of hasSuffix (used to tell an uploaded
+		// image path from a bundled /assets one in the hero slider).
+		"hasPrefix": func(s, prefix string) bool {
+			return len(s) >= len(prefix) && s[:len(prefix)] == prefix
+		},
 		// sub/add: small integer arithmetic for template counters
 		"sub": func(a, b interface{}) int {
 			ai, _ := a.(int)

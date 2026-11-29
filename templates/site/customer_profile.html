@@ -1,162 +1,168 @@
 {{define "customer_profile"}}
-    <!DOCTYPE html>
-    <html lang="fa" dir="rtl">
-    <head>
-        <meta charset="UTF-8">
-        <link rel="shortcut icon" href="/assets/shop/img/seller-logo.png" type="image/icon">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <title>{{.TITLE}}</title>
-        <link rel="stylesheet" href="/assets/shop/css/vendor/font-awesome.min.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/bootstrap.min.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/bootstrap-slider.min.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/owl.carousel.min.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/jquery.horizontalmenu.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/jquery-stack-menu.min.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/nice-select.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/nouislider.min.css">
-        <link rel="stylesheet" href="/assets/shop/plugin/go-to-top/style.css">
-        <link rel="stylesheet" href="/assets/shop/plugin/iran-map/iranmap.css">
-        <link rel="stylesheet" href="/assets/shop/css/main.css">
-        <link rel="stylesheet" href="/assets/css/jalali-datepicker.css">
-        <script src="/assets/js/jalali-datepicker.js"></script>
-            {{template "seo_head" .}}
-    </head>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 
-    <body>
-    <div class="wrapper">
-        <!-------------------------------- Header Section -->
-        {{template "header_tmpl" .}}
-        <!-------------------------------- Header Section -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="/assets/css/video-js.css" />
+    <link rel="stylesheet" href="/assets/css/nouislider.min.css" />
+    <link rel="stylesheet" href="/assets/css/style.css" />
+    <title>{{.TITLE}}</title>
+    {{template "seo_head" .}}
+</head>
 
-        <!--------------------- Mobile side menu Responsive Section -->
-        {{template "mobile_side_menu_tmpl" .}}
-        <!--------------------- Mobile side menu Responsive Section -->
+<body>
+    {{template "site_header" .}}
 
-        <!---------------------------- Page Loader Section-->
-        <div class="page-loader">
-            <div class="page-loader-content">
-                <div class="logo-area">
-                    <img src="/assets/shop/img/svg/logo.svg" alt="">
-                </div>
-                <span class="loader"></span>
-            </div>
-        </div>
-        <!---------------------------- Page Loader Section-->
+    <div class="main" style="padding-top: 96px">
+        <div class="container-xl pt-2 pt-lg-10 px-lg-10 pb-6">
+            <div class="profile-container grid gap-0 gap-lg-4">
 
-        <!--------------------------------- Main Content -->
-        <main class="main-content dt-sl mb-3">
-            <div class="container main-container">
-                <div class="row" style="margin-top: 20px; margin-bottom: 20px; transform: none;">
-                    <!-- Start Sidebar -->
-                    {{template "customer_menu_tmpl" .}}
-                    <!-- End Sidebar -->
-                    <!-- Start Content -->
-                    <div class="col-xl-9 col-lg-8 col-md-8 col-sm-12">
-                        <div class="row">
-                            <div class="col-xl-6 col-lg-12">
-                                <div class="px-3">
-                                    <div
-                                            class="section-title text-sm-title title-wide mb-1 no-after-title-wide dt-sl mb-2">
-                                        <h2>اطلاعات شخصی</h2>
-                                    </div>
-                                    <div class="profile-section dt-sl">
-                                        <div class="row" style="margin-bottom: 30px;">
-                                            <div class="col-md-6 col-sm-12">
-                                                <div class="label-info">
-                                                    <span>نام و نام خانوادگی:</span>
-                                                </div>
-                                                <div class="value-info">
-                                                    <span>{{.AUTH.FirstName}} {{.AUTH.LastName}}</span>
-                                                </div>
-                                            </div>
+                {{template "profile_aside" .}}
 
-                                            <div class="col-md-6 col-sm-12">
-                                                <div class="label-info">
-                                                    <span>شماره تلفن همراه:</span>
-                                                </div>
-                                                <div class="value-info">
-                                                    <span>{{.AUTH.Mobile}}</span>
-                                                </div>
-                                            </div>
-
-                                            <div class="profile-section-link">
-                                                <a href="/profile/edit" class="border-bottom-dt">
-                                                    <i class="mdi mdi-account-edit-outline"></i>
-                                                    ویرایش اطلاعات شخصی
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
+                <div class="g-col-5">
+                    {{if .ORDERSTAT}}
+                    <div class="radius-medium border-gray-200 mb-4 d-none d-lg-block">
+                        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-6">
+                            <div class=" py-3">
+                                <p class="h5 color-gray-900">سفارش‌های من</p>
+                                <div class="title-underline d-none d-lg-block mt-2 bg-primary-700"></div>
                             </div>
-                            <div class="row mt-5">
-                                <div class="col-12">
-                                    <div class="section-title text-sm-title title-wide mb-1 no-after-title-wide dt-sl mb-2">
-                                        <h2>آدرس‌ها</h2>
-                                    </div>
-                                    {{if .ADDRESSES}}
-                                        {{range .ADDRESSES}}
-                                            <div class="border rounded p-3 mb-2">
-                                                <b>{{.ReceiverName}}</b> — <span dir="ltr">{{.ReceiverMobile}}</span>
-                                                <div class="text-muted small mt-1">{{.ReceiverAddress}}</div>
-                                                <div class="text-muted small">کد پستی: <span dir="ltr">{{.ReceiverPostalCode}}</span></div>
-                                                <form action="/addresses/{{.ID}}/delete" method="post" class="mt-2"
-                                                      onsubmit="return confirm('این آدرس حذف شود؟')">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
-                                                </form>
-                                            </div>
-                                        {{end}}
-                                    {{else}}
-                                        <div class="text-muted">آدرسی ثبت نشده است.</div>
-                                    {{end}}
-                                    <a href="/wishlist" class="btn btn-outline-danger mt-2">
-                                        <i class="fa fa-heart ml-1"></i> علاقه‌مندی‌ها
-                                    </a>
+                            <a class="d-flex align-items-center text-button-1 color-secondary-500" href="/orders">
+                                <span>مشاهده همه</span>
+                                <i class="icon-chevronLeft icon-fs-medium"></i>
+                            </a>
+                        </div>
+
+                        <div class="d-flex  my-5 pe-lg-6">
+                            {{range $i, $st := .ORDERSTAT.Data}}
+                            <div class="d-flex gap-3 flex-grow-1 {{if $i}}border-r-gray-100 pe-8{{end}}">
+                                <img src="{{$st.Icon}}" />
+                                <div class="d-flex flex-column color-gray-700 ">
+                                    <span class="text-strong-3  fanumber">{{$st.Count}} سفارش</span>
+                                    <span class="text-strong">{{$st.Title}}</span>
                                 </div>
+                            </div>
+                            {{end}}
+                        </div>
+                    </div>
+                    {{end}}
+
+                    {{if .WISHLIST.Data}}
+                    <div class="radius-medium border-lg-gray-200 mb-4">
+                        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+                            <div class=" py-3">
+                                <p class="h5 color-gray-900">از لیست‌های شما</p>
+                                <div class="title-underline  mt-2 bg-primary-700"></div>
+                            </div>
+                            <a class="d-flex align-items-center text-button-1 color-secondary-500" href="/wishlist">
+                                <span>مشاهده همه</span>
+                                <i class="icon-chevronLeft icon-fs-medium"></i>
+                            </a>
+                        </div>
+
+                        {{template "profile_product_rail" .WISHLIST}}
+                    </div>
+                    {{end}}
+
+                    {{if .FREQUENT.Data}}
+                    <div class="radius-medium border-lg-gray-200 mb-4">
+                        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+                            <div class="py-3">
+                                <p class="h5 color-gray-900">خریدهای پرتکرار شما</p>
+                                <div class="title-underline  mt-2 bg-primary-700"></div>
                             </div>
                         </div>
-                        <!-- End Content -->
+
+                        {{template "profile_product_rail" .FREQUENT}}
                     </div>
+                    {{end}}
+
+                    {{if .RECENT.Data}}
+                    <div class="radius-medium border-lg-gray-200 mb-4">
+                        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+                            <div class="py-3">
+                                <p class="h5 color-gray-900">آخرین خریدهای شما</p>
+                                <div class="title-underline  mt-2 bg-primary-700"></div>
+                            </div>
+                        </div>
+
+                        {{template "profile_product_rail" .RECENT}}
+                    </div>
+                    {{end}}
+
+                    {{if .ADDRESSES}}
+                    <div class="radius-medium border-lg-gray-200 mb-4">
+                        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+                            <div class="py-3">
+                                <p class="h5 color-gray-900">آدرس‌های من</p>
+                                <div class="title-underline  mt-2 bg-primary-700"></div>
+                            </div>
+                            <a class="d-flex align-items-center text-button-1 color-secondary-500" href="/profile/addresses">
+                                <span>مشاهده همه</span>
+                                <i class="icon-chevronLeft icon-fs-medium"></i>
+                            </a>
+                        </div>
+
+                        <div class="px-5 px-lg-6 pb-5">
+                            {{range .ADDRESSES}}
+                            <div class="border-lg-gray-200 radius-medium p-3 mb-3">
+                                <b>{{.ReceiverName}}</b> — <span dir="ltr">{{.ReceiverMobile}}</span>
+                                <div class="text-medium color-gray-500 mt-1">{{.ReceiverAddress}}</div>
+                                <div class="text-medium color-gray-400">کد پستی: <span dir="ltr">{{.ReceiverPostalCode}}</span></div>
+                            </div>
+                            {{end}}
+                        </div>
+                    </div>
+                    {{end}}
+
+                    {{if .COMMENTS.Data}}
+                    <div class="radius-medium border-lg-gray-200 mb-4">
+                        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+                            <div class="py-3">
+                                <p class="h5 color-gray-900">دیدگاه‌های من</p>
+                                <div class="title-underline  mt-2 bg-primary-700"></div>
+                            </div>
+                            <a class="d-flex align-items-center text-button-1 color-secondary-500" href="/profile/comments">
+                                <span>مشاهده همه</span>
+                                <i class="icon-chevronLeft icon-fs-medium"></i>
+                            </a>
+                        </div>
+
+                        <div class="px-5 px-lg-6 pb-5">
+                            {{range .COMMENTS.Data}}
+                            <div class="border-lg-gray-200 radius-medium p-3 mb-3">
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="text-strong-2 fanumber">{{.Rating}}</span>
+                                    <i class="icon-star color-rating-0-2"></i>
+                                    <span class="text-medium color-gray-400 ms-2">{{.Status}}</span>
+                                </div>
+                                <div class="text-medium color-gray-700 mt-2">{{.Comment}}</div>
+                                <div class="text-medium color-gray-400 mt-1">{{.CreatedAt}}</div>
+                            </div>
+                            {{end}}
+                        </div>
+                    </div>
+                    {{end}}
                 </div>
             </div>
-        </main>
-        <!--------------------------------- Main Content -->
-
-        <!-------------------------- Mobile Footer Menu Section-->
-        {{template "mobile_footer_menu_tmpl" .}}
-        <!-------------------------- Mobile Footer menu Section-->
-
-        <!-------------------------------- Footer Section -->
-        {{template "main_footer_menu_tmpl" .}}
-        <!-------------------------------- Footer Section -->
-
-        <!----------------------------- Go To Top Section -->
-        {{template "go_to_top_tmpl" .}}
-        <!----------------------------- Go To Top Section -->
+        </div>
     </div>
 
+    {{template "site_footer" .}}
 
-    <!-- Core JS Files -->
-    <script src="/assets/shop/js/vendor/jquery.min.js"></script>
-    <script src="/assets/shop/js/vendor/popper.min.js"></script>
-    <script src="/assets/shop/js/vendor/bootstrap.bundle.min.js"></script>
-    <!-- Plugins -->
-    <script src="/assets/shop/js/vendor/bootstrap-slider.min.js"></script>
-    <script src="/assets/shop/js/vendor/owl.carousel.min.js"></script>
-    <script src="/assets/shop/js/vendor/owl.carousel2.thumbs.min.js"></script>
-    <script src="/assets/shop/js/vendor/jquery.nice-select.min.js"></script>
-    <script src="/assets/shop/js/vendor/theia-sticky-sidebar.min.js"></script>
-    <script src="/assets/shop/plugin/go-to-top/script.js"></script>
-    <script src="/assets/shop/plugin/iran-map/iranmap.js"></script>
-    <!-- Main JS File -->
-    <script src="/assets/shop/js/js-home-1/js-home-1.js"></script>
-
-    <!-- my custom JS File -->
-    <script src="/assets/shop/js/mylink/my-link.js"></script>
+    <script src="/assets/js/jquery-3.7.0.min.js"></script>
+    <script src="/assets/js/theia-sticky-sidebar.min.js"></script>
+    <script src="/assets/js/swiper-bundle.min.js"></script>
+    <script src="/assets/js/main.js"></script>
     <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
-    <script src="/assets/shop/js/tseaerch/tsearch_small.js"></script>
-    </body>
-    </html>
+    <script>
+        productSlider();
+        $('.theiaStickySidebar').theiaStickySidebar({ additionalMarginTop: 110 });
+    </script>
+</body>
+
+</html>
 {{end}}

@@ -1,16 +1,21 @@
 {{define "home2_hero_slider"}}
-    {{/* بنر تصویری اسلایدر اصلی — site_banners با placement=main (دسکتاپ + موبایل) */}}
-    <div class="swiper mainSlider-swiper position-relative">
+    {{/* بنر تصویری اسلایدر اصلی — site_banners با placement=main (دسکتاپ + موبایل).
+         تصاویر آپلودی مسیرشان با /assets/ شروع می‌شود؛ تصاویر پیش‌فرض بسته هم
+         مسیر کامل‌اند، پس فقط مسیرهای نسبی به SITE_BANNER_PATH اضافه می‌شوند. */}}
+    {{$banners := .MAIN_SLIDER_BANNERS}}
+    {{$path := .SITE_BANNER_PATH}}
+
+    {{/* desktop hero */}}
+    <div class="swiper mainSlider-swiper d-none d-lg-flex">
         <div class="swiper-wrapper">
-            {{range .MAIN_SLIDER_BANNERS}}
-                <div class="swiper-slide">
-                    <a class="mainSlider-item" {{if .Link}}href="{{.Link}}"{{end}}>
-                        <img class="w-p-100 h-p-100 object-fit-cover d-none d-lg-block" loading="lazy"
-                            src="{{$.SITE_BANNER_PATH}}{{.Image}}" alt="{{.Title}}" />
-                        <img class="w-p-100 h-p-100 object-fit-cover d-lg-none" loading="lazy"
-                            src="{{$.SITE_BANNER_PATH}}{{.MobileSrc}}" alt="{{.Title}}" />
-                    </a>
-                </div>
+            {{range $banners}}
+            <div class="swiper-slide">
+                <a class="mainSlider-item" {{if .Link}}href="{{.Link}}"{{end}}>
+                    <img class="w-p-100 h-p-100 object-fit-cover" loading="lazy"
+                        src="{{if hasPrefix .Image "/assets/"}}{{.Image}}{{else}}{{$path}}{{.Image}}{{end}}"
+                        alt="{{.Title}}" />
+                </a>
+            </div>
             {{end}}
         </div>
 
@@ -20,5 +25,22 @@
             <div class="swiper-btn-prev icon-chevronRight"></div>
             <div class="swiper-btn-next icon-chevronLeft"></div>
         </div>
+    </div>
+
+    {{/* mobile hero */}}
+    <div class="swiper mainSlider-swiper d-lg-none">
+        <div class="swiper-wrapper">
+            {{range $banners}}
+            <div class="swiper-slide">
+                <a class="mainSlider-item" {{if .Link}}href="{{.Link}}"{{end}}>
+                    <img class="w-p-100 h-p-100 object-fit-cover" loading="lazy"
+                        src="{{if hasPrefix .MobileImage "/assets/"}}{{.MobileImage}}{{else}}{{$path}}{{.MobileSrc}}{{end}}"
+                        alt="{{.Title}}" />
+                </a>
+            </div>
+            {{end}}
+        </div>
+
+        <div class="swiper-pagination"></div>
     </div>
 {{end}}

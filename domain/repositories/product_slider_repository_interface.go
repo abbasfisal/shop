@@ -20,6 +20,15 @@ type ProductSliderRepositoryInterface interface {
 	Update(c *gin.Context, sliderID uint, req *requests.CreateProductSliderRequest) error
 	Delete(c *gin.Context, sliderID uint) error
 
+	// SetStatus enables/disables a slider (published <-> draft) without the
+	// full edit form.
+	SetStatus(c *gin.Context, sliderID uint, status string) error
+	// AddProduct attaches one product to a slider (no-op if already present,
+	// ErrSliderProductLimit when the slider already holds MaxSliderProducts).
+	AddProduct(c *gin.Context, sliderID, productID uint) error
+	// RemoveProduct detaches one product from a slider.
+	RemoveProduct(c *gin.Context, sliderID, productID uint) error
+
 	// ActiveSliders is the storefront feed: published + inside the date
 	// window, each with its products (capped at MaxSliderProducts).
 	ActiveSliders(ctx context.Context) ([]*entities.ProductSlider, error)

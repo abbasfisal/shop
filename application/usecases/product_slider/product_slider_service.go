@@ -47,6 +47,21 @@ func (s *ProductSliderService) Delete(c *gin.Context, sliderID uint) error {
 	return s.repo.Delete(c, sliderID)
 }
 
+// SetStatus enables/disables a slider (published <-> draft).
+func (s *ProductSliderService) SetStatus(c *gin.Context, sliderID uint, status string) error {
+	return s.repo.SetStatus(c, sliderID, status)
+}
+
+// AddProduct attaches one product to a slider (dynamic add from the list).
+func (s *ProductSliderService) AddProduct(c *gin.Context, sliderID, productID uint) error {
+	return s.repo.AddProduct(c, sliderID, productID)
+}
+
+// RemoveProduct detaches one product from a slider.
+func (s *ProductSliderService) RemoveProduct(c *gin.Context, sliderID, productID uint) error {
+	return s.repo.RemoveProduct(c, sliderID, productID)
+}
+
 // ActiveSliders is the homepage feed (published + inside the date window).
 func (s *ProductSliderService) ActiveSliders(c *gin.Context) ([]*entities.ProductSlider, error) {
 	return s.repo.ActiveSliders(c)

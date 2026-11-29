@@ -9,6 +9,7 @@ import (
 	"time"
 
 	responses "shop/application/dto/admin"
+	"shop/domain/domain_err"
 	"shop/domain/entities"
 	"shop/domain/repositories"
 	"shop/interfaces/http/requests/admin"
@@ -137,6 +138,59 @@ func (r *ProductSliderRepository) Delete(c *gin.Context, sliderID uint) error {
 		return tx.Delete(&entities.ProductSlider{}, sliderID).Error
 	})
 }
+
+// SetStatus enables/disables a slider (published <-> draft) without the full
+// edit form.
+func (r *ProductSliderRepository) SetStatus(c *gin.Context, sliderID uint, status string) error {
+	return r.db.WithContext(c).
+		Model(&entities.ProductSlider{}).
+		Where("id = ?", sliderID).
+		Update("status", status).Error
+}
+
+// AddProduct attaches one product to a slider. It is a no-op when the product
+// is already linked, and returns ErrSliderProductLimit when the slider already
+// holds MaxSliderProducts products.
+func (r *ProductSliderRepository) AddProduct(c *gin.Context, sliderID, productID uint) error {
+	return r.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
+		var count int64
+		if err := tx.Model(&entities.SliderProduct{}).
+			Where("slider_id = ?", sliderID).
+			Count(&count).Error; err != nil {
+			return err
+		}
+		if count >= int64(entities.MaxSliderProducts) {
+			return ErrSliderProductLimit
+		}
+
+		var dup int64
+		if err := tx.Model(&entities.SliderProduct{}).
+			Where("slider_id = ? AND product_id = ?", sliderID, productID).
+			Count(&dup).Error; err != nil {
+			return err
+		}
+		if dup > 0 {
+			return nil
+		}
+
+		link := entities.SliderProduct{
+			SliderID:  sliderID,
+			ProductID: productID,
+			SortOrder: int(count),
+		}
+		return tx.Create(&link).Error
+	})
+}
+
+// RemoveProduct detaches one product from a slider.
+func (r *ProductSliderRepository) RemoveProduct(c *gin.Context, sliderID, productID uint) error {
+	return r.db.WithContext(c).
+		Where("slider_id = ? AND product_id = ?", sliderID, productID).
+		Delete(&entities.SliderProduct{}).Error
+}
+
+// ErrSliderProductLimit is returned by AddProduct when a slider is full.
+var ErrSliderProductLimit = domain_err.ErrSliderProductLimit
 
 // replaceProducts hard-deletes the current links and inserts the new set
 // (keeps UNIQUE(slider_id, product_id) happy across edits).

@@ -130,7 +130,7 @@ func (a *AdminHandler) saveBannerImage(c *gin.Context) string {
 	if os.Getenv("STORAGE_STATUS") == "active" {
 		go func() {
 			imageHandle, _ := imageFile.Open()
-			if err := a.dep.Storage.UploadFile(imageHandle, os.Getenv("STORAGE_BANNER_PATH")+imageName); err != nil {
+			if err := a.dep.Storage.UploadFile(imageHandle, util.StorageKey(os.Getenv("STORAGE_BANNER_PATH"), imageName)); err != nil {
 				log.Println("-- failed to upload banner to s3: ", err)
 			}
 		}()

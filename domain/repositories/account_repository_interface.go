@@ -42,4 +42,15 @@ type AccountRepositoryInterface interface {
 	// orders
 	GetOrder(c *gin.Context, customerID, orderID uint) (*entities.Order, error)
 	UpdateOrderStatus(c *gin.Context, customerID, orderID uint, status uint) error
+
+	// profile summary (new profile dashboard)
+	// CountOrdersByStatus counts the customer's orders whose status is in the
+	// given set (empty set = every order).
+	CountOrdersByStatus(c *gin.Context, customerID uint, statuses []uint, out *int64)
+	// ListCustomerReviews returns every review the customer wrote.
+	ListCustomerReviews(c *gin.Context, customerID uint) ([]*entities.Review, error)
+	// FrequentProducts returns the products this customer ordered the most.
+	FrequentProducts(c *gin.Context, customerID uint, limit int) ([]*entities.Product, error)
+	// RecentProducts returns the products of the customer's latest orders.
+	RecentProducts(c *gin.Context, customerID uint, limit int) ([]*entities.Product, error)
 }

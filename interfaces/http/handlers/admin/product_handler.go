@@ -263,7 +263,7 @@ func (a *AdminHandler) StoreProduct(c *gin.Context) {
 		if os.Getenv("STORAGE_STATUS") == "active" {
 			go func(fileName string, fileHeader *multipart.FileHeader) {
 				imageFile, _ := fileHeader.Open()
-				if err := a.dep.Storage.UploadFile(imageFile, os.Getenv("STORAGE_PRODUCT_PATH")+fileName); err != nil {
+				if err := a.dep.Storage.UploadFile(imageFile, util.StorageKey(os.Getenv("STORAGE_PRODUCT_PATH"), fileName)); err != nil {
 					log.Println("-- failed to upload file to s3 : ", err)
 				}
 			}(imageGenerateFileName, image)

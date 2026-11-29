@@ -1,0 +1,71 @@
+{{define "admin_index_home_categories"}}
+    {{template "head" .}}
+    {{template "navbar" .}}
+    {{template "sidebar" .}}
+
+    <div class="content-wrapper">
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2 align-items-center">
+                    <div class="col-sm-6">
+                        <h1 class="m-0 text-dark"><i class="fa fa-grip text-primary ml-2"></i>{{.TITLE}}</h1>
+                    </div>
+                    <div class="col-sm-6 text-left">
+                        <a href="/admins/home-sections" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-arrow-right"></i> نمای کلی صفحه اصلی
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container-fluid">
+                {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
+
+                <p class="text-muted">
+                    دسته‌هایی که می‌خواهید در بخش «خرید بر اساس دسته‌بندی» صفحه اصلی نمایش داده شوند را انتخاب کنید.
+                    ترتیب انتخاب، ترتیب نمایش است. اگر هیچ‌کدام انتخاب نشود، دسته‌های فعال دارای تصویر به‌صورت خودکار نمایش داده می‌شوند.
+                </p>
+
+                <form method="post" action="/admins/home-categories">
+                    <div class="card">
+                        <div class="card-body">
+                            {{if .CATEGORIES.Data}}
+                            <div class="row">
+                                {{range .CATEGORIES.Data}}
+                                <div class="col-6 col-md-3 col-lg-2 mb-3">
+                                    <label class="d-flex flex-column align-items-center p-2 border rounded h-100"
+                                           style="cursor:pointer;">
+                                        <input type="checkbox" name="category_ids[]" value="{{.ID}}"
+                                               {{if index $.SELECTED .ID}}checked{{end}}>
+                                        <div class="radius-circle overflow-hidden d-flex bg-gray-100 my-2"
+                                             style="width:72px; height:72px;">
+                                            {{if .Image}}
+                                            <img src="/uploads/media/categories/{{.Image}}" class="w-p-100 object-fit-cover" alt="{{.Title}}">
+                                            {{else}}
+                                            <span class="d-flex align-items-center justify-content-center w-p-100 text-strong color-gray-500">{{.Title}}</span>
+                                            {{end}}
+                                        </div>
+                                        <span class="text-strong text-center small">{{.Title}}</span>
+                                    </label>
+                                </div>
+                                {{end}}
+                            </div>
+                            {{else}}
+                            <div class="text-center text-muted py-5">دسته‌بندی‌ای یافت نشد.</div>
+                            {{end}}
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-check ml-1"></i> ذخیره
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{template "footer" .}}
+{{end}}

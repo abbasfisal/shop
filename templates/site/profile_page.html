@@ -1,0 +1,163 @@
+{{define "profile_page"}}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="/assets/css/video-js.css" />
+    <link rel="stylesheet" href="/assets/css/nouislider.min.css" />
+    <link rel="stylesheet" href="/assets/css/style.css" />
+    <title>{{.TITLE}}</title>
+    {{template "seo_head" .}}
+</head>
+
+<body>
+    {{template "site_header" .}}
+
+    <div class="main" style="padding-top: 96px">
+        <div class="container-xl pt-2 pt-lg-10 px-lg-10 pb-6">
+            <div class="profile-container grid gap-0 gap-lg-4">
+
+                {{template "profile_aside" .}}
+
+                <div class="g-col-5">
+                    {{template "profile_page_body" .}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{template "site_footer" .}}
+
+    <script src="/assets/js/jquery-3.7.0.min.js"></script>
+    <script src="/assets/js/theia-sticky-sidebar.min.js"></script>
+    <script src="/assets/js/swiper-bundle.min.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
+    <script>
+        productSlider();
+        $('.theiaStickySidebar').theiaStickySidebar({ additionalMarginTop: 110 });
+    </script>
+</body>
+
+</html>
+{{end}}
+
+
+{{define "profile_page_body"}}
+    {{if eq .ACTIVE "comments"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+            <div class="py-3">
+                <p class="h5 color-gray-900">دیدگاه‌های من</p>
+                <div class="title-underline  mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+
+        {{if .COMMENTS.Data}}
+        <div class="px-5 px-lg-6 pb-5">
+            {{range .COMMENTS.Data}}
+            <div class="border-lg-gray-200 radius-medium p-3 mb-3">
+                <div class="d-flex align-items-center gap-1">
+                    <span class="text-strong-2 fanumber">{{.Rating}}</span>
+                    <i class="icon-star color-rating-0-2"></i>
+                    <span class="text-medium color-gray-400 ms-2">{{.Status}}</span>
+                </div>
+                <div class="text-medium color-gray-700 mt-2">{{.Comment}}</div>
+                <div class="text-medium color-gray-400 mt-1">{{.CreatedAt}}</div>
+            </div>
+            {{end}}
+        </div>
+        {{else}}
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/svg/profile/announcements-list-empty.svg" />
+            <span class="text-medium color-gray-400 mt-3">هنوز دیدگاهی ثبت نکرده‌اید.</span>
+        </div>
+        {{end}}
+    </div>
+
+    {{else if eq .ACTIVE "addresses"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+            <div class="py-3">
+                <p class="h5 color-gray-900">آدرس‌های من</p>
+                <div class="title-underline  mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+
+        {{if .ADDRESSES}}
+        <div class="px-5 px-lg-6 pb-5">
+            {{range .ADDRESSES}}
+            <div class="border-lg-gray-200 radius-medium p-3 mb-3">
+                <b>{{.ReceiverName}}</b> — <span dir="ltr">{{.ReceiverMobile}}</span>
+                <div class="text-medium color-gray-500 mt-1">{{.ReceiverAddress}}</div>
+                <div class="text-medium color-gray-400">کد پستی: <span dir="ltr">{{.ReceiverPostalCode}}</span></div>
+                <form action="/addresses/{{.ID}}/delete" method="post" class="mt-2"
+                    onsubmit="return confirm('این آدرس حذف شود؟')">
+                    <button type="submit" class="border-primary-500 color-primary-500 d-flex gap-2 justify-content-center align-items-center h-10 radius-medium text-button-1">
+                        حذف آدرس
+                    </button>
+                </form>
+            </div>
+            {{end}}
+        </div>
+        {{else}}
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/svg/profile/order-empty.svg" />
+            <span class="text-medium color-gray-400 mt-3">آدرسی ثبت نشده است.</span>
+        </div>
+        {{end}}
+    </div>
+
+    {{else if eq .ACTIVE "history"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+            <div class="py-3">
+                <p class="h5 color-gray-900">بازدیدهای اخیر</p>
+                <div class="title-underline  mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+
+        {{if .RECENT.Data}}
+        {{template "profile_product_rail" .RECENT}}
+        {{else}}
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/svg/profile/wish-list.svg" />
+            <span class="text-medium color-gray-400 mt-3">محصولی برای نمایش وجود ندارد.</span>
+        </div>
+        {{end}}
+    </div>
+
+    {{else if eq .ACTIVE "giftcards"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+            <div class="py-3">
+                <p class="h5 color-gray-900">کارت‌های هدیه</p>
+                <div class="title-underline  mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/empty-gift-card.webp" />
+            <span class="text-medium color-gray-400 mt-3">کارت هدیه‌ای برای شما ثبت نشده است.</span>
+        </div>
+    </div>
+
+    {{else}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+            <div class="py-3">
+                <p class="h5 color-gray-900">پیغام‌ها</p>
+                <div class="title-underline  mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/svg/profile/announcements-list-empty.svg" />
+            <span class="text-medium color-gray-400 mt-3">پیغام جدیدی ندارید.</span>
+        </div>
+    </div>
+    {{end}}
+{{end}}

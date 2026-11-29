@@ -82,6 +82,12 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 		publicAuthGrp.GET("/profile", publicHdl.ShowProfile)
 		publicAuthGrp.GET("/profile/edit", publicHdl.EditProfile)
 		publicAuthGrp.POST("/profile/edit", publicHdl.UpdateProfile)
+		// new profile tabs (Home6 design)
+		publicAuthGrp.GET("/profile/comments", publicHdl.ShowProfileComments)
+		publicAuthGrp.GET("/profile/addresses", publicHdl.ShowProfileAddresses)
+		publicAuthGrp.GET("/profile/gift-cards", publicHdl.ShowProfileGiftCards)
+		publicAuthGrp.GET("/profile/notifications", publicHdl.ShowProfileNotifications)
+		publicAuthGrp.GET("/profile/history", publicHdl.ShowProfileHistory)
 
 		publicAuthGrp.POST("/add-to-cart", publicHdl.AddToCart)            //insert
 		publicAuthGrp.GET("/checkout/cart", publicHdl.Cart)                //get-all

@@ -449,6 +449,34 @@ function mainMenu() {
     }
 }
 
+function initSwiperNav(selector, options) {
+    // Initialize every matching slider with navigation/pagination scoped to
+    // its own container. Global `.swiper-btn-next` selectors break when a page
+    // has several sliders (every button ends up bound to every slider), so we
+    // resolve the buttons per container and pass real elements to Swiper.
+    document.querySelectorAll(selector).forEach(function (el) {
+        var opts = Object.assign({}, options || {});
+        var nextEl = el.querySelector('.swiper-btn-next, .mainSlider-products-next');
+        var prevEl = el.querySelector('.swiper-btn-prev, .mainSlider-products-prev');
+        if (nextEl || prevEl) {
+            opts.navigation = { nextEl: nextEl, prevEl: prevEl };
+        }
+        var pag = el.querySelector('.swiper-pagination');
+        if (pag) {
+            opts.pagination = { el: pag };
+        }
+        new Swiper(el, opts);
+    });
+}
+
+function mainSliderProducts() {
+    initSwiperNav(".mainSlider-products-swiper", {
+        slidesPerView: "auto",
+        spaceBetween: 2,
+        freeMode: true,
+    });
+}
+
 function mainSlider() {
     new Swiper(".mainSlider-swiper", {
 

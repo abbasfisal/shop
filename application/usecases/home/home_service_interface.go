@@ -50,4 +50,9 @@ type HomeServiceInterface interface {
 
 	ListOrders(c *gin.Context) (pagination.Pagination, error)
 	GetOrderBy(c *gin.Context, orderNumber string) (interface{}, interface{})
+
+	// GetHomeFeed returns everything the new storefront home renders: the
+	// product rails, the category showcase, the brand strip and the banners
+	// grouped by their homepage slot.
+	GetHomeFeed(ctx context.Context) (*HomeFeed, domain_err.CustomError)
 }

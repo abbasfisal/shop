@@ -29,6 +29,31 @@
                             </a>
                         </li>
 
+                        <!-- ===================== صفحه اصلی ===================== -->
+                        <li class="nav-item has-treeview {{if eq .ACTIVE_PARENT "home-sections"}}menu-open{{end}}">
+                            <a href="#" class="nav-link {{if eq .ACTIVE_PARENT "home-sections"}}active{{end}}">
+                                <i class="nav-icon fa fa-house"></i>
+                                <p>
+                                    صفحه اصلی
+                                    <i class="fa fa-angle-left right"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="/admins/home-sections" class="nav-link {{if eq .ACTIVE_MENU "home-sections"}}active{{end}}">
+                                        <i class="fa fa-circle-o nav-icon"></i>
+                                        <p>نمای کلی بخش‌ها</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="/admins/home-categories" class="nav-link {{if eq .ACTIVE_MENU "home-categories"}}active{{end}}">
+                                        <i class="fa fa-circle-o nav-icon"></i>
+                                        <p>دسته‌بندی‌های صفحه اصلی</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
                         <!-- ===================== فروشگاه ===================== -->
                         <li class="nav-header">فروشگاه</li>
 

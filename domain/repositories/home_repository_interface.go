@@ -45,4 +45,20 @@ type HomeRepositoryInterface interface {
 	GetPayment(c *gin.Context, authority string) (*entities.Order, entities.Customer, error)
 	GetPaginatedOrders(c *gin.Context) (pagination.Pagination, error)
 	GetOrder(c *gin.Context, orderNumber string) (*entities.Order, error)
+
+	// ---- storefront home feed (new Home6 design) ----
+	// GetHomeProducts returns the newest published products for the home rails.
+	GetHomeProducts(ctx context.Context, limit int) ([]*entities.Product, error)
+	// GetHomeDiscountedProducts returns published products that carry a real
+	// discount (effective price below the crossed-out sale base).
+	GetHomeDiscountedProducts(ctx context.Context, limit int) ([]*entities.Product, error)
+	// GetHomeBestSellingProducts returns published products ordered by sold
+	// quantity (order_items), falling back to the newest products when there
+	// are no sales yet.
+	GetHomeBestSellingProducts(ctx context.Context, limit int) ([]*entities.Product, error)
+	// GetHomeCategories returns active categories with an image for the
+	// category circles.
+	GetHomeCategories(ctx context.Context, limit int) ([]*entities.Category, error)
+	// GetHomeBrands returns brands that own at least one published product.
+	GetHomeBrands(ctx context.Context, limit int) ([]*entities.Brand, error)
 }

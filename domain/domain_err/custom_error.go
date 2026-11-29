@@ -60,6 +60,9 @@ var (
 	VariantNotSelected          = errors.New("variant not selected")
 	InternalServerErr           = errors.New("internal Server Error")
 	InventoryLockedByAnotherOne = errors.New("inventory locked by another process")
+	// ErrSliderProductLimit is returned when a slider already holds the
+	// maximum number of products (entities.MaxSliderProducts).
+	ErrSliderProductLimit = errors.New("slider product limit reached")
 )
 
 const (

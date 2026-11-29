@@ -141,6 +141,12 @@ func ActiveAdminMenu(path, today string) (menu, parent string) {
 	switch {
 	case path == "/admins/home":
 		return "home", ""
+
+	// homepage sections (mockup + curated categories)
+	case path == "/admins/home-sections":
+		return "home-sections", "home-sections"
+	case path == "/admins/home-categories":
+		return "home-categories", "home-sections"
 	case path == "/admins/monitoring" || hasPathPrefix(path, "/admins/monitoring/"):
 		return "monitoring", ""
 

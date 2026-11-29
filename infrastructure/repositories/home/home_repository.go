@@ -1327,3 +1327,139 @@ func (h *HomeRepository) GetOrder(c *gin.Context, orderNumber string) (*entities
 
 	return &order, nil
 }
+
+// ---------------------------------------------------------------------------
+// storefront home feed (new Home6 design)
+// ---------------------------------------------------------------------------
+
+// GetHomeProducts returns the newest published products for the home rails.
+func (h *HomeRepository) GetHomeProducts(ctx context.Context, limit int) ([]*entities.Product, error) {
+	var products []*entities.Product
+	err := h.dep.DB.WithContext(ctx).
+		Preload("Category").
+		Preload("Brand").
+		Preload("ProductImages").
+		Where("status = ?", entities.ProductStatusPublished).
+		Order("id DESC").
+		Limit(limit).
+		Find(&products).Error
+	return products, err
+}
+
+// GetHomeDiscountedProducts returns published products whose effective price
+// is below the crossed-out sale base (a real, displayable discount).
+func (h *HomeRepository) GetHomeDiscountedProducts(ctx context.Context, limit int) ([]*entities.Product, error) {
+	var products []*entities.Product
+	err := h.dep.DB.WithContext(ctx).
+		Preload("Category").
+		Preload("Brand").
+		Preload("ProductImages").
+		Where("status = ?", entities.ProductStatusPublished).
+		Where("sale_price > 0").
+		Where("LEAST(GREATEST(min_price, 0), sale_price) < sale_price").
+		Order("id DESC").
+		Limit(limit).
+		Find(&products).Error
+	return products, err
+}
+
+// GetHomeBestSellingProducts returns published products ordered by the number
+// of units sold (order_items). When nothing has sold yet it falls back to the
+// newest products so the rail is never empty.
+func (h *HomeRepository) GetHomeBestSellingProducts(ctx context.Context, limit int) ([]*entities.Product, error) {
+	// two steps on purpose: the ranking needs a GROUP BY, and combining a
+	// GROUP BY with GORM's Preload (a second query on the same model) makes
+	// GORM add the grouped columns to the preload query and Postgres rejects
+	// them ("column must appear in the GROUP BY"). Rank the ids first, then
+	// load the full rows.
+	var ranked []struct {
+		ID   uint
+		Sold int64
+	}
+	err := h.dep.DB.WithContext(ctx).
+		Table("products").
+		Select("products.id AS id, COALESCE(SUM(oi.quantity), 0) AS sold").
+		Joins("LEFT JOIN order_items oi ON oi.product_id = products.id").
+		Where("products.status = ? AND products.deleted_at IS NULL", entities.ProductStatusPublished).
+		Group("products.id").
+		Order("sold DESC, products.id DESC").
+		Limit(limit).
+		Scan(&ranked).Error
+	if err != nil {
+		return nil, err
+	}
+	if len(ranked) == 0 {
+		return h.GetHomeProducts(ctx, limit)
+	}
+
+	ids := make([]uint, 0, len(ranked))
+	for _, r := range ranked {
+		if r.ID > 0 {
+			ids = append(ids, r.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return h.GetHomeProducts(ctx, limit)
+	}
+
+	var products []*entities.Product
+	if err := h.dep.DB.WithContext(ctx).
+		Preload("Category").
+		Preload("Brand").
+		Preload("ProductImages").
+		Where("id IN ?", ids).
+		Find(&products).Error; err != nil {
+		return nil, err
+	}
+
+	// keep the ranking order (the IN query returns an arbitrary order)
+	byID := make(map[uint]*entities.Product, len(products))
+	for _, p := range products {
+		byID[p.ID] = p
+	}
+	ordered := make([]*entities.Product, 0, len(ids))
+	for _, id := range ids {
+		if p, ok := byID[id]; ok {
+			ordered = append(ordered, p)
+		}
+	}
+	return ordered, nil
+}
+
+// GetHomeCategories returns the categories for the homepage circles. When the
+// admin has curated a set (home_categories) it wins (ordered by sort_order);
+// otherwise it falls back to active categories that have an image.
+func (h *HomeRepository) GetHomeCategories(ctx context.Context, limit int) ([]*entities.Category, error) {
+	var curated []*entities.Category
+	err := h.dep.DB.WithContext(ctx).
+		Joins("JOIN home_categories hc ON hc.category_id = categories.id").
+		Where("categories.status = ?", true).
+		Order("hc.sort_order ASC, hc.id ASC").
+		Limit(limit).
+		Find(&curated).Error
+	if err == nil && len(curated) > 0 {
+		return curated, nil
+	}
+
+	var categories []*entities.Category
+	err = h.dep.DB.WithContext(ctx).
+		Where("status = ?", true).
+		Where("image <> ''").
+		Order("priority is null, priority ASC, id ASC").
+		Limit(limit).
+		Find(&categories).Error
+	return categories, err
+}
+
+// GetHomeBrands returns brands that own at least one published product.
+func (h *HomeRepository) GetHomeBrands(ctx context.Context, limit int) ([]*entities.Brand, error) {
+	var brands []*entities.Brand
+	err := h.dep.DB.WithContext(ctx).
+		Where("id IN (?)", h.dep.DB.Model(&entities.Product{}).
+			Select("brand_id").
+			Where("status = ? AND brand_id <> 0", entities.ProductStatusPublished)).
+		Order("id ASC").
+		Limit(limit).
+		Find(&brands).Error
+	return brands, err
+}

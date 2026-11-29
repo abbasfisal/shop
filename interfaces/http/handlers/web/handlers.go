@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	errors2 "errors"
-	"fmt"
 	"log"
 	"net/http"
 	"sort"
@@ -172,23 +171,18 @@ func (p PublicHandler) SearchProducts(c *gin.Context) {
 
 }
 
-// HomePage renders the storefront home: promotion banners (2-up / 4-up) and
-// the curated product sliders, each pinned to its homepage slot.
+// HomePage renders the new storefront home: the hero image slider, the
+// curated product rails (amazing / best-selling / best-discount), the category
+// circles, the brand strip and the promotion banners — all fed by real data.
 func (p PublicHandler) HomePage(c *gin.Context) {
-	bannersTwo := responses.Banners{}
-	bannersFour := responses.Banners{}
-	if active, err := p.bannerSrv.Active(c); err == nil {
-		for _, b := range responses.ToBanners(active).Data {
-			if b.Layout == entities.BannerLayoutFour {
-				bannersFour.Data = append(bannersFour.Data, b)
-			} else {
-				bannersTwo.Data = append(bannersTwo.Data, b)
-			}
-		}
+	feed, err := p.homeSrv.GetHomeFeed(c.Request.Context())
+	if err.Code != 0 {
+		response.Error500(c)
+		return
 	}
 
 	slidersByPosition := map[string][]responses.ProductSlider{}
-	if active, err := p.slidersSrv.ActiveSliders(c); err == nil {
+	if active, sErr := p.slidersSrv.ActiveSliders(c); sErr == nil {
 		for position, views := range responses.SlidersByPosition(active) {
 			for i := range views {
 				views[i].MediaPath = util.GetProductStoragePath()
@@ -196,15 +190,101 @@ func (p PublicHandler) HomePage(c *gin.Context) {
 			slidersByPosition[position] = views
 		}
 	}
+	feed.SlidersByPosition = slidersByPosition
+
+	// hero image banners for the redesigned home: always the bundled design
+	// set (all 14 images, native 2880x600) so the slides keep the exact
+	// dimensions the design was built for. (The admin-managed site_banners
+	// with placement=main still drive the legacy /home2 hero.)
+	feed.HeroBanners = defaultHeroBanners()
+
+	// promotion banners split by their layout (2-up / 4-up)
+	if active, bErr := p.bannerSrv.Active(c); bErr == nil {
+		for _, b := range responses.ToBanners(active).Data {
+			if b.Layout == entities.BannerLayoutFour {
+				feed.BannersFour = append(feed.BannersFour, b)
+			} else {
+				feed.BannersTwo = append(feed.BannersTwo, b)
+			}
+		}
+	}
+
+	// amazing strip: every published slider's products flattened in slot
+	// order, deduped by product id (same rule as /home2)
+	seen := make(map[uint]struct{}, 16)
+	for _, slot := range entities.SliderPositions() {
+		for _, slider := range slidersByPosition[slot.Value] {
+			if feed.AmazingURL == "" {
+				feed.AmazingURL = slider.CatalogURL
+			}
+			for _, product := range slider.Products {
+				if _, dup := seen[product.ProductID]; dup {
+					continue
+				}
+				seen[product.ProductID] = struct{}{}
+				feed.Amazing = append(feed.Amazing, product)
+			}
+		}
+	}
+
+	// the first published main slider powers the «پیشنهاد ویژه» card
+	for _, slider := range slidersByPosition[entities.SliderPositionMain] {
+		view := slider
+		view.MediaPath = util.GetProductStoragePath()
+		feed.MainSlider = &view
+		break
+	}
+
+	feed.MediaPath = util.GetProductStoragePath()
+	feed.BannerPath = util.GetBannerStoragePath()
+	feed.SiteBannerPath = util.GetSiteBannerStoragePath()
+
+	// header strip banner (site_banners / placement=header) — empty hides it
+	var headerBanner *responses.SiteBanner
+	if active, sErr := p.siteBannerSrv.Active(c, entities.SiteBannerPlacementHeader); sErr == nil && len(active) > 0 {
+		headerBanner = responses.ToSiteBanner(active[0])
+	}
 
 	response.CustomerRender(c, 200, "home", gin.H{
-		"TITLE":        "صفحه اصلی فروشگاه",
-		"BANNERS_TWO":  bannersTwo,
-		"BANNERS_FOUR": bannersFour,
-		"SLIDERS":      slidersByPosition,
-		"BANNER_PATH":  util.GetBannerStoragePath(),
-		"MEDIA_PATH":   util.GetProductStoragePath(),
+		"TITLE":               "صفحه اصلی فروشگاه",
+		"FEED":                feed,
+		"SLIDERS":             slidersByPosition,
+		"BANNERS_TWO":         responses.Banners{Data: feed.BannersTwo},
+		"BANNERS_FOUR":        responses.Banners{Data: feed.BannersFour},
+		"MAIN_SLIDER":         feed.MainSlider,
+		"MAIN_SLIDER_BANNERS": feed.HeroBanners,
+		"HEADER_BANNER":       headerBanner,
+		"POPULAR_SEARCHES":    popularSearches(),
+		"BANNER_PATH":         util.GetBannerStoragePath(),
+		"SITE_BANNER_PATH":    util.GetSiteBannerStoragePath(),
+		"MEDIA_PATH":          util.GetProductStoragePath(),
 	})
+}
+
+// popularSearches is the static «جستجوهای پرطرفدار» strip of the header.
+func popularSearches() []string {
+	return []string{"گوشی موبایل", "هدفون بی‌سیم", "لپ‌تاپ", "ساعت هوشمند", "کالای دیجیتال", "لوازم خانگی"}
+}
+
+// defaultHeroBanners is the bundled hero set (public/images/mainSlider) used
+// by the redesigned home. It ships every design image (1..14, desktop +
+// mobile) at the native 2880x600 / 640x480 aspect ratio so the hero never
+// crops or distorts.
+func defaultHeroBanners() []responses.SiteBanner {
+	slides := make([]responses.SiteBanner, 0, 14)
+	for i := 1; i <= 14; i++ {
+		name := strconv.Itoa(i)
+		ext := ".webp"
+		if i >= 10 {
+			ext = ".jpg"
+		}
+		slides = append(slides, responses.SiteBanner{
+			Title:       "اسلایدر " + name,
+			Image:       "/assets/images/mainSlider/" + name + ext,
+			MobileImage: "/assets/images/mainSlider/mobile/" + name + ext,
+		})
+	}
+	return slides
 }
 
 func (p PublicHandler) HomePage2(c *gin.Context) {
@@ -557,21 +637,32 @@ func (p PublicHandler) Shipping(c *gin.Context) {
 	return
 }
 
+// profileShellData builds the shared sidebar/menu data every new profile page
+// needs (the order-status counters + the profile navigation).
+func (p PublicHandler) profileShellData(c *gin.Context) gin.H {
+	data := gin.H{
+		"ACTIVE":       "orders",
+		"PROFILE_MENU": summaryMenu(nil),
+		"MEDIA_PATH":   util.GetProductStoragePath(),
+	}
+	cid, ok := currentCustomerID(c)
+	if !ok {
+		return data
+	}
+	if summary, err := p.accountSrv.ProfileSummary(c, cid); err.Code == 0 {
+		data["ORDERSTAT"] = summaryOrderStats(summary)
+		if data["PROFILE_MENU"] == nil {
+			data["PROFILE_MENU"] = summaryMenu(summary)
+		}
+	}
+	return data
+}
+
 func (p PublicHandler) ShowOrderList(c *gin.Context) {
 
 	orderPaginations, err := p.homeSrv.ListOrders(c)
-	fmt.Println("----------------------orderPagination:", orderPaginations)
 	if err != nil || orderPaginations.Rows == nil {
-		//هر خطایی به جز خطای مرتبط با پیدانکردن رکورد اگر وجود داشت اون خطا رو نشون میدیم
-		//در غیر این صورت پیغام رکورد یافت نشد به کاربر نشون داده میشه :)
-		if errors2.Is(err, gorm.ErrRecordNotFound) {
-			response.CustomerRender(c, http.StatusNotFound, "profile_orders", gin.H{
-				"TITLE":      "لیست سفارشات",
-				"PAGINATION": nil,
-				"ACTIVE":     "orders",
-			})
-			return
-		} else {
+		if !errors2.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(200, gin.H{
 				"msg": domain_err.SomethingWrongHappened,
 			})
@@ -579,14 +670,16 @@ func (p PublicHandler) ShowOrderList(c *gin.Context) {
 		}
 	}
 
-	response.CustomerRender(c, http.StatusFound, "profile_orders",
-		gin.H{
-			"TITLE":          "لیست سفارشات",
-			"PAGINATION":     orderPaginations,
-			"PrimaryMessage": "لیست سفارشات",
-			"ACTIVE":         "orders",
-		},
-	)
+	data := p.profileShellData(c)
+	data["TITLE"] = "لیست سفارشات"
+	data["PAGINATION"] = orderPaginations
+	if err != nil || orderPaginations.Rows == nil {
+		data["PAGINATION"] = nil
+		response.CustomerRender(c, http.StatusNotFound, "profile_orders", data)
+		return
+	}
+
+	response.CustomerRender(c, http.StatusFound, "profile_orders", data)
 	return
 }
 
@@ -600,11 +693,11 @@ func (p PublicHandler) ShowOrderDetails(c *gin.Context) {
 		})
 		return
 	}
-	response.CustomerRender(c, http.StatusFound, "customer_order_details", gin.H{
-		"TITLE":  "جزییات سفارش",
-		"DATA":   order,
-		"ACTIVE": "orders",
-	})
+
+	data := p.profileShellData(c)
+	data["TITLE"] = "جزییات سفارش"
+	data["DATA"] = order
+	response.CustomerRender(c, http.StatusFound, "customer_order_details", data)
 	return
 }
 

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خلاصه‌ی کارهای انجام‌شده (شامل سئو)</title>
+<style>
+  :root{--bg:#0f1220;--card:#171a2b;--card2:#1e2238;--line:#2a2f4a;--txt:#e8ebf5;--muted:#9aa3c0;--brand:#6c8cff;--brand2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--chip:#242a44}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1160px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1100px 380px at 85% -10%,rgba(108,140,255,.25),transparent),var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:26px} header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:21px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  h3{font-size:16.5px;margin:18px 0 8px;color:#dfe5ff}
+  p{color:#d7dcf0} ul,ol{padding-right:22px} li{margin:5px 0}
+  .grid{display:grid;gap:14px} .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:820px){.g2{grid-template-columns:1fr}}
+  .panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h3{margin-top:0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2;font-weight:600}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .b-done{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-part{background:rgba(245,158,11,.15);color:#ffcf7a;border:1px solid rgba(245,158,11,.35)}
+  .b-todo{background:rgba(239,68,68,.14);color:#ff9b9b;border:1px solid rgba(239,68,68,.35)}
+  .b-fix{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .callout.warn{border-right-color:var(--warn);background:rgba(245,158,11,.08)}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+  .kpi .box{flex:1 1 140px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .kpi .box b{display:block;font-size:22px;color:#fff} .kpi .box span{font-size:12px;color:var(--muted)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+  .tag{font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:1px 7px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>خلاصه‌ی کارهای انجام‌شده — پنل ادمین، پنل کاربر و سئو</h1>
+  <p>مروری بر ۵ تسک اصلی (به‌همراه یک رفع‌باگ داشبورد) — چه چیزی پیاده شد، چه چیزی ماند</p>
+  <div class="meta">
+    <span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span>
+    <span class="chip">Go · Gin · PostgreSQL 18 · Typesense · Asynq</span>
+    <span class="chip">۶ کامیت</span>
+  </div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>نمای کلی</h2>
+  <p>در این نشست ۵ فیچر/بهبود اصلی پیاده و هر کدام در یک کامیت جداگانه (به همراه داکیومنت RTL در <code>reports/</code>) ثبت شد. یک باگ SQL داشبورد هم شناسایی و رفع شد. این سند صرفاً خلاصه است و <b>کامیت نشده</b>.</p>
+  <div class="kpi">
+    <div class="box"><b>۵</b><span>تسک اصلی</span></div>
+    <div class="box"><b>+۱</b><span>رفع باگ</span></div>
+    <div class="box"><b>۶</b><span>کامیت</span></div>
+    <div class="box"><b>۶</b><span>داکیومنت</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>لیست تسک‌ها و وضعیت</h2>
+  <table>
+    <tr><th>#</th><th>تسک</th><th>خلاصه</th><th>وضعیت</th><th>کامیت</th></tr>
+    <tr><td>۱</td><td>دیت‌پیکر جلالی</td><td>تقویم شمسی فارسی در ادمین + پنل کاربر؛ مقدار بک‌اند میلادی می‌ماند</td><td><span class="badge b-done">کامل</span></td><td><code>8d13214</code></td></tr>
+    <tr><td>۲</td><td>داشبورد حرفه‌ای</td><td>KPI، نمودار فروش ۷ روز، پرفروش‌ها، کم‌موجودی، پرداخت‌ها، ۱۰ سفارش/مشتری آخر</td><td><span class="badge b-done">کامل</span></td><td><code>4bdb5b7</code></td></tr>
+    <tr><td>۳</td><td>مدیریت مشتریان</td><td>لیست + جستجو/فیلتر، پروفایل، ویرایش، قفل/فعال‌سازی، حذف</td><td><span class="badge b-done">کامل</span></td><td><code>cca5a29</code></td></tr>
+    <tr><td>۴</td><td>تکمیل پنل کاربر</td><td>پروفایل کامل، چند آدرس، علاقه‌مندی، نظر/امتیاز، لغو/مرجوعی، کد تخفیف، مقایسه/مشاهده‌های اخیر</td><td><span class="badge b-done">کامل</span> <span class="badge b-part">جزئی</span></td><td><code>74ee215</code></td></tr>
+    <tr><td>۵</td><td>فاز ۰ سئو</td><td>متا/canonical/OG/JSON-LD، robots.txt، sitemap.xml، GA4، اصلاح H1</td><td><span class="badge b-done">کامل</span></td><td><code>19f2ea7</code></td></tr>
+    <tr><td>۶</td><td>رفع خطای داشبورد</td><td>اصلاح <code>IN (…)</code> و استفاده از <code>product_variants</code> برای کم‌موجودی</td><td><span class="badge b-fix">رفع شد</span></td><td><code>22e8a3d</code></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>جزئیات هر تسک</h2>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h3>۱) دیت‌پیکر جلالی (فارسی)</h3>
+    <ul>
+      <li>پیاده‌سازی مستقل و بدون وابستگی: <code>public/js/jalali-datepicker.js</code> + <code>public/css/jalali-datepicker.css</code>.</li>
+      <li>نمایش شمسی/فارسی، ذخیره‌ی میلادی <code>YYYY-MM-DD</code> برای بک‌اند (بدون تغییر API).</li>
+      <li>فعال روی همه‌ی ورودی‌های <code>class="jalali-date"</code> (شامل ردیف‌های داینامیک واریانت).</li>
+      <li>بارگذاری در <code>head</code> ادمین و تمپلیت‌های پروفایل کاربر؛ تبدیل ۶ فرم ادمین.</li>
+    </ul>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h3>۲) داشبورد حرفه‌ای</h3>
+    <ul>
+      <li>بک‌اند: آمار کامل + نمودار ۷ روز (generate_series) + پرفروش‌ها + کم‌موجودی + گزارش پرداخت.</li>
+      <li>فرانت: کارت‌های KPI، نمودار میله‌ای CSS، جدول‌های سفارش/مشتری، لینک‌های واقعی.</li>
+      <li>توابع تمپلیت <code>add</code> و ارتقای <code>dateValue</code> به <code>interface{}</code>.</li>
+      <li><b>رفع باگ:</b> <code>soldStatuses</code> بدون پرانتز و جدول اشتباه <code>product_inventories</code> → اصلاح شد.</li>
+    </ul>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h3>۳) مدیریت مشتریان (ادمین)</h3>
+    <ul>
+      <li>لیست غنی‌شده با تعداد سفارش/مجموع خرید/آخرین خرید + جستجو و فیلتر وضعیت.</li>
+      <li>صفحه پروفایل (آمار + آدرس‌ها + سفارش‌ها)، فرم ویرایش، قفل/فعال‌سازی، حذف نرم.</li>
+      <li>مسیرها: <code>/admins/customers/:id</code>، <code>/edit</code>، <code>/toggle</code>، <code>/delete</code>.</li>
+    </ul>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h3>۴) تکمیل پنل کاربر</h3>
+    <div class="grid g2">
+      <div>
+        <ul>
+          <li><b>کامل:</b> پروفایل (جنسیت/تاریخ تولد/آواتار)، چند آدرس (نمایش/حذف)، علاقه‌مندی، نظر/امتیاز، لغو سفارش، درخواست مرجوعی، مقایسه/مشاهده‌های اخیر.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><b>نیمه‌کاره:</b> کد تخفیف (اعتبارسنجی/نمایش؛ محاسبه نهایی در فاکتور)، آپلود آواتار (فعلاً آدرس متنی).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="tag">مهاجرت: <code>20261129000001_user_panel_features.sql</code></p>
+  </div>
+
+  <div class="panel">
+    <h3>۵) فاز ۰ سئو</h3>
+    <div class="grid g2">
+      <div>
+        <ul>
+          <li>متا/canonical/Open Graph/Twitter + JSON-LD (Org/WebSite/SearchAction) در همه‌ی صفحات.</li>
+          <li><code>/robots.txt</code> و <code>/sitemap.xml</code> (محصول + دسته).</li>
+          <li>JSON-LD محصول (Product/Offer) در صفحه محصول.</li>
+          <li>اصلاح H1 (دقیقاً ۱ H1) + GA4 از طریق <code>Analytics.GA4</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li class="muted">باقی‌مانده: فیلدهای متای محصول/دسته/برند در ادمین، Redirect 301، Breadcrumb، تکمیل alt، hreflang، Core Web Vitals.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>کامیت‌ها</h2>
+  <pre>8d13214  feat: Persian (Jalali) date picker for admin and customer panels
+4bdb5b7  feat: professional dashboard with sales chart, top products, low stock and richer stats
+cca5a29  feat: complete admin customer management (list, profile, edit, lock, delete)
+74ee215  feat: complete customer panel (profile, addresses, wishlist, reviews, order cancel/return, coupon, compare)
+19f2ea7  feat: SEO phase 0 (meta/canonical/JSON-LD, robots, sitemap, GA4, H1 fixes)
+22e8a3d  fix: dashboard SQL syntax (parenthesized status list) and use product_variants for low stock</pre>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>اعتبارسنجی</h2>
+  <pre>go build ./...   # ✅
+go vet ./...     # ✅
+go test ./...    # ✅
+psql (کوئری‌های داشبورد) # ✅</pre>
+</section>
+
+<section>
+  <h2><span class="num">۶</span>کارهای باقی‌مانده</h2>
+  <div class="grid g2">
+    <div class="panel"><h3>سئو</h3><ul>
+      <li>فیلدهای meta_title/description + Redirect 301 در ادمین</li>
+      <li>Breadcrumb + BreadcrumbList، تکمیل alt تصاویر</li>
+      <li>hreflang/چندزبانه، Core Web Vitals/CDN/WebP</li>
+      <li>Search Console + GA4 واقعی</li>
+    </ul></div>
+    <div class="panel"><h3>پنل کاربر/فروش</h3><ul>
+      <li>اتصال تخفیف به فاکتور + ثبت used_count</li>
+      <li>آپلود واقعی آواتار</li>
+      <li>تأیید/رد نظرات در ادمین</li>
+      <li>نمایش مشاهده‌های اخیر در صفحه اصلی</li>
+    </ul></div>
+  </div>
+  <div class="callout warn">برای فعال‌سازی فیچرهای پنل کاربر: <code>go run . migrate</code> — سپس <code>go run . serve</code>.</div>
+</section>
+
+<section>
+  <h2><span class="num">۷</span>توضیح سئو — چه اضافه شد، متغیر env، و ذخیره در DB</h2>
+
+  <h3>الف) چه چیزی واقعاً اضافه شد (فاز ۰)</h3>
+  <div class="scroll">
+  <table>
+    <tr><th>فایل</th><th>چه می‌کند</th><th>چرا</th></tr>
+    <tr><td><code>interfaces/http/response/seo.go</code></td><td>در هر درخواست متا/کانونیکال/OG/JSON-LD را می‌سازد (<code>buildSEO</code>)</td><td>تزریق متا به همه‌ی صفحات بدون تکرار در تمپلیت</td></tr>
+    <tr><td><code>templates/layouts/seo_tmpl.html</code></td><td>تمپلیت <code>seo_head</code> که متاها را چاپ می‌کند</td><td>در ۱۸ تمپلیت سایت include شد</td></tr>
+    <tr><td><code>interfaces/http/handlers/web/seo_handlers.go</code></td><td><code>/robots.txt</code> و <code>/sitemap.xml</code></td><td>خزنده‌های گوگل</td></tr>
+    <tr><td><code>handlers.go</code> — <code>buildProductJSONLD</code></td><td>JSON-LD محصول (Product/Offer)</td><td>ریچ‌اسنیپت گوگل</td></tr>
+    <tr><td><code>home.html</code> / <code>single_product.html</code></td><td>اصلاح H1 (دقیقاً ۱ H1)</td><td>سئوی درون‌صفحه‌ای</td></tr>
+    <tr><td><code>.env.example</code></td><td><code>Analytics.GA4=</code></td><td>اتصال اختیاری GA4</td></tr>
+  </table>
+  </div>
+
+  <h3>ب) متغیر <code>.env</code></h3>
+  <p><code>Analytics.GA4</code> = <b>Measurement ID گوگل آنالیتیکس ۴</b> (مثل <code>G-XXXXXXX</code>).</p>
+  <ul>
+    <li>اگر <b>خالی</b> باشد → هیچ اسکریپت آنالیتیکسی تزریق نمی‌شود (پیش‌فرض).</li>
+    <li>اگر <b>پر</b> شود → تگ <code>gtag</code> در همه‌ی صفحات سایت اضافه می‌شود.</li>
+    <li>ربطی به ذخیره‌سازی سئو ندارد؛ فقط برای اتصال GA4 است.</li>
+  </ul>
+
+  <h3>ج) آیا سئو در دیتابیس ذخیره می‌شود؟</h3>
+  <div class="callout"><b>الان نه.</b> سئو در هر درخواست به‌صورت <b>داینامیک</b> از روی request و view-model ساخته می‌شود (<code>buildSEO</code>) — هیچ جدول/ستونی برای سئو در DB وجود ندارد.</div>
+  <p>چیزی که <b>در DB ذخیره نشده</b> و در «باقی‌مانده» آمده: <code>meta_title</code>/<code>meta_description</code> برای محصول/دسته/برند و <code>redirects</code> (۳۰۱) — هنوز پیاده نشده‌اند.</p>
+
+  <h3>د) ترجمه‌ی موارد «باقی‌مانده»</h3>
+  <ul>
+    <li><b>فیلدهای meta_title/description در ادمین:</b> فیلد «عنوان سئو» و «توضیح سئو» در فرم محصول/دسته/برند + ذخیره در DB تا هر صفحه متای اختصاصی داشته باشد (الان همه یک description ثابت دارند).</li>
+    <li><b>Redirect 301:</b> انتقال مسیر قدیمی/اسلاگ تغییر‌یافته به مسیر جدید با کد ۳۰۱ تا رتبه حفظ شود.</li>
+    <li><b>Breadcrumb + BreadcrumbList:</b> نان‌ریو نمایشی + اسکیمای <code>BreadcrumbList</code>.</li>
+    <li><b>تکمیل alt تصاویر:</b> ۱۵۵ تصویر (از ۲۷۵) هنوز <code>alt</code> ندارند.</li>
+    <li><b>hreflang/چندزبانه:</b> تگ زبان برای نسخه‌های چندزبانه.</li>
+    <li><b>Core Web Vitals/CDN/WebP:</b> بهینه‌سازی سرعت و تبدیل تصاویر به WebP + CDN.</li>
+    <li><b>Search Console + GA4 واقعی:</b> ثبت سایت در گوگل سرچ کنسول و گذاشتن ID واقعی GA4.</li>
+  </ul>
+  <div class="callout ok">خلاصه: فاز ۰ «فنی و داینامیک» انجام شده و در DB ذخیره نشده؛ فاز ۱ به بعد شامل «فیلدهای ذخیره‌شونده در DB + Redirect + Breadcrumb + alt + چندزبانه + کارایی» است.</div>
+</section>
+
+<footer>خلاصه‌ی کارها — ۱۴۰۵/۰۹/۰۸ · (این سند کامیت نشده)</footer>
+
+</div>
+</body>
+</html>

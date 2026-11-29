@@ -1,0 +1,229 @@
+{{define "site_header"}}
+    <div class="overlay header-overlay"></div>
+
+    <header class="position-fixed bg-white top-0 start-0 end-0">
+
+        {{if .HEADER_BANNER}}
+        <a class="d-flex header-banner d-lg-none" {{if .HEADER_BANNER.Link}}href="{{.HEADER_BANNER.Link}}"{{end}}>
+            <img class="w-p-100 object-fit-cover" src="{{$.SITE_BANNER_PATH}}{{.HEADER_BANNER.MobileSrc}}" />
+        </a>
+        {{end}}
+
+        <div class="mobile-top-header d-flex align-items-center d-lg-none py-3 mx-4 justify-content-between border-b-gray-100 ">
+            <i class="icon-menu mobile-hamburgerMenubtn"></i>
+            <a class="" href="/">
+                <img src="/assets/images/logo/logo.svg" height="24" />
+            </a>
+            <div class="d-flex align-items-center">
+                {{if .AUTH.ID}}
+                <a class="d-flex align-items-center gap-2" href="/profile">
+                    <i class="icon-profile "></i>
+                    حساب کاربری
+                </a>
+                {{else}}
+                <a class="d-flex align-items-center gap-2" href="/login">
+                    <i class="icon-signIn "></i>
+                    ورود
+                </a>
+                {{end}}
+
+                <a class="icon-cart p-2  color-gray-700" href="/checkout/cart"></a>
+            </div>
+        </div>
+
+        <div class="header-top position-relative">
+            {{if .HEADER_BANNER}}
+            <a class=" header-banner d-none d-lg-flex" {{if .HEADER_BANNER.Link}}href="{{.HEADER_BANNER.Link}}"{{end}}>
+                <img class="w-p-100 object-fit-cover" src="{{$.SITE_BANNER_PATH}}{{.HEADER_BANNER.Image}}" />
+            </a>
+            {{end}}
+            <div class=" bg-white container-4xl d-flex justify-content-between py-3 px-4">
+                <div class="d-flex flex-grow-1">
+                    <a class="ms-5 d-none d-lg-flex align-items-center" href="/">
+                        <img src="/assets/images/logo/logo.svg" />
+                    </a>
+
+                    <form class="search w-p-100 h-11 radius-medium bg-gray-100 d-flex align-items-center px-lg-4 px-2 position-relative"
+                        action="/search" method="get">
+                        <i class="icon-search color-gray-400"></i>
+                        <input class="header-search-input w-p-100 mx-2 mx-lg-4 bg-transparent text-medium" type="text"
+                            id="searchQuery" name="q" autocomplete="off" placeholder="جستجو" />
+
+                        <div
+                            class="header-search-result position-absolute end-0 start-0 top-0 px-4 pb-4 pt-11 bg-white radius-medium">
+                            <div class="header-search-result-container">
+                                <ul id="results" class="header-search-results"></ul>
+                                <img class="w-p-100 radius-medium mt-7" src="/assets/images/search-result.jpg" />
+                                <div class="d-flex color-gray-700  align-items-center text-strong-3 py-4">
+                                    <i class="icon-searchTrend color-gray-400 ms-4"></i>
+                                    جستجوهای پرطرفدار
+                                </div>
+
+                                <div class="swiper searchTrends-swiper">
+                                    <div class="swiper-wrapper">
+                                        {{range .POPULAR_SEARCHES}}
+                                        <div class="swiper-slide">
+                                            <a class="d-flex align-items-center py-2 gap-1  text-strong-2 border-gray-200 pe-3 ps-1 radius-u h-10"
+                                                href="/search?q={{.}}">
+                                                {{.}}
+                                                <i class="icon-chevronLeft icon-fs-large "></i>
+                                            </a>
+                                        </div>
+                                        {{end}}
+                                    </div>
+
+                                    <div class="swiper-btn-prev icon-chevronRight"></div>
+                                    <div class="swiper-btn-next icon-chevronLeft"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="d-none d-lg-flex align-items-center">
+                    {{if .AUTH.ID}}
+                    <a class="d-flex align-items-center border-lg-gray-200 h-10 text-button-1 px-4 radius-medium"
+                        href="/profile">
+                        <i class="icon-profile ms-2"></i>
+                        {{if .AUTH.FirstName}}{{.AUTH.FirstName}}{{else}}{{.AUTH.Mobile}}{{end}}
+                    </a>
+                    {{else}}
+                    <a class="d-flex align-items-center border-lg-gray-200 h-10 text-button-1 px-4 radius-medium"
+                        href="/login">
+                        <i class="icon-signIn ms-2"></i>
+                        ورود | ثبت‌نام
+                    </a>
+                    {{end}}
+
+                    <span class="horizontal-divider h-6 d-lg-flex d-none bg-gray-200 mx-3"></span>
+
+                    <a class="icon-cart p-2 color-gray-700" href="/checkout/cart"></a>
+                </div>
+            </div>
+        </div>
+
+        <nav class="header-nav d-flex justify-content-between container-4xl px-lg-4 bg-white">
+            <div class="flex-grow-1">
+                <ul class="mainMenu d-flex flex-column flex-lg-row align-items-lg-center w-p-100">
+                    <li class="d-lg-none py-5 border-b-gray-100 mx-5 w-p-100">
+                        <img src="/assets/images/logo/logo-fa.svg" class="h-6" />
+                    </li>
+                    <li class="mainMenu-li-hasSubMenu">
+                        <div
+                            class="h-10 d-none d-lg-flex align-items-center text-strong-2 gap-1 pointer color-gray-700">
+                            <i class="icon-menu icon-fs-large"></i>
+                            دسته‌بندی کالاها
+                        </div>
+
+                        <div class="mainMenu-list position-absolute w-p-auto bg-white overflow-hidden ">
+                            <div class="mainMenu-list-categories overflow-auto d-none d-lg-block">
+                                {{range $i, $cat := .MENU}}
+                                <a class="mainMenu-list-categoryTitle {{if eq $i 0}}hovered{{end}} gap-2 d-flex align-items-center text-strong py-3 px-2 color-gray-700"
+                                    data-id="{{$cat.ID}}" href="/search/{{$cat.Slug}}">
+                                    <i class="icon-category icon-fs-medium"></i>
+                                    {{$cat.Title}}
+                                </a>
+                                {{end}}
+                            </div>
+
+                            <div class="mainMenu-sublist flex-grow-1 overflow-auto border-b-gray-200 border-lg-none">
+                                {{range $i, $cat := .MENU}}
+                                <div class="mainMenu-sublist-content p-lg-5 {{if eq $i 0}}active{{end}} flex-column"
+                                    data-id="{{$cat.ID}}">
+                                    <a class="mainMenu-list-categoryTitle d-lg-none d-flex justify-content-between align-items-center text-strong-3 px-5"
+                                        data-id="{{$cat.ID}}">
+                                        {{$cat.Title}}
+                                        <i class="icon-chevronDown"></i>
+                                    </a>
+
+                                    <div class="mainMenu-sublist-menulist">
+                                        <a class="d-flex align-items-center color-secondary-700 gap-1 mt-5 mt-lg-0 mb-5 text-strong"
+                                            href="/search/{{$cat.Slug}}">
+                                            همه محصولات {{$cat.Title}}
+                                            <i class="icon-chevronLeft icon-fs-small"></i>
+                                        </a>
+
+                                        <ul class="d-flex flex-column flex-wrap">
+                                            {{range $cat.SubCategories}}
+                                            <li
+                                                class="py-1 mainMenu-sublist-item color-gray-900 mainMenu-sublist-item-main mb-2 d-flex align-items-center text-strong-2">
+                                                <a class="text-truncate" href="/search/{{.Slug}}">{{.Title}}</a>
+                                                {{if .SubCategories}}
+                                                <i class="icon-chevronLeft icon-fs-small"></i>
+                                                {{end}}
+                                            </li>
+                                            {{range .SubCategories}}
+                                            <li class="py-1 mainMenu-sublist-item color-gray-500 text-medium">
+                                                <a class="text-truncate" href="/search/{{.Slug}}">{{.Title}}</a>
+                                            </li>
+                                            {{end}}
+                                            {{end}}
+                                        </ul>
+                                    </div>
+                                </div>
+                                {{end}}
+                            </div>
+                        </div>
+                    </li>
+
+                    <div class="horizontal-divider h-4 bg-gray-200 me-5 d-none d-lg-flex"></div>
+
+                    <li>
+                        <a class="mainMenu-item d-flex gap-1 px-3 align-items-center color-gray-600 text-medium"
+                            href="/sliders/amazing">
+                            <i class="icon-amazing icon-fs-medium color-gray-400"></i>
+                            شگفت‌انگیزها
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="mainMenu-item d-flex gap-1 px-3 align-items-center color-gray-600 text-medium"
+                            href="/search">
+                            <i class="icon-fresh icon-fs-medium color-gray-400"></i>
+                            سوپرمارکت
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="mainMenu-item d-flex gap-1 px-3 align-items-center color-gray-600 text-medium"
+                            href="/profile/gift-cards">
+                            <i class="icon-giftCard icon-fs-medium color-gray-400"></i>
+                            کارت هدیه
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class=" mainMenu-item d-flex gap-1 px-3 align-items-center color-gray-600 text-medium"
+                            href="/search">
+                            <i class="icon-searchTrend icon-fs-medium color-gray-400"></i>
+                            پرفروش‌ترین‌ها
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="mainMenu-item d-none d-xl-flex gap-1 px-3 align-items-center color-gray-600 text-medium"
+                            href="/search">
+                            <i class="icon-discount icon-fs-medium color-gray-400"></i>
+                            تخفیف‌ها و پیشنهادها
+                        </a>
+                    </li>
+
+                    <div class="horizontal-divider h-4 bg-gray-200  d-none d-lg-flex"></div>
+
+                    <li>
+                        <a class="mainMenu-item d-flex gap-1 px-3 align-items-center color-gray-600 text-medium"
+                            href="/shipping">
+                            <i class="icon-askQuestion d-flex d-lg-none icon-fs-medium color-gray-400"></i>
+                            سوالی دارید؟
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="text-medium color-gray-700 d-none d-lg-flex align-items-center gap-2">
+                <i class="icon-location icon-fs-large"></i>
+                <span>لطفا شهر خود را انتخاب کنید</span>
+            </div>
+        </nav>
+
+        <div class="overlay mobile-header-overlay"></div>
+    </header>
+{{end}}

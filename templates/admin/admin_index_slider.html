@@ -74,20 +74,36 @@
                                                 <td>{{if .CategoryTitle}}{{.CategoryTitle}}{{else}}—{{end}}</td>
                                                 <td>
                                                     <span class="badge badge-info">{{.ProductsCount}} محصول</span>
-                                                    {{range $i, $p := .Products}}
-                                                        {{if lt $i 3}}
-                                                            <br><small>{{$p.Title}}</small>
-                                                        {{end}}
-                                                    {{end}}
-                                                    {{if gt .ProductsCount 3}}
-                                                        <br><small class="text-muted">و {{sub .ProductsCount 3}} مورد دیگر...</small>
+                                                    {{range $p := .Products}}
+                                                        <div class="d-flex align-items-center gap-1 mt-1">
+                                                            <small class="text-truncate" style="max-width:180px">{{$p.Title}}</small>
+                                                            <form action="/admins/sliders/{{$.ID}}/products/{{$p.ProductID}}/delete"
+                                                                  method="post" style="display:inline"
+                                                                  onsubmit="return confirm('این محصول از اسلایدر حذف شود؟')">
+                                                                <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-1"
+                                                                        title="حذف از اسلایدر"><i class="fa fa-times"></i></button>
+                                                            </form>
+                                                        </div>
                                                     {{end}}
                                                 </td>
-                                                <td>
+                                                <td class="text-nowrap">
                                                     <a href="{{.CatalogURL}}" target="_blank"
                                                        class="btn btn-sm btn-outline-secondary">صفحه کاتالوگ</a>
                                                     <a href="/admins/sliders/{{.ID}}/edit"
                                                        class="btn btn-sm btn-outline-primary">ویرایش</a>
+                                                    <button type="button" class="btn btn-sm btn-outline-info"
+                                                            data-slider-id="{{.ID}}" data-slider-title="{{.Title}}"
+                                                            onclick="openAddProduct(this)">
+                                                        <i class="fa fa-plus"></i> محصول
+                                                    </button>
+                                                    <form action="/admins/sliders/{{.ID}}/status" method="post" style="display:inline">
+                                                        <input type="hidden" name="status"
+                                                               value="{{if eq .Status "published"}}draft{{else}}published{{end}}">
+                                                        <button type="submit"
+                                                                class="btn btn-sm {{if eq .Status "published"}}btn-outline-warning{{else}}btn-outline-success{{end}}">
+                                                            {{if eq .Status "published"}}غیرفعال{{else}}فعال{{end}}
+                                                        </button>
+                                                    </form>
                                                     <form action="/admins/sliders/{{.ID}}/delete" method="post"
                                                           style="display:inline" onsubmit="return confirm('این اسلایدر حذف شود؟')">
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
@@ -130,6 +146,105 @@
             </div>
         </div>
     </div>
+
+    <!-- Add Product Modal (dynamic, AJAX product search) -->
+    <div class="modal fade" id="addProductModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="addProductForm" action="/admins/sliders/0/products" method="post">
+                    <input type="hidden" name="product_id" id="addProductId" value="">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-plus ml-2"></i> افزودن محصول به <span id="addProductSliderTitle"></span></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>جستجوی محصول</label>
+                            <input type="text" id="addProductSearch" class="form-control" placeholder="نام یا کد محصول را تایپ کنید...">
+                        </div>
+                        <div id="addProductResults" class="list-group" style="max-height:320px; overflow:auto;"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary" id="addProductSubmit" disabled>
+                            <i class="fa fa-check ml-1"></i> افزودن
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var addProductTimer = null;
+        function openAddProduct(btn) {
+            var form = document.getElementById('addProductForm');
+            if (form) form.action = '/admins/sliders/' + btn.dataset.sliderId + '/products';
+            var title = document.getElementById('addProductSliderTitle');
+            if (title) title.textContent = btn.dataset.sliderTitle || '';
+            var idInput = document.getElementById('addProductId');
+            if (idInput) idInput.value = '';
+            var submit = document.getElementById('addProductSubmit');
+            if (submit) submit.disabled = true;
+            var results = document.getElementById('addProductResults');
+            if (results) results.innerHTML = '';
+            var search = document.getElementById('addProductSearch');
+            if (search) search.value = '';
+            $('#addProductModal').modal('show');
+        }
+
+        function selectAddProduct(id, title) {
+            var idInput = document.getElementById('addProductId');
+            if (idInput) idInput.value = id;
+            var submit = document.getElementById('addProductSubmit');
+            if (submit) submit.disabled = false;
+            var results = document.getElementById('addProductResults');
+            if (results) {
+                results.innerHTML = '<div class="list-group-item list-group-item-success">انتخاب شد: ' + title + '</div>';
+            }
+        }
+
+        function searchAddProducts(q) {
+            var results = document.getElementById('addProductResults');
+            if (!results) return;
+            if (!q || q.length < 2) { results.innerHTML = ''; return; }
+            fetch('/admins/api/products?q=' + encodeURIComponent(q) + '&limit=20')
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    var data = (json && json.data) || [];
+                    if (!data.length) {
+                        results.innerHTML = '<div class="list-group-item text-muted">محصولی یافت نشد.</div>';
+                        return;
+                    }
+                    results.innerHTML = '';
+                    data.forEach(function (p) {
+                        var item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                        item.innerHTML = '<span>' + (p.title || ('#' + p.id)) + '</span>' +
+                            '<small class="text-muted">' + (p.sku || '') + '</small>';
+                        item.addEventListener('click', function () { selectAddProduct(p.id, p.title || ('#' + p.id)); });
+                        results.appendChild(item);
+                    });
+                })
+                .catch(function () {
+                    results.innerHTML = '<div class="list-group-item text-danger">خطا در دریافت محصولات.</div>';
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var search = document.getElementById('addProductSearch');
+            if (search) {
+                search.addEventListener('input', function () {
+                    clearTimeout(addProductTimer);
+                    var v = search.value.trim();
+                    addProductTimer = setTimeout(function () { searchAddProducts(v); }, 300);
+                });
+            }
+        });
+    </script>
 
     <!-- Main Footer -->
     {{template "footer" .}}

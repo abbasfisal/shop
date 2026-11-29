@@ -3,8 +3,8 @@ package routes
 import (
 	"fmt"
 	"os"
-	"shop/application/usecases/attribute"
 	accountUseCase "shop/application/usecases/account"
+	"shop/application/usecases/attribute"
 	attributeValue "shop/application/usecases/attribute_value"
 	"shop/application/usecases/auth"
 	"shop/application/usecases/banner"
@@ -13,6 +13,7 @@ import (
 	"shop/application/usecases/customer"
 	"shop/application/usecases/dashboard"
 	"shop/application/usecases/fee"
+	homeCategoryUseCase "shop/application/usecases/home_category"
 	order "shop/application/usecases/order"
 	"shop/application/usecases/pricing"
 	"shop/application/usecases/product"
@@ -30,6 +31,7 @@ import (
 	customerRepository "shop/infrastructure/repositories/customer"
 	dashboardRepository "shop/infrastructure/repositories/dashboard"
 	feeRepository "shop/infrastructure/repositories/fee"
+	homeCategoryRepository "shop/infrastructure/repositories/home_category"
 	orderRepository "shop/infrastructure/repositories/order"
 	productRepository "shop/infrastructure/repositories/product"
 	sliderRepository "shop/infrastructure/repositories/product_slider"
@@ -81,7 +83,9 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 	feeSrv := fee.NewFeeRateService(feeRepository.NewFeeRateRepository(postgres.Get()))
 	accountSrv := accountUseCase.NewAccountService(accountRepository.NewAccountRepository(postgres.Get()))
 
-	adminHlr := AdminHandler.NewAdminHandler(authSrv, categorySrv, productSrv, attributeSrv, attributeValueSrv, brandSrv, customerSrv, orderSrv, feeSrv, dashboardSrv, bannerSrv, siteBannerSrv, sliderSrv, accountSrv, dep)
+	homeCategorySrv := homeCategoryUseCase.NewHomeCategoryService(homeCategoryRepository.NewHomeCategoryRepository(postgres.Get()))
+
+	adminHlr := AdminHandler.NewAdminHandler(authSrv, categorySrv, productSrv, attributeSrv, attributeValueSrv, brandSrv, customerSrv, orderSrv, feeSrv, dashboardSrv, bannerSrv, siteBannerSrv, sliderSrv, accountSrv, homeCategorySrv, dep)
 
 	// rate limiter
 	limiter := middleware.NewRateLimiter(rate.Every(time.Minute), 5)
@@ -244,6 +248,15 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/sliders/:id/edit", adminHlr.EditProductSlider)
 		authGrp.POST("/admins/sliders/:id", adminHlr.UpdateProductSlider)
 		authGrp.POST("/admins/sliders/:id/delete", adminHlr.DeleteProductSlider)
+		// dynamic management: enable/disable + add/remove products
+		authGrp.POST("/admins/sliders/:id/status", adminHlr.ToggleProductSliderStatus)
+		authGrp.POST("/admins/sliders/:id/products", adminHlr.AddProductToSlider)
+		authGrp.POST("/admins/sliders/:id/products/:productID/delete", adminHlr.RemoveProductFromSlider)
+
+		// homepage overview (mockup) + curated category circles
+		authGrp.GET("/admins/home-sections", adminHlr.IndexHomeSections)
+		authGrp.GET("/admins/home-categories", adminHlr.IndexHomeCategories)
+		authGrp.POST("/admins/home-categories", adminHlr.StoreHomeCategories)
 
 	}
 
