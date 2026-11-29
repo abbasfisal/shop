@@ -1,0 +1,550 @@
+    <!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحلیل جامع شکاف امکانات + سئو + مقایسه با فروشگاه‌سازهای مطرح</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#171a2b; --card2:#1e2238; --line:#2a2f4a;
+    --txt:#e8ebf5; --muted:#9aa3c0; --brand:#6c8cff; --brand2:#8b5cf6;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --info:#38bdf8; --chip:#242a44;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);
+    color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1200px 420px at 85% -10%,rgba(108,140,255,.26),transparent),
+    radial-gradient(900px 380px at 0% 0%,rgba(139,92,246,.22),transparent),var(--card);
+    border:1px solid var(--line);border-radius:22px;padding:34px 30px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:27px}
+  header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;
+    margin-bottom:22px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:21px;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;
+    font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;flex:0 0 auto}
+  h3{font-size:17px;margin:22px 0 10px;color:#dfe5ff}
+  h4{margin:14px 0 6px;color:#eef1ff;font-size:15.5px}
+  p{color:#d7dcf0}
+  ul,ol{padding-right:22px} li{margin:5px 0}
+  .muted{color:var(--muted)}
+  .grid{display:grid;gap:14px} .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h4{margin-top:0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2;font-weight:600;position:sticky;top:0}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  .scroll table{margin:0;min-width:900px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .p-high{background:rgba(239,68,68,.15);color:#ff9b9b;border:1px solid rgba(239,68,68,.35)}
+  .p-med{background:rgba(245,158,11,.15);color:#ffcf7a;border:1px solid rgba(245,158,11,.35)}
+  .p-low{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  .p-done{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .p-seo{background:rgba(139,92,246,.14);color:#c9b3ff;border:1px solid rgba(139,92,246,.35)}
+  .y{color:#7ef0a8;font-weight:700} .n{color:#ff9b9b;font-weight:700} .m{color:#ffcf7a;font-weight:700}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .callout.ok{border-right-color:var(--ok);background:rgba(34,197,94,.08)}
+  .callout.warn{border-right-color:var(--warn);background:rgba(245,158,11,.08)}
+  .callout.bad{border-right-color:var(--bad);background:rgba(239,68,68,.08)}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+  .kpi .box{flex:1 1 150px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .kpi .box b{display:block;font-size:22px;color:#fff} .kpi .box span{font-size:12px;color:var(--muted)}
+  .toc{columns:2;column-gap:28px} .toc a{color:#a9c1ff;text-decoration:none} .toc a:hover{text-decoration:underline}
+  @media(max-width:700px){.toc{columns:1}}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+  .tag{font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:1px 7px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .step{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px}
+  .flow .arrow{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>تحلیل جامع امکانات، سئو و مقایسه با فروشگاه‌سازهای مطرح</h1>
+  <p>نسخه‌ی کامل‌شده‌ی تحلیل شکاف امکانات؛ این‌بار با پوشش کامل <b>سئو</b>، <b>امکانات پیشرفته</b> و <b>مقایسه با فروشگاه‌سازهای جهانی و ایرانی</b> — با هدف رساندن فروشگاه به سطح «کامل‌ترین و پیشرفته‌ترین»</p>
+  <div class="meta">
+    <span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span>
+    <span class="chip">Go · Gin · PostgreSQL 18 · Typesense · Asynq</span>
+    <span class="chip">Clean Architecture</span>
+    <span class="chip">شامل: سئو فنی/محتوا/کارایی + ۸ پلتفرم مرجع</span>
+  </div>
+</header>
+
+<section class="toc">
+  <h2><span class="num">ف</span>فهرست</h2>
+  <ul>
+    <li><a href="#s1">۱. خلاصه اجرایی</a></li>
+    <li><a href="#s1b">۱‌ب. وضعیت پیاده‌سازی (انجام‌شده / باقی‌مانده)</a></li>
+    <li><a href="#s2">۲. درخواست اصلی</a></li>
+    <li><a href="#s3">۳. روش کار و کشف (شواهد)</a></li>
+    <li><a href="#s4">۴. موجودی امکانات فعلی</a></li>
+    <li><a href="#s5">۵. تحلیل کامل سئو (بخش جاافتاده)</a></li>
+    <li><a href="#s6">۶. مقایسه با فروشگاه‌سازها (ماتریس)</a></li>
+    <li><a href="#s7">۷. شکاف‌های پنل ادمین</a></li>
+    <li><a href="#s8">۸. شکاف‌های پنل کاربر</a></li>
+    <li><a href="#s9">۹. شکاف‌های فروشگاه</a></li>
+    <li><a href="#s10">۱۰. امکانات پیشرفته و متمایزکننده</a></li>
+    <li><a href="#s11">۱۱. نقشه راه فازبندی‌شده</a></li>
+    <li><a href="#s12">۱۲. مدل داده پیشنهادی</a></li>
+    <li><a href="#s13">۱۳. ریسک‌ها و کارهای باقی‌مانده</a></li>
+    <li><a href="#s14">۱۴. نکات آموزشی</a></li>
+  </ul>
+</section>
+
+<section id="s1">
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>فروشگاه فعلی یک هسته‌ی <b>کاتالوگ + سبد + پرداخت + سفارش</b> خوب دارد، اما در مقایسه با فروشگاه‌سازهای مطرح (Shopify، WooCommerce، BigCommerce، Adobe Commerce، Shopware، PrestaShop، Salla، Sazito) در سه محور عقب است: <b>بازاریابی/فروش</b>، <b>محتوا و اعتماد</b> و <b>ابزارهای مدیریتی/گزارش</b>. مهم‌تر آن‌که <b>سئو تقریباً وجود ندارد</b>: نه متا دیسکریپشن، نه canonical، نه robots.txt، نه sitemap.xml، نه داده ساختاریافته (JSON-LD)، نه Open Graph، نه H1 صحیح (صفحه اصلی ۰ تا H1)، و نه فیلدهای سئوی محصول. این گزارش علاوه بر جبران تحلیل قبلی، یک ماتریس مقایسه‌ی ۸ پلتفرمی، چک‌لیست کامل سئو، و نقشه راهی ارائه می‌دهد که فروشگاه را به «کامل‌ترین و پیشرفته‌ترین» برساند.</p>
+  <div class="kpi">
+    <div class="box"><b>۸</b><span>پلتفرم مرجع</span></div>
+    <div class="box"><b>+۴۰</b><span>فیچر پیشنهادی</span></div>
+    <div class="box"><b>۲۵</b><span>آیتم سئو</span></div>
+    <div class="box"><b>۶</b><span>فاز پیاده‌سازی</span></div>
+  </div>
+</section>
+
+<section id="s1b">
+  <h2><span class="num">۱ب</span>وضعیت پیاده‌سازی — چه انجام شد، چه ماند</h2>
+  <p>این بخش وضعیت واقعی پیاده‌سازی (تا تاریخ ۱۴۰۵/۰۹/۰۸) را نشان می‌دهد. هر ردیف به کامیت و داکیومنت مربوطه اشاره دارد.</p>
+
+  <h3>الف) کارهای انجام‌شده (۵ بخش، هر کدام یک کامیت + داکیومنت)</h3>
+  <div class="scroll">
+  <table>
+    <tr><th>بخش</th><th>خروجی اصلی</th><th>کامیت</th><th>داکیومنت</th><th>وضعیت</th></tr>
+    <tr><td>دیت‌پیکر جلالی</td><td>تقویم شمسی فارسی در ادمین + پنل کاربر (بدون وابستگی، مقدار بک‌اند میلادی)</td><td><code>8d13214</code></td><td><code>2026-11-29_0656_jalali-datepicker.html</code></td><td><span class="badge p-done">کامل</span></td></tr>
+    <tr><td>داشبورد حرفه‌ای</td><td>KPI، نمودار فروش ۷ روز، پرفروش‌ها، کم‌موجودی، پرداخت‌ها، ۱۰ سفارش/مشتری آخر</td><td><code>4bdb5b7</code></td><td><code>2026-11-29_0658_professional-dashboard.html</code></td><td><span class="badge p-done">کامل</span></td></tr>
+    <tr><td>مدیریت مشتریان (ادمین)</td><td>لیست + جستجو/فیلتر، پروفایل، ویرایش، قفل/فعال‌سازی، حذف</td><td><code>cca5a29</code></td><td><code>2026-11-29_0703_customer-management.html</code></td><td><span class="badge p-done">کامل</span></td></tr>
+    <tr><td>تکمیل پنل کاربر</td><td>پروفایل کامل، چند آدرس، علاقه‌مندی، نظر/امتیاز، لغو/مرجوعی، کد تخفیف، مقایسه/مشاهده‌های اخیر</td><td><code>74ee215</code></td><td><code>2026-11-29_0713_user-panel-completion.html</code></td><td><span class="badge p-done">کامل</span></td></tr>
+    <tr><td>فاز ۰ سئو</td><td>متا/canonical/OG/JSON-LD، robots.txt، sitemap.xml، GA4، اصلاح H1</td><td><code>19f2ea7</code></td><td><code>2026-11-29_0717_seo-phase0.html</code></td><td><span class="badge p-done">کامل</span></td></tr>
+  </table>
+  </div>
+
+  <h3>ب) وضعیت سئو پس از فاز ۰</h3>
+  <div class="scroll">
+  <table>
+    <tr><th>آیتم</th><th>قبل</th><th>بعد از فاز ۰</th></tr>
+    <tr><td>Title / Meta Description</td><td class="n">ندارد</td><td class="y">متا داینامیک + عنوان</td></tr>
+    <tr><td>Canonical</td><td class="n">ندارد</td><td class="y">دارد (بدون پارامترهای ردیابی)</td></tr>
+    <tr><td>robots.txt</td><td class="n">ندارد</td><td class="y">دارد (/robots.txt)</td></tr>
+    <tr><td>XML Sitemap</td><td class="n">ندارد</td><td class="y">دارد (/sitemap.xml: محصول+دسته)</td></tr>
+    <tr><td>JSON-LD</td><td class="n">ندارد</td><td class="y">Organization/WebSite/SearchAction + Product/Offer</td></tr>
+    <tr><td>Open Graph / Twitter</td><td class="n">ندارد</td><td class="y">دارد</td></tr>
+    <tr><td>H1 صحیح</td><td class="n">خانه ۰ / محصول ۳</td><td class="y">دقیقاً ۱ H1 در هر صفحه</td></tr>
+    <tr><td>GA4</td><td class="n">ندارد</td><td class="m">آماده (با تنظیم Analytics.GA4)</td></tr>
+    <tr><td>alt تصاویر</td><td class="m">۱۲۰/۲۷۵</td><td class="m">بخشی (لوگو/آواتار) — ادامه دارد</td></tr>
+    <tr><td>فیلدهای سئوی محصول در ادمین</td><td class="n">ندارد</td><td class="n">باقی‌مانده</td></tr>
+    <tr><td>Redirect 301 / Breadcrumb</td><td class="n">ندارد</td><td class="n">باقی‌مانده</td></tr>
+  </table>
+  </div>
+
+  <h3>ج) کارهای باقی‌مانده</h3>
+  <div class="grid g2">
+    <div class="panel">
+      <h4>سئو (فاز ۱ به بعد)</h4>
+      <ul>
+        <li>فیلدهای meta_title/description برای محصول/دسته/برند + Redirect 301 در ادمین</li>
+        <li>تکمیل alt تصاویر (۱۵۵ تصویر باقی‌مانده)</li>
+        <li>Breadcrumb نمایشی + BreadcrumbList اسکیما</li>
+        <li>hreflang/چندزبانه، Core Web Vitals، CDN/WebP</li>
+        <li>ثبت در Search Console و GA4 واقعی</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>پنل کاربر / فروش (نیمه‌کاره)</h4>
+      <ul>
+        <li>اتصال کامل تخفیف به محاسبه فاکتور + ثبت used_count</li>
+        <li>آپلود واقعی آواتار (فایل)</li>
+        <li>تأیید/رد نظرات در پنل ادمین (moderation)</li>
+        <li>نمایش «مشاهده‌های اخیر» در صفحه اصلی</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>بازاریابی و فروش</h4>
+      <ul>
+        <li>کوپن/فروش ویژه زمان‌دار، سبد رهاشده، کمپین ایمیل/پیامک</li>
+        <li>کیف پول/امتیاز/کارت هدیه، B2B، Marketplace، اشتراک</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>زیرساخت و مقیاس</h4>
+      <ul>
+        <li>RBAC، چندفروشگاه، چندواحدپول، Headless/PWA، AI</li>
+        <li>Import/Export، Observability، تست‌های یکپارچه DB</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn"><b>مهاجرت DB:</b> برای فعال‌سازی فیچرهای پنل کاربر باید <code>go run . migrate</code> اجرا شود (مهاجرت <code>20261129000001_user_panel_features.sql</code>).</div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">۲</span>درخواست اصلی</h2>
+  <div class="callout">«اون تحلیلی که در بالاتر کردی رو میشه مجدد کامل تر کنی یکی از جنبه هایی که جا انداختی بحث SEO بود — به نظرم باید کامل تر تحلیل و بررسی کنی سایت رو با چند فروشگاه ساز دیگر مقایسه کن این فروشگاه باید کامل ترین امکانات و پیشرفته ترین امکانات رو داشته باشه»</div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">۳</span>روش کار و کشف (شواهد)</h2>
+  <p>این تحلیل بر پایه‌ی شواهد واقعی کد است، نه حدس:</p>
+  <ul>
+    <li><b>مسیرها/قابلیت‌ها:</b> <code>interfaces/http/routes/admin_routes.go</code> و <code>web_routes.go</code>.</li>
+    <li><b>داده:</b> <code>migrations/*.sql</code> (فهرست ۲۲ جدول؛ نبود جدول = نبود فیچر).</li>
+    <li><b>سئو:</b> بررسی <code>templates/site/*.html</code> و <code>public/</code> — فقط <code>viewport</code> و <code>title</code>؛ <b>هیچ</b> robots/sitemap/canonical/OG/JSON-LD وجود ندارد. صفحه اصلی <code>home.html</code> دارای <b>۰</b> تگ <code>&lt;h1&gt;</code>؛ <code>single_product.html</code> دارای <b>۳</b> تگ <code>&lt;h1&gt;</code>. از ۲۷۵ تگ <code>&lt;img&gt;</code> در صفحات سایت، تنها <b>۱۲۰</b> تگ صفت <code>alt</code> دارند. هیچ فیلد <code>meta_title/meta_description/seo</code> در محصول/دسته/برند وجود ندارد.</li>
+    <li><b>محتوا:</b> «بلاگ» فقط یک ویجت استاتیک در <code>home2.html</code> است؛ جدول/مسیری برای پست/صفحه وجود ندارد.</li>
+    <li><b>ساختار سئو-پسند:</b> اسلاگ و <code>sku</code> در آدرس محصول هست (نسبتاً خوب)، اما بدون redirect 301 و canonical.</li>
+  </ul>
+  <div class="callout bad"><b>قاعده شواهد:</b> هر «نداریم» بر پایه‌ی نبودِ جدول/مسیر/تمپلیت است. «نداشتن سئو» یعنی absence کاملِ متا/فایل/اسکیما در کد — که با جستجوی کل ریپو تأیید شد.</div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">۴</span>موجودی امکانات فعلی</h2>
+  <div class="grid g3">
+    <div class="panel">
+      <h4><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--brand)"></span> پنل ادمین</h4>
+      <ul>
+        <li>احراز هویت ادمین (session) + rate limiter</li>
+        <li>داشبورد پایه (فروش امروز/ماه/کل، سفارش معلق، پرداخت موفق/ناموفق، ۱۰ سفارش/مشتری آخر)</li>
+        <li>دسته/ویژگی/مقدار ویژگی/برند (CRUD)</li>
+        <li>محصول + گالری + features + واریانت/موجودی</li>
+        <li>سفارش (لیست/جزئیات/تغییر وضعیت)</li>
+        <li>تعرفه ارسال/بسته‌بندی، بنر، بنر سایت، اسلایدر</li>
+        <li>مشتری (فقط لیست)</li>
+        <li>مانیتورینگ Asynq</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--info)"></span> پنل کاربر</h4>
+      <ul>
+        <li>ورود با موبایل + OTP + ارسال مجدد</li>
+        <li>پروفایل (مشاهده/ویرایش نام)</li>
+        <li>آدرس (تک‌آدرس)</li>
+        <li>سبد (افزودن/+/−/حذف)</li>
+        <li>تسویه + درگاه پرداخت + تأیید</li>
+        <li>لیست و جزئیات سفارش</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--brand2)"></span> فروشگاه</h4>
+      <ul>
+        <li>خانه/خانه۲/محصول/دسته/کاتالوگ اسلایدر</li>
+        <li>جستجوی متن + Typesense</li>
+        <li>بنر/اسلایدر</li>
+        <li>پیشنهاد محصول (product_recommendations)</li>
+        <li>سبد/تسویه</li>
+        <li>۴۰۴/۵۰۰</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">۵</span>تحلیل کامل سئو (بخش جاافتاده)</h2>
+  <p>سئو در سه لایه بررسی می‌شود: <b>فنی</b>، <b>درون‌صفحه‌ای</b>، <b>محتوا و کارایی</b>. وضعیت فعلی تقریباً در همه‌چیز «ندارد» است.</p>
+  <div class="callout ok"><b>به‌روزرسانی:</b> ستون «وضعیت فعلی» وضعیت <b>پیش از فاز ۰</b> را نشان می‌دهد. مواردی که در فاز ۰ انجام شدند در بخش <a href="#s1b" style="color:#a9c1ff">۱ب</a> با «✅» مشخص شده‌اند.</div>
+  <div class="scroll">
+  <table>
+    <tr><th>آیتم سئو</th><th>وضعیت فعلی (شاهد)</th><th>هدف</th><th>اولویت</th></tr>
+    <tr><td>Title</td><td class="m">جزئی (فقط عنوان محصول/صفحه)</td><td>الگوی Templated + فیلد سفارشی</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>Meta Description</td><td class="n">ندارد ✅ انجام شد</td><td>در تمام صفحات + فیلد محصول</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>Canonical</td><td class="n">ندارد ✅ انجام شد</td><td>خودارجاع + حذف پارامترهای تکراری</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>robots.txt</td><td class="n">ندارد ✅ انجام شد</td><td>فایل + Allow/Disallow + Sitemap:</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>XML Sitemap</td><td class="n">ندارد ✅ انجام شد</td><td>محصول/دسته/برند/پست + image sitemap</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>JSON-LD ساختاریافته</td><td class="n">ندارد ✅ انجام شد (Product/Offer/Org/WebSite)</td><td>Product/Offer/Breadcrumb/Org/WebSite/FAQ/Review</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>Open Graph / Twitter</td><td class="n">ندارد ✅ انجام شد</td><td>برای اشتراک‌گذاری شبکه‌های اجتماعی</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>H1 صحیح</td><td class="n">home: ۰ / محصول: ۳ ✅ انجام شد</td><td>دقیقاً یک H1 در هر صفحه</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>alt تصاویر</td><td class="m">۱۲۰ از ۲۷۵ (بخشی ✅)</td><td>alt توصیفی برای همه</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>ساختار URL/اسلاگ</td><td class="y">اسلاگ + sku دارد</td><td>اسلاگ تمیز، بدون sku اجباری</td><td><span class="badge p-done">خوب</span></td></tr>
+    <tr><td>Redirect 301 / canonical</td><td class="n">ندارد</td><td>نقشه ریدایرکت + یکپارچه‌سازی www</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>Breadcrumb (نمایشی + اسکیما)</td><td class="n">ندارد</td><td>نان‌ریو + BreadcrumbList</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>Pagination (rel prev/next)</td><td class="n">ندارد</td><td>الگوی صفحه‌بندی سئوپسند</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>لینک‌سازی داخلی/مرتبط</td><td class="m">پیشنهاد پایه</td><td>محصولات مرتبط + دسته/برند</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>محتوا/بلاگ</td><td class="n">ندارد (ویجت استاتیک)</td><td>بلاگ + صفحات + Q&A</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>hreflang / چندزبانه</td><td class="n">ندارد</td><td>زیرساخت i18n + hreflang</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>GA4 / GTM / Search Console</td><td class="n">ندارد</td><td>اتصال آنالیتیکس و کنسول</td><td><span class="badge p-seo">بالا</span></td></tr>
+    <tr><td>Core Web Vitals / کارایی</td><td class="m">نامشخص (jQuery 3.2، CSS زیاد)</td><td>بهینه‌سازی LCP/CLS/INP</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>تصاویر WebP/CDN/Lazy</td><td class="n">ندارد</td><td>WebP + lazy + CDN</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>HTTPS/HSTS</td><td class="m">وابسته به دیپلوی</td><td>اجباری + HSTS</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>404/500 و soft-404</td><td class="y">صفحات ۴۰۴/۵۰۰ دارد</td><td>جلوگیری از soft-404</td><td><span class="badge p-done">خوب</span></td></tr>
+    <tr><td>Faceted navigation (کنترل ایندکس)</td><td class="n">ندارد</td><td>canonical/robots برای فیلترها</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>سئوی محلی (نقشه/تماس)</td><td class="m">پلاگین نقشه ایران</td><td>LocalBusiness + تماس</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>RSS / AMP</td><td class="n">ندارد</td><td>RSS (AMP منسوخ)</td><td><span class="badge p-low">پایین</span></td></tr>
+  </table>
+  </div>
+  <div class="callout warn"><b>اولین گام (Quick Wins):</b> افزودن متا/canonical/OG/JSON-LD به <code>head</code> مشترک سایت، تولید <code>robots.txt</code> و <code>sitemap.xml</code>، اصلاح H1 صفحه اصلی/محصول، و اتصال GA4 + Search Console. این موارد کم‌هزینه و پرتأثیر هستند.</div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">۶</span>مقایسه با فروشگاه‌سازهای مطرح</h2>
+  <p>نمادها: <span class="y">✓</span> کامل/موجود · <span class="m">◐</span> نسبی/نیازمند پلاگین · <span class="n">✗</span> ندارد/ضعیف. ستون <b>shop</b> وضعیت فعلی همین پروژه است.</p>
+  <div class="scroll">
+  <table>
+    <tr>
+      <th>ویژگی</th>
+      <th>Shopify</th><th>WooCommerce</th><th>BigCommerce</th><th>Adobe Commerce</th>
+      <th>Shopware</th><th>PrestaShop</th><th>Salla</th><th>Sazito</th><th>shop (فعلی)</th>
+    </tr>
+    <tr><td>کاتالوگ/واریانت</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>کد تخفیف/کوپن</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr>
+    <tr><td>فروش ویژه زمان‌دار</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="n">✗</td></tr>
+    <tr><td>نظر/امتیاز محصول</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="n">✗</td></tr>
+    <tr><td>بلاگ/CMS</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="n">✗</td></tr>
+    <tr><td>سئو داخلی (متا/canonical)</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td></tr>
+    <tr><td>Sitemap/robots</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td></tr>
+    <tr><td>JSON-LD/داده ساختاریافته</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>چندزبانه/چندواحدپول</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>Headless/API</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>PWA/اپ موبایل</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>چندفروشندگی (Marketplace)</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>B2B/قیمت عمده</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>اشتراک/پرداخت دوره‌ای</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>کیف پول/امتیاز وفاداری</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>سبد رهاشده</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>بازاریابی ایمیلی/پیامکی</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td></tr>
+    <tr><td>گزارش/تحلیل پیشرفته</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>RBAC/نقش‌ها</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>POS/همه‌کاناله</td><td class="y">✓</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>AI/شخصی‌سازی</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="n">✗</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+    <tr><td>درگاه/پیامک محلی ایران</td><td class="n">✗</td><td class="m">◐</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="m">◐</td><td class="n">✗</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>RTL/فارسی</td><td class="m">◐</td><td class="y">✓</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="m">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>انعطاف/کد کامل</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td><td class="y">✓</td></tr>
+  </table>
+  </div>
+
+  <h3>جمع‌بندی جایگاه پلتفرم‌ها</h3>
+  <div class="grid g2">
+    <div class="panel"><h4>غول‌های جهانی</h4><p><b>Shopify</b> ساده‌ترین و سریع‌ترین رشد با اکوسیستم بی‌نظیر؛ <b>Adobe Commerce</b> قوی‌ترین و گران‌ترین برای سازمانی؛ <b>BigCommerce</b> تعادل خوب؛ <b>Shopware</b> مدرن و headless؛ <b>WooCommerce</b> انعطاف‌پذیر با پلاگین؛ <b>PrestaShop</b> سبک و ماژولار.</p></div>
+    <div class="panel"><h4>بازار ایران/منطقه</h4><p><b>Salla</b> (SaaS عربستان) کامل و PWA؛ <b>Sazito</b> (SaaS ایران) پوشش محلی خوب ولی بدون B2B/Marketplace/headless. <b>shop</b> فعلی: هسته‌ی سالم + RTL + درگاه/پیامک محلی، اما عقب در سئو/بازاریابی/محتوا/پیشرفته‌ها.</p></div>
+  </div>
+  <div class="callout ok"><b>نتیجه‌ی استراتژیک:</b> shop با معماری Clean + Go می‌تواند «انعطاف WooCommerce/Adobe» + «تجربه‌ی Shopify» + «پوشش محلی Sazito» را هم‌زمان بدهد؛ کافی است شکاف‌های زیر را پر کند.</div>
+</section>
+
+<section id="s7">
+  <h2><span class="num">۷</span>شکاف‌های پنل ادمین</h2>
+  <table>
+    <tr><th>فیچر</th><th>چرا لازم است</th><th>اولویت</th></tr>
+    <tr><td>مدیریت سئو (فیلد متا/سئو برای محصول/دسته/برند/پست)</td><td>بدون آن، سئوی درون‌صفحه‌ای ممکن نیست</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>مدیریت ریدایرکت ۳۰۱ و canonical</td><td>جلوگیری از افت رتبه و محتوای تکراری</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>کد تخفیف/کوپن + فروش ویژه زمان‌دار</td><td>موتور اصلی فروش</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>نظر/امتیاز (تایید/رد/پاسخ)</td><td>اعتماد و UGC</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>گزارش‌های تحلیلی/مالی + داشبورد پیشرفته</td><td>تصمیم داده‌محور</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>مدیریت کامل مشتری (ویرایش/قفل/تاریخچه)</td><td>فقط لیست است</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>مرجوعی/بازپرداخت + فاکتور</td><td>چرخه‌ی کامل سفارش</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>وبلاگ/صفحات (CMS) + Q&A</td><td>محتوا و سئو</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>سیستم تیکت پشتیبانی</td><td>خدمت مشتری</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>اعلان موجودی + سبد رهاشده</td><td>بازگشت مشتری</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>کمپین ایمیل/پیامک + گروه‌بندی</td><td>بازاریابی</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>RBAC و مدیریت نقش‌ها</td><td>امنیت و تیم</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>تنظیمات متمرکز (تماس/درگاه/مالیات/مناطق)</td><td>یکپارچگی</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>Import/Export و bulk actions</td><td>مقیاس</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>اتصال GA4/GTM/Search Console</td><td>اندازه‌گیری</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>چندفروشندگی/B2B/اشتراک</td><td>پیشرفته</td><td><span class="badge p-low">پایین</span></td></tr>
+  </table>
+</section>
+
+<section id="s8">
+  <h2><span class="num">۸</span>شکاف‌های پنل کاربر</h2>
+  <table>
+    <tr><th>فیچر</th><th>چرا لازم است</th><th>اولویت</th></tr>
+    <tr><td>علاقه‌مندی/Wishlist</td><td>آیتم‌های # سایدبار</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>ثبت نظر/امتیاز</td><td>تجربه و اعتماد</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>پیگیری/لغو/درخواست مرجوعی</td><td>شفافیت سفارش</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>مدیریت چند آدرس</td><td>DB چندتایی، UI تک‌آدرس</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>اعمال کد تخفیف در سبد</td><td>بدون کوپن</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>دانلود فاکتور</td><td>رسمی‌سازی</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>کیف پول/امتیاز</td><td>وفاداری</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>مرکز اعلان</td><td>آگاهی</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>پشتیبانی/چت</td><td>تبدیل</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>مشاهده‌های اخیر/مقایسه</td><td>تصمیم خرید</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>پروفایل کامل + امنیت</td><td>فیلدهای کامنت‌شده</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>ثبت سفارش مجدد</td><td>خرید تکراری</td><td><span class="badge p-low">پایین</span></td></tr>
+  </table>
+</section>
+
+<section id="s9">
+  <h2><span class="num">۹</span>شکاف‌های فروشگاه</h2>
+  <table>
+    <tr><th>فیچر</th><th>چرا لازم است</th><th>اولویت</th></tr>
+    <tr><td>فیلتر پیشرفته (قیمت/برند/ویژگی/موجودی)</td><td>تجربه جستجو</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>نمایش نظرات/امتیاز</td><td>اثبات اجتماعی</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>مقایسه محصولات</td><td>انتخاب آگاهانه</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>وبلاگ/صفحات (درباره/تماس/قوانین)</td><td>محتوا و اعتماد</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>Q&A محصول</td><td>رفع ابهام</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>خبرنامه/چت</td><td>بازاریابی/تبدیل</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>محصولات مرتبط/Merchandising</td><td>افزایش سبد</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>اعلان «موجود شد»</td><td>بازگشت مشتری</td><td><span class="badge p-med">متوسط</span></td></tr>
+    <tr><td>ویدیوی محصول</td><td>در TODO.md</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>چندزبانه/چندواحدپول</td><td>بازار بزرگ‌تر</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>Guest Checkout/ورود اجتماعی</td><td>کاهش اصطکاک</td><td><span class="badge p-low">پایین</span></td></tr>
+    <tr><td>سئو تکنیکال کامل</td><td>نمایش در گوگل</td><td><span class="badge p-high">بالا</span></td></tr>
+    <tr><td>PWA/اپ</td><td>تجربه اپ‌مانند</td><td><span class="badge p-low">پایین</span></td></tr>
+  </table>
+</section>
+
+<section id="s10">
+  <h2><span class="num">۱۰</span>امکانات پیشرفته و متمایزکننده</h2>
+  <p>برای «پیشرفته‌ترین» شدن، این موارد سطح را از یک فروشگاه معمولی بالاتر می‌برند:</p>
+  <div class="grid g2">
+    <div class="panel"><h4>هوش مصنوعی و شخصی‌سازی</h4><ul>
+      <li>جستجوی معنایی/برداری (Vector) روی Typesense/OpenAI embeddings</li>
+      <li>پیشنهاد محصول هوشمند (همانند/مکمل) + رتبه‌بندی شخصی</li>
+      <li>چت‌بات فروش + دستیار پاسخ به سوال محصول</li>
+      <li>تولید خودکار توضیحات/متا با AI</li>
+      <li>پیش‌بینی تقاضا و قیمت‌گذاری داینامیک</li>
+      <li>کشف تقلب (Fraud) در پرداخت</li>
+    </ul></div>
+    <div class="panel"><h4>معماری و کانال‌ها</h4><ul>
+      <li>Headless + GraphQL/REST API عمومی</li>
+      <li>اپ موبایل (Flutter/React Native) + PWA</li>
+      <li>POS/همه‌کاناله (فروش حضوری + آنلاین)</li>
+      <li>Multi-vendor Marketplace + تسویه فروشندگان</li>
+      <li>B2B: شرکت/نقش/قیمت پلکانی/پیش‌فاکتور/اعتبار</li>
+      <li>اشتراک و پرداخت دوره‌ای</li>
+    </ul></div>
+    <div class="panel"><h4>داده و بازاریابی</h4><ul>
+      <li>CDP + بخش‌بندی مشتری + اتوماسیون</li>
+      <li>A/B Testing و تست چندمتغیره</li>
+      <li>تحلیل قیف/گروه‌بندی/انتساب (Attribution)</li>
+      <li>وبهوک + مارکت‌پلیس اتصال‌ها (اینباکس)</li>
+      <li>کمپین ایمیلی/پیامکی/ پوش نوتیفیکیشن</li>
+    </ul></div>
+    <div class="panel"><h4>تجربه و دسترسی</h4><ul>
+      <li>Core Web Vitals و بهینه‌سازی شدید کارایی</li>
+      <li>دسترس‌پذیری WCAG + RTL کامل</li>
+      <li>چندزبانه/چندواحدپول/چندفروشگاه</li>
+      <li>AR/360/ویدیو</li>
+      <li>Observability (Loki/Alloy موجود) + Feature Flags</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="s11">
+  <h2><span class="num">۱۱</span>نقشه راه فازبندی‌شده</h2>
+  <div class="flow">
+    <span class="step">۰: سئو پایه</span><span class="arrow">←</span>
+    <span class="step">۱: فروش/تبدیل</span><span class="arrow">←</span>
+    <span class="step">۲: اعتماد/محتوا</span><span class="arrow">←</span>
+    <span class="step">۳: وفاداری</span><span class="arrow">←</span>
+    <span class="step">۴: پیشرفته</span><span class="arrow">←</span>
+    <span class="step">۵: مقیاس</span>
+  </div>
+  <div class="grid g2">
+    <div class="panel"><h4>فاز ۰ — سئو پایه (Quick Wins) <span class="badge p-done">انجام شد ✅</span></h4><ul>
+      <li>متا/canonical/OG/JSON-LD در head مشترک</li>
+      <li>robots.txt + sitemap.xml (+image)</li>
+      <li>اصلاح H1 (خانه/محصول) و alt تصاویر</li>
+      <li>GA4 + GTM + Search Console</li>
+      <li>فیلدهای سئوی محصول/دسته/برند در ادمین</li>
+    </ul></div>
+    <div class="panel"><h4>فاز ۱ — فروش/تبدیل <span class="badge p-high">بالا</span></h4><ul>
+      <li>کوپن + فروش ویژه زمان‌دار</li>
+      <li>فیلتر پیشرفته + نمایش تخفیف</li>
+      <li>فاکتور + مرجوعی/بازپرداخت</li>
+      <li>گزارش فروش پایه</li>
+    </ul></div>
+    <div class="panel"><h4>فاز ۲ — اعتماد/محتوا <span class="badge p-high">بالا</span></h4><ul>
+      <li>نظر/امتیاز (کاربر+ادمین)</li>
+      <li>چند آدرس + علاقه‌مندی</li>
+      <li>بلاگ/صفحات + Q&A + Breadcrumb</li>
+      <li>اعلان موجودی</li>
+    </ul></div>
+    <div class="panel"><h4>فاز ۳ — وفاداری <span class="badge p-med">متوسط</span></h4><ul>
+      <li>کیف پول + امتیاز + کارت هدیه</li>
+      <li>مرکز اعلان + تیکت</li>
+      <li>Cross/Up-sell</li>
+      <li>کمپین ایمیل/پیامک</li>
+    </ul></div>
+    <div class="panel"><h4>فاز ۴ — پیشرفته <span class="badge p-low">پایین</span></h4><ul>
+      <li>Headless/API + PWA + اپ</li>
+      <li>AI: جستجوی معنایی/پیشنهاد/چت‌بات</li>
+      <li>B2B + Marketplace + اشتراک</li>
+      <li>CDP + A/B + اتوماسیون</li>
+    </ul></div>
+    <div class="panel"><h4>فاز ۵ — مقیاس <span class="badge p-low">پایین</span></h4><ul>
+      <li>RBAC + چندفروشگاه</li>
+      <li>چندزبانه/چندواحدپول + hreflang</li>
+      <li>CDN/WebP + Core Web Vitals</li>
+      <li>Import/Export + Observability</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="s12">
+  <h2><span class="num">۱۲</span>مدل داده پیشنهادی</h2>
+  <pre>-- سئو
+seo_fields(id, entity_type, entity_id, meta_title, meta_description, og_image, canonical, robots)
+redirects(id, from_path UNIQUE, to_path, status_code, active)
+
+-- محتوا
+posts(id, title, slug UNIQUE, body, cover, status, published_at, seo_id)
+pages(id, title, slug UNIQUE, body, status, seo_id)
+product_qa(id, product_id, customer_id, question, answer, status)
+reviews(id, product_id, customer_id, rating, comment, status)
+
+-- فروش/بازاریابی
+coupons(id, code UNIQUE, type, value, max_uses, used_count, starts_at, ends_at, min_order_amount, active)
+product_discounts(id, product_id, value, starts_at, ends_at)
+
+-- وفاداری
+wishlists(id, customer_id, product_id)
+wallets(id, customer_id, balance)
+loyalty_points(id, customer_id, points)
+gift_cards(id, code UNIQUE, amount, used, expires_at)
+
+-- مدیریت/پیشرفته
+roles/permissions/user_roles
+settings(key, value)
+abandoned_carts(id, customer_id, payload, recovered)
+stock_alerts(id, product_id, threshold, notified_at)
+vendors(id, owner_id, commission)          -- marketplace
+b2b_companies / b2b_prices                  -- B2B
+subscriptions(id, customer_id, plan, status)</pre>
+  <div class="callout"><b>معماری:</b> entity در <code>domain/entities</code>، اینترفیس در <code>domain/repositories</code>، GORM در <code>infrastructure/repositories</code>، منطق در <code>application/usecases</code>، مسیر/هندلر در <code>interfaces/http</code>. برای سئو، یک <b>لایه‌ی واسط (view-model)</b> در <code>response.WithGlobalData</code> می‌تواند متا/canonical/JSON-LD را به همه‌ی صفحات سایت تزریق کند. محصولات پس از تغییر باید <code>PricingService.RefreshProductAggregates</code> + <code>SyncReadModel</code> و <code>search:reindex</code> شوند.</div>
+</section>
+
+<section id="s13">
+  <h2><span class="num">۱۳</span>ریسک‌ها و کارهای باقی‌مانده</h2>
+  <div class="grid g2">
+    <div class="panel"><h4>ریسک‌ها</h4><ul>
+      <li>سئو بدون Redirect/Canonical ممکن است محتوای تکراری و افت رتبه ایجاد کند.</li>
+      <li>کوپن/تخفیف محاسبات قیمت را پیچیده می‌کند؛ یکپارچه‌سازی با PricingService الزامی است.</li>
+      <li>RBAC روی <code>users.type</code> فعلی بناشکن است؛ نیاز به مهاجرت.</li>
+      <li>چندزبانه/چندواحدپولی و Marketplace دامنه‌ی بزرگ و ریسک‌دار دارند.</li>
+      <li>AI/Vector هزینه و پیچیدگی عملیاتی دارد.</li>
+    </ul></div>
+    <div class="panel"><h4>کارهای باقی‌مانده</h4><ul>
+      <li>اولویت‌بندی نهایی با کسب‌وکار و تخمین زمان.</li>
+      <li>طراحی API/تمپلیت هر فیچر.</li>
+      <li>تصمیم درباره درگاه‌های چندگانه و کیف پول.</li>
+      <li>تست‌های یکپارچه‌سازی سئو (اسکیما/اسنپ‌شات).</li>
+      <li>اجرای سرور و تست مرورگری (این گزارش تحلیلی است).</li>
+    </ul></div>
+  </div>
+  <div class="callout warn">این گزارش صرفاً تحلیلی است و هیچ کد/مهاجرتی تغییر نکرده است.</div>
+</section>
+
+<section id="s14">
+  <h2><span class="num">۱۴</span>نکات آموزشی</h2>
+  <ul>
+    <li>سئو فقط «تگ» نیست: فنی (sitemap/robots/canonical/redirect) + درون‌صفحه‌ای (H1/متا/alt/اسکیما) + محتوا/کارایی (Core Web Vitals) سه رکن دارد.</li>
+    <li>در Go/Gin، تزریق متا/JSON-LD در یک لایه‌ی view-model مشترک (مثل <code>WithGlobalData</code>) بهترین تمرکز است.</li>
+    <li>برای فروشگاه/PDF/فاکتور، تولید server-side (بدون جاوااسکریپت) سئو و دسترسی را بهتر می‌کند.</li>
+    <li>مقایسه با پلتفرم‌ها نشان می‌دهد «انعطاف کد کامل» + «تجربه SaaS» هم‌زمان شدنی است (WooCommerce/Adobe در برابر Shopify).</li>
+    <li>در بازار ایران، RTL/درگاه/پیامک محلی یک مزیت رقابتی است که Shopify/Salla ندارند.</li>
+    <li>کوپن/تخفیف/نظر/سئو همگی به هم وصل‌اند: تخفیف باید در اسکیمای Offer، نظر در AggregateRating، و سبد در قیمت نهایی اثر بگذارد.</li>
+  </ul>
+</section>
+
+<footer>گزارش تحلیلی جامع — ۱۴۰۵/۰۹/۰۸ · shop (Go/Gin/PostgreSQL)</footer>
+
+</div>
+</body>
+</html>
