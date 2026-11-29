@@ -13,6 +13,8 @@ type Order struct {
 	TotalOriginalPrice uint
 	TotalSalePrice     uint
 	Discount           uint
+	CouponID           uint
+	CouponCode         string
 	OrderStatus        uint
 	OrderStatusText    string
 	// fee snapshot (see entities.Order): GrandTotal is what was charged
@@ -54,6 +56,8 @@ func ToOrder(o *entities.Order) *Order {
 		TotalOriginalPrice: o.TotalOriginalPrice,
 		TotalSalePrice:     o.TotalSalePrice,
 		Discount:           o.Discount,
+		CouponID:           o.CouponID,
+		CouponCode:         o.CouponCode,
 		OrderStatus:        o.OrderStatus,
 		ShippingFee:        o.ShippingFee,
 		PackagingFee:       o.PackagingFee,

@@ -175,7 +175,10 @@
                             </tr>
                             <tr>
                                 <td>تخفیف سفارش</td>
-                                <td>{{.Data.Discount}}</td>
+                                <td>
+                                    {{.Data.Discount}}
+                                    {{if .Data.CouponCode}} <span class="badge badge-success" dir="ltr">{{.Data.CouponCode}}</span>{{end}}
+                                </td>
                             </tr>
                             <tr>
                                 <td>وضعیت سفارش</td>
