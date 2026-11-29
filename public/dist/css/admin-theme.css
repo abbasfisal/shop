@@ -796,3 +796,65 @@ select.form-control-sm,
     padding-right: .45rem;
     text-overflow: ellipsis;
 }
+
+/* =========================================================================
+   Global UX — breadcrumb + onboarding guide
+   ========================================================================= */
+.ux-breadcrumb { margin-bottom: .75rem; }
+.ux-breadcrumb .breadcrumb {
+    background: transparent;
+    margin: 0;
+    padding: 0;
+    font-size: .82rem;
+}
+.ux-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "\f104";
+    font-family: FontAwesome;
+    color: #94a3b8;
+    padding: 0 .4rem;
+}
+.ux-breadcrumb .breadcrumb-item a { color: var(--muted); text-decoration: none; }
+.ux-breadcrumb .breadcrumb-item a:hover { color: var(--admin-accent); }
+.ux-breadcrumb .breadcrumb-item.active { color: var(--admin-text); font-weight: 600; }
+
+.ux-guide {
+    border: 1px solid #e0e7ff;
+    background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+    margin-bottom: 1.25rem;
+}
+.ux-guide .card-title { color: #4338ca; }
+.ux-guide-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: .6rem;
+}
+.ux-guide-step {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    background: #fff;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    padding: .7rem .9rem;
+    color: var(--admin-text);
+    text-decoration: none;
+    transition: all .16s ease;
+}
+.ux-guide-step:hover {
+    border-color: var(--admin-accent);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, .15);
+    transform: translateY(-1px);
+    color: var(--admin-accent);
+}
+.ux-guide-step-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eef2ff;
+    color: var(--admin-accent);
+    flex-shrink: 0;
+}
+.ux-guide-step-arrow { margin-right: auto; color: #94a3b8; }

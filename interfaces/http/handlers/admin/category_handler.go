@@ -45,12 +45,7 @@ func (a *AdminHandler) IndexCategory(c *gin.Context) {
 }
 
 func (a *AdminHandler) CreateCategory(c *gin.Context) {
-	categories, _ := a.categorySrv.GetAllCategories(c)
-	response.Render(c, http.StatusOK, "modules/admin/html/admin_create_category",
-		gin.H{
-			"TITLE":      "ایجاد کتگوری",
-			"CATEGORIES": categories,
-		})
+	c.Redirect(http.StatusFound, "/admins/categories")
 	return
 }
 

@@ -17,10 +17,7 @@ import (
 )
 
 func (a *AdminHandler) CreateAttribute(c *gin.Context) {
-	response.Render(c, http.StatusOK, "admin_create_attribute",
-		gin.H{
-			"TITLE": "ایجاد اتریبیوت",
-		})
+	c.Redirect(http.StatusFound, "/admins/attributes")
 	return
 }
 
@@ -81,30 +78,7 @@ func (a *AdminHandler) IndexAttribute(c *gin.Context) {
 }
 
 func (a *AdminHandler) ShowAttribute(c *gin.Context) {
-	attributeID, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
-		c.Redirect(http.StatusFound, "/admins/attributes")
-		return
-	}
-
-	attributeShow, attErr := a.attributeSrv.Show(c, attributeID)
-	if attErr.Code == 404 {
-		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, "/admins/attributes")
-		return
-	}
-	if attErr.Code == 500 {
-		response.Error500(c)
-		return
-	}
-
-	response.Render(c, http.StatusOK, "admin_show_attribute",
-		gin.H{
-			"TITLE":     "نمایش اتریبیوت",
-			"ATTRIBUTE": attributeShow,
-		},
-	)
+	c.Redirect(http.StatusFound, "/admins/attributes")
 }
 
 func (a *AdminHandler) UpdateAttribute(c *gin.Context) {

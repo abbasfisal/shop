@@ -22,7 +22,7 @@ import (
 )
 
 func (a *AdminHandler) ShowCreateBrand(c *gin.Context) {
-	response.Render(c, 200, "create-brand", gin.H{"TITLE": "ایجاد برند"})
+	c.Redirect(http.StatusFound, "/admins/brands")
 	return
 }
 
