@@ -580,8 +580,91 @@ select.form-control:focus {
 #filterCol, #resultsCol { transition: none; }
 
 /* =========================================================================
+   Attributes hub (merged attributes + values)
+   ========================================================================= */
+.attr-hub { display: flex; flex-direction: column; gap: 14px; }
+.attr-hub-card { transition: box-shadow .2s ease; }
+.attr-hub-card:hover { box-shadow: var(--admin-shadow-hover); }
+.attr-hub-card .card-header { flex-wrap: wrap; gap: .5rem; }
+.value-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.value-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: #f8fafc;
+    border: 1px solid var(--admin-border);
+    border-radius: 999px;
+    padding: .3rem .5rem .3rem .8rem;
+    font-size: .85rem;
+    transition: all .15s ease;
+}
+.value-chip:hover { border-color: #c7d2fe; background: #f5f3ff; }
+.value-chip-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: var(--muted);
+    transition: all .15s ease;
+}
+.value-chip-edit:hover { background: #e0e7ff; color: var(--admin-accent); }
+
+/* =========================================================================
    Product create page
    ========================================================================= */
+.product-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #f8faff, #f5f3ff);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    padding: 14px 16px;
+    margin-bottom: 1.25rem;
+}
+.product-preview-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--admin-accent), var(--admin-accent-2));
+    color: #fff;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+.product-preview-body { min-width: 0; }
+.product-preview-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--admin-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: .35rem;
+}
+.product-preview-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 2px dashed var(--admin-border);
+    border-radius: var(--admin-radius);
+    padding: 1.25rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s ease;
+    background: #fcfdff;
+}
+.dropzone:hover { border-color: var(--admin-accent); background: #f5f3ff; color: var(--admin-accent); }
+.dropzone i { color: var(--admin-accent); }
+
 .section-icon {
     display: inline-flex;
     align-items: center;
@@ -701,4 +784,15 @@ select.form-control:focus {
     .card-body { padding: 1rem; }
     .table-pager { flex-direction: column; align-items: stretch; }
     .table-pager-nav { justify-content: space-between; }
+}
+/* =========================================================================
+   Selects — نمایش کامل متن فارسی (کاهش فونت و حاشیه)
+   ========================================================================= */
+select.form-control,
+select.form-control-sm,
+.form-control select {
+    font-size: .82rem;
+    padding-left: .45rem;
+    padding-right: .45rem;
+    text-overflow: ellipsis;
 }

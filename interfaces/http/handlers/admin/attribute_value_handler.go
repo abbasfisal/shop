@@ -48,12 +48,12 @@ func (a *AdminHandler) StoreAttributeValues(c *gin.Context) {
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
 
-		c.Redirect(http.StatusFound, "/admins/attribute-values")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
 	if !requireColorHex(c, a, req.AttributeID, req.ColorHex) {
-		c.Redirect(http.StatusFound, "/admins/attribute-values")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
@@ -61,17 +61,17 @@ func (a *AdminHandler) StoreAttributeValues(c *gin.Context) {
 
 	if attErr.Code == 404 {
 		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, "/admins/attribute-values")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 	if attErr.Code == 500 {
 		sessions.Set(c, "message", domain_err.InternalServerError)
-		c.Redirect(http.StatusFound, "/admins/attribute-values")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
 	sessions.Set(c, "message", custom_messages.AttValueCreatedSuccessfully)
-	c.Redirect(http.StatusFound, "/admins/attribute-values")
+	c.Redirect(http.StatusFound, "/admins/attributes")
 	return
 }
 
@@ -176,7 +176,7 @@ func (a *AdminHandler) UpdateAttributeValues(c *gin.Context) {
 		return
 	}
 
-	url := fmt.Sprintf("/admins/attribute-values/%d/edit", attValID)
+	url := fmt.Sprintf("/admins/attributes?edit=%d", attValID)
 
 	//bind data
 	var req requests.UpdateAttributeValueRequest
@@ -205,12 +205,12 @@ func (a *AdminHandler) UpdateAttributeValues(c *gin.Context) {
 	_, oldErr := a.attrValueSrv.Show(c, attValID)
 	if oldErr.Code == 404 {
 		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, "/admins/attribute-values")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 	if oldErr.Code == 500 {
 		sessions.Set(c, "message", domain_err.InternalServerError)
-		c.Redirect(http.StatusFound, "/admins/attribute-values")
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
@@ -223,18 +223,18 @@ func (a *AdminHandler) UpdateAttributeValues(c *gin.Context) {
 	updateErr := a.attrValueSrv.Update(c, attValID, &req)
 	if updateErr.Code == 404 {
 		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, url)
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 	if updateErr.Code == 500 {
 		sessions.Set(c, "message", domain_err.InternalServerError)
-		c.Redirect(http.StatusFound, url)
+		c.Redirect(http.StatusFound, "/admins/attributes")
 		return
 	}
 
 	//update was successful
 	sessions.Set(c, "message", custom_messages.AttributeValueUpdateSuccessfully)
-	c.Redirect(http.StatusFound, "/admins/attribute-values")
+	c.Redirect(http.StatusFound, "/admins/attributes")
 	return
 
 }

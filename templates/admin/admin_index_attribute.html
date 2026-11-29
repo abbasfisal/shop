@@ -10,11 +10,17 @@
         <!-- Content Header (Page header) -->
         <div class="content-header">
             <div class="container-fluid">
-                <div class="row mb-2">
+                <div class="row mb-2 align-items-center">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">{{.TITLE}}</h1>
-                    </div><!-- /.col -->
-                </div><!-- /.row -->
+                        <h1 class="m-0 text-dark"><i class="fa fa-sliders text-primary ml-2"></i>{{.TITLE}}</h1>
+                    </div>
+                    <div class="col-sm-6 text-left">
+                        <button type="button" class="btn btn-primary btn-sm"
+                                data-toggle="modal" data-target="#createAttributeModal">
+                            <i class="fa fa-plus"></i> ویژگی جدید
+                        </button>
+                    </div>
+                </div>
             </div><!-- /.container-fluid -->
         </div>
         <!-- /.content-header -->
@@ -24,61 +30,63 @@
             <div class="container-fluid">
                 {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
 
-                <div class="card">
-                    <div class="card-header d-flex align-items-center">
-                        <h3 class="card-title mb-0"><i class="fa fa-sliders text-primary ml-2"></i> ویژگی‌ها</h3>
-                        <button type="button" class="btn btn-primary btn-sm mr-auto"
-                                data-toggle="modal" data-target="#createAttributeModal">
-                            <i class="fa fa-plus"></i> ویژگی جدید
-                        </button>
-                    </div>
-                    <div class="card-body p-0">
-                        {{if .ATTRIBUTES.Data}}
-                            <div class="table-responsive">
-                                <table class="table table-hover js-paginate">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>عنوان</th>
-                                            <th>نوع ورودی</th>
-                                            <th class="text-center">عملیات</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {{range .ATTRIBUTES.Data}}
-                                            <tr>
-                                                <td class="text-muted">{{.ID}}</td>
-                                                <td class="font-weight-bold">{{.Title}}</td>
-                                                <td>
-                                                    {{if eq .InputType "color"}}
-                                                        <span class="badge badge-info">رنگ</span>
-                                                    {{else}}
-                                                        <span class="badge badge-secondary">متن</span>
-                                                    {{end}}
-                                                </td>
-                                                <td class="text-center">
-                                                    <div class="table-actions">
-                                                        <a href="/admins/attributes/{{.ID}}/edit" class="btn-icon btn-edit" title="ویرایش">
-                                                            <i class="fa fa-edit"></i>
-                                                        </a>
-                                                        <a href="/admins/attributes/{{.ID}}" class="btn-icon btn-view" title="مشاهده">
-                                                            <i class="fa fa-eye"></i>
-                                                        </a>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                {{if .ATTRIBUTES.Data}}
+                    <div class="attr-hub">
+                        {{range .ATTRIBUTES.Data}}
+                            <div class="card attr-hub-card">
+                                <div class="card-header d-flex align-items-center">
+                                    <h3 class="card-title mb-0">
+                                        <span class="section-icon section-icon-purple"><i class="fa fa-sliders"></i></span>
+                                        {{.Title}}
+                                        {{if eq .InputType "color"}}
+                                            <span class="badge badge-info mr-2">رنگ</span>
+                                        {{else}}
+                                            <span class="badge badge-secondary mr-2">متن</span>
                                         {{end}}
-                                    </tbody>
-                                </table>
-                            </div>
-                        {{else}}
-                            <div class="text-center text-muted py-5">
-                                <i class="fa fa-sliders fa-3x mb-3"></i>
-                                <p>ویژگی‌ای یافت نشد.</p>
+                                    </h3>
+                                    <div class="ml-auto">
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                                onclick="openAddValue({{.ID}})">
+                                            <i class="fa fa-plus"></i> مقدار
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                data-id="{{.ID}}" data-title="{{.Title}}" data-input-type="{{.InputType}}"
+                                                onclick="openEditAttr(this)">
+                                            <i class="fa fa-edit"></i> ویرایش
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    {{if .AttributeValues.Data}}
+                                        <div class="value-chips">
+                                            {{range .AttributeValues.Data}}
+                                                <span class="value-chip">
+                                                    {{if .ColorHex}}<span class="color-swatch" style="background:{{.ColorHex}}"></span>{{end}}
+                                                    {{.Title}}
+                                                    <button type="button" class="value-chip-edit" title="ویرایش"
+                                                            data-id="{{.ID}}" data-attr-id="{{.AttributeID}}"
+                                                            data-value="{{.Title}}" data-color="{{.ColorHex}}"
+                                                            onclick="openEditValue(this)">
+                                                        <i class="fa fa-pencil"></i>
+                                                    </button>
+                                                </span>
+                                            {{end}}
+                                        </div>
+                                    {{else}}
+                                        <p class="text-muted mb-0">هنوز مقداری برای این ویژگی ثبت نشده است.</p>
+                                    {{end}}
+                                </div>
                             </div>
                         {{end}}
                     </div>
-                </div>
+                {{else}}
+                    <div class="card">
+                        <div class="card-body text-center text-muted py-5">
+                            <i class="fa fa-sliders fa-3x mb-3"></i>
+                            <p>ویژگی‌ای یافت نشد. با دکمه «ویژگی جدید» شروع کنید.</p>
+                        </div>
+                    </div>
+                {{end}}
 
             </div><!-- /.container-fluid -->
         </div>
@@ -123,10 +131,275 @@
         </div>
     </div>
 
+    <!-- Create Attribute Value Modal -->
+    <div class="modal fade" id="createValueModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form action="/admins/attribute-values" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-plus ml-2"></i> مقدار جدید</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>ویژگی</label>
+                            <select class="form-control" name="attribute_id" id="attribute">
+                                <option value="0">انتخاب کنید</option>
+                                {{range .ATTRIBUTES.Data}}
+                                    <option value="{{.ID}}" data-input-type="{{.InputType}}">{{.Title}}</option>
+                                {{end}}
+                            </select>
+                            <div class="text-danger small mt-1">{{.ERRORS.attribute_id}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>مقدار</label>
+                            <input type="text" name="value" class="form-control"
+                                   value="{{range .OLDS.value}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1">{{.ERRORS.value}}</div>
+                        </div>
+                        <div id="colorRow" style="display:none;">
+                            <div class="form-group">
+                                <label>کد رنگ</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="color" id="colorPicker" class="form-control mr-2"
+                                           style="max-width:80px; height:38px; padding:2px;" value="#7c3aed">
+                                    <input type="text" name="color_hex" id="colorHex" dir="ltr"
+                                           class="form-control" placeholder="#rrggbb"
+                                           value="{{range .OLDS.color_hex}}{{.}}{{end}}">
+                                </div>
+                                <small class="text-muted">در فروشگاه به‌صورت دایره رنگی نمایش داده می‌شود</small>
+                                <div class="text-danger small mt-1">{{.ERRORS.color_hex}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> ایجاد</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<!-- Edit Attribute Modal -->
+    <div class="modal fade" id="editAttrModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="editAttrForm" action="/admins/attributes/0" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-pencil ml-2"></i> ویرایش ویژگی</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>عنوان</label>
+                            <input type="text" name="title" id="editAttrTitle" class="form-control"
+                                   value="{{range .OLDS.title}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1">{{.ERRORS.title}}</div>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label>نوع ورودی</label>
+                            <select class="form-control" name="input_type" id="editAttrInputType">
+                                <option value="text">متن ساده</option>
+                                <option value="color">رنگ (کالرپیکر + نمایش دایره‌ای)</option>
+                            </select>
+                            <small class="text-muted">تغییر به «رنگ» مقادیر موجود را خاکستری نشان می‌دهد تا کد رنگ ثبت شود</small>
+                            <div class="text-danger small mt-1">{{.ERRORS.input_type}}</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> بروزرسانی</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Attribute Value Modal -->
+    <div class="modal fade" id="editValueModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="editValueForm" action="/admins/attribute-values/0/edit" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-pencil ml-2"></i> ویرایش مقدار</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>ویژگی</label>
+                            <select class="form-control" name="attribute_id" id="editAttribute">
+                                {{range .ATTRIBUTES.Data}}
+                                    <option value="{{.ID}}" data-input-type="{{.InputType}}">{{.Title}}</option>
+                                {{end}}
+                            </select>
+                            <div class="text-danger small mt-1">{{.ERRORS.attribute_id}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>مقدار</label>
+                            <input type="text" name="value" id="editValue" class="form-control"
+                                   value="{{range .OLDS.value}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1">{{.ERRORS.value}}</div>
+                        </div>
+                        <div id="editColorRow" style="display:none;">
+                            <div class="form-group">
+                                <label>کد رنگ</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="color" id="editColorPicker" class="form-control mr-2"
+                                           style="max-width:80px; height:38px; padding:2px;" value="#7c3aed">
+                                    <input type="text" name="color_hex" id="editColorHex" dir="ltr"
+                                           class="form-control" placeholder="#rrggbb"
+                                           value="{{index .OLD "color_hex"}}">
+                                </div>
+                                <small class="text-muted">در فروشگاه به‌صورت دایره رنگی نمایش داده می‌شود</small>
+                                <div class="text-danger small mt-1">{{.ERRORS.color_hex}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> بروزرسانی</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function syncColorInputs(fromPicker) {
+            var picker = document.getElementById('colorPicker');
+            var hex = document.getElementById('colorHex');
+            if (!picker || !hex) return;
+            if (fromPicker) {
+                hex.value = picker.value;
+            } else if (/^#[0-9a-fA-F]{6}$/.test(hex.value.trim())) {
+                picker.value = hex.value.trim();
+            }
+        }
+        function toggleColorRow() {
+            var sel = document.getElementById('attribute');
+            var row = document.getElementById('colorRow');
+            if (!sel || !row) return;
+            var opt = sel.options[sel.selectedIndex];
+            var isColor = opt && opt.dataset && opt.dataset.inputType === 'color';
+            row.style.display = isColor ? '' : 'none';
+        }
+        function openAddValue(attrId) {
+            var sel = document.getElementById('attribute');
+            if (sel && attrId) sel.value = String(attrId);
+            toggleColorRow();
+            syncColorInputs(false);
+            $('#createValueModal').modal('show');
+        }
+
+        function syncEditColorInputs(fromPicker) {
+            var picker = document.getElementById('editColorPicker');
+            var hex = document.getElementById('editColorHex');
+            if (!picker || !hex) return;
+            if (fromPicker) {
+                hex.value = picker.value;
+            } else if (/^#[0-9a-fA-F]{6}$/.test(hex.value.trim())) {
+                picker.value = hex.value.trim();
+            }
+        }
+        function toggleEditColorRow() {
+            var sel = document.getElementById('editAttribute');
+            var row = document.getElementById('editColorRow');
+            if (!sel || !row) return;
+            var opt = sel.options[sel.selectedIndex];
+            var isColor = opt && opt.dataset && opt.dataset.inputType === 'color';
+            row.style.display = isColor ? '' : 'none';
+        }
+        function openEditValue(btn) {
+            var id = btn.dataset.id;
+            var form = document.getElementById('editValueForm');
+            if (form) form.action = '/admins/attribute-values/' + id + '/edit';
+            var sel = document.getElementById('editAttribute');
+            if (sel && btn.dataset.attrId) sel.value = btn.dataset.attrId;
+            var val = document.getElementById('editValue');
+            if (val) val.value = btn.dataset.value || '';
+            var color = btn.dataset.color || '';
+            var hex = document.getElementById('editColorHex');
+            if (hex) hex.value = color || '#7c3aed';
+            var picker = document.getElementById('editColorPicker');
+            if (picker) picker.value = /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#7c3aed';
+            toggleEditColorRow();
+            $('#editValueModal').modal('show');
+        }
+        function openEditAttr(btn) {
+            var id = btn.dataset.id;
+            var form = document.getElementById('editAttrForm');
+            if (form) form.action = '/admins/attributes/' + id;
+            var title = document.getElementById('editAttrTitle');
+            if (title) title.value = btn.dataset.title || '';
+            var type = document.getElementById('editAttrInputType');
+            if (type) type.value = btn.dataset.inputType || 'text';
+            $('#editAttrModal').modal('show');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var sel = document.getElementById('attribute');
+            var picker = document.getElementById('colorPicker');
+            var hex = document.getElementById('colorHex');
+            if (sel) sel.addEventListener('change', toggleColorRow);
+            if (picker) picker.addEventListener('input', function () { syncColorInputs(true); });
+            if (hex) hex.addEventListener('input', function () { syncColorInputs(false); });
+            toggleColorRow();
+            syncColorInputs(false);
+
+            // edit-value modal wiring
+            var editSel = document.getElementById('editAttribute');
+            var editPicker = document.getElementById('editColorPicker');
+            var editHex = document.getElementById('editColorHex');
+            if (editSel) editSel.addEventListener('change', toggleEditColorRow);
+            if (editPicker) editPicker.addEventListener('input', function () { syncEditColorInputs(true); });
+            if (editHex) editHex.addEventListener('input', function () { syncEditColorInputs(false); });
+            toggleEditColorRow();
+
+            // reopen edit modal after a validation error (?edit=<id>)
+            var params = new URLSearchParams(window.location.search);
+            var editId = params.get('edit');
+            if (editId) {
+                var form = document.getElementById('editValueForm');
+                if (form) form.action = '/admins/attribute-values/' + editId + '/edit';
+                var btn = document.querySelector('.value-chip-edit[data-id="' + editId + '"]');
+                var s = document.getElementById('editAttribute');
+                if (s && btn && btn.dataset.attrId) s.value = btn.dataset.attrId;
+                toggleEditColorRow();
+                $('#editValueModal').modal('show');
+            }
+
+            // reopen edit-attribute modal after a validation error (?editattr=<id>)
+            var editAttrId = params.get('editattr');
+            if (editAttrId) {
+                var attrForm = document.getElementById('editAttrForm');
+                if (attrForm) attrForm.action = '/admins/attributes/' + editAttrId;
+                var attrBtn = document.querySelector('.btn-outline-secondary[data-id="' + editAttrId + '"]');
+                var t = document.getElementById('editAttrTitle');
+                var ty = document.getElementById('editAttrInputType');
+                if (attrBtn) {
+                    if (t && !t.value) t.value = attrBtn.dataset.title || '';
+                    if (ty && attrBtn.dataset.inputType) ty.value = attrBtn.dataset.inputType;
+                }
+                $('#editAttrModal').modal('show');
+            }
+        });
+    </script>
+
     {{if .ERRORS}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            $('#createAttributeModal').modal('show');
+            {{if .ERRORS.attribute_id}}
+                openAddValue(0);
+            {{else}}
+                $('#createAttributeModal').modal('show');
+            {{end}}
         });
     </script>
     {{end}}

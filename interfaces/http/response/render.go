@@ -176,12 +176,12 @@ func ActiveAdminMenu(path, today string) (menu, parent string) {
 	case path == "/admins/attributes" || hasPathPrefix(path, "/admins/attributes/"):
 		return "attributes-list", "attributes"
 
-	// attribute values
+	// attribute values (merged under the attributes menu)
 	case path == "/admins/attribute-values/create":
-		return "attr-values-create", "attr-values"
+		return "attributes-list", "attributes"
 	case path == "/admins/attribute-values" || hasPathPrefix(path, "/admins/attribute-values/") ||
 		hasPathPrefix(path, "/admins/attribute/values/"):
-		return "attr-values-list", "attr-values"
+		return "attributes-list", "attributes"
 
 	// products (list owns every per-product page: show/edit/gallery/
 	// features/inventory/images/recommendations and the legacy routes)

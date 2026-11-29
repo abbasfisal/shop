@@ -116,7 +116,7 @@ func (a *AdminHandler) UpdateAttribute(c *gin.Context) {
 		return
 	}
 
-	url := fmt.Sprintf("/admins/attributes/%d/edit", attributeID)
+	url := fmt.Sprintf("/admins/attributes?editattr=%d", attributeID)
 
 	oldAttribute, oldErr := a.attributeSrv.Show(c, attributeID)
 

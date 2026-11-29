@@ -54,6 +54,19 @@
                                     </h3>
                                 </div>
                                 <div class="card-body">
+                                    <div class="product-preview">
+                                        <div class="product-preview-thumb"><i class="fa fa-cube"></i></div>
+                                        <div class="product-preview-body">
+                                            <div class="product-preview-title" id="previewTitle">عنوان محصول</div>
+                                            <div class="product-preview-meta">
+                                                <span class="summary-chip" id="previewSku">SKU: —</span>
+                                                <span class="summary-chip" id="previewStatus">—</span>
+                                                <span class="summary-chip" id="previewCat">—</span>
+                                                <span class="summary-chip" id="previewBrand">—</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="row">
                                         <div class="col-md-4 form-group">
                                             <label>عنوان محصول <span class="text-danger">*</span></label>
@@ -123,8 +136,13 @@
                                         </div>
                                         <div class="col-md-6 form-group">
                                             <label>تصاویر</label>
-                                            <input type="file" multiple name="images[]" class="form-control-file">
-                                            <small class="text-muted">چند تصویر می‌توانید انتخاب کنید</small>
+                                            <label class="dropzone" for="productImages">
+                                                <i class="fa fa-cloud-upload fa-2x mb-2"></i>
+                                                <span>برای انتخاب تصاویر کلیک کنید</span>
+                                                <small class="text-muted">چند تصویر می‌توانید انتخاب کنید</small>
+                                                <input type="file" multiple name="images[]" id="productImages" class="d-none">
+                                            </label>
+                                            <div id="dropzoneNames" class="text-muted small mt-1"></div>
                                             <span class="text-danger small">{{.ERRORS.images}}</span>
                                         </div>
                                     </div>
@@ -309,6 +327,22 @@
                 ? (document.querySelectorAll('#variantsBox input[name$="[stock]"]').length + ' ترکیب')
                 : (document.querySelector('input[name="simple_stock"]')?.value || '—');
             stockEl.textContent = stock;
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const title = document.querySelector('input[name="title"]');
+            const sku = document.querySelector('input[name="sku"]');
+            const status = document.querySelector('select[name="status"]');
+            const cat = document.querySelector('select[name="category_id"]');
+            const brand = document.querySelector('select[name="brand_id"]');
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            set('previewTitle', (title && title.value) ? title.value : 'عنوان محصول');
+            set('previewSku', 'SKU: ' + ((sku && sku.value) ? sku.value : '—'));
+            const statusMap = {draft: 'پیش‌نویس', published: 'منتشر شده', archived: 'بایگانی'};
+            set('previewStatus', status ? (statusMap[status.value] || '—') : '—');
+            set('previewCat', cat && cat.value ? cat.options[cat.selectedIndex].text : '—');
+            set('previewBrand', brand && brand.value ? brand.options[brand.selectedIndex].text : '—');
         }
 
         async function loadAttributes() {
@@ -438,6 +472,16 @@
             if (form) {
                 form.addEventListener('input', updateSummary);
                 form.addEventListener('change', updateSummary);
+            }
+
+            // show selected file names
+            const fileInput = document.getElementById('productImages');
+            const names = document.getElementById('dropzoneNames');
+            if (fileInput && names) {
+                fileInput.addEventListener('change', function () {
+                    const list = Array.from(fileInput.files).map(f => f.name).join('، ');
+                    names.textContent = list;
+                });
             }
             updateSummary();
         });
