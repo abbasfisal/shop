@@ -1,0 +1,67 @@
+{{define "admin_edit_customer"}}
+    {{template "head" .}}
+    {{template "navbar" .}}
+    {{template "sidebar" .}}
+
+    <div class="content-wrapper">
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1 class="m-0 text-dark">{{.TITLE}}</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container-fluid">
+                {{if .MESSAGE}}<div class="alert alert-info py-2">{{.MESSAGE}}</div>{{end}}
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header"><h3 class="card-title mb-0">ویرایش مشتری</h3></div>
+                            <form action="/admins/customers/{{.CUSTOMER.ID}}" method="post">
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="col-md-6 form-group">
+                                            <label>نام *</label>
+                                            <input type="text" name="first_name" class="form-control"
+                                                   value="{{.CUSTOMER.FirstName}}">
+                                        </div>
+                                        <div class="col-md-6 form-group">
+                                            <label>نام خانوادگی</label>
+                                            <input type="text" name="last_name" class="form-control"
+                                                   value="{{.CUSTOMER.LastName}}">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="col-md-6 form-group">
+                                            <label>موبایل *</label>
+                                            <input type="text" name="mobile" class="form-control" dir="ltr"
+                                                   value="{{.CUSTOMER.Mobile}}">
+                                        </div>
+                                        <div class="col-md-6 form-group">
+                                            <label>وضعیت</label>
+                                            <div class="custom-control custom-checkbox mt-2">
+                                                <input type="checkbox" class="custom-control-input" name="active"
+                                                       id="customerActive" {{if .CUSTOMER.Status}}checked{{end}}>
+                                                <label class="custom-control-label" for="customerActive">فعال</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> ذخیره</button>
+                                    <a href="/admins/customers/{{.CUSTOMER.ID}}" class="btn btn-secondary">انصراف</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{template "footer" .}}
+{{end}}

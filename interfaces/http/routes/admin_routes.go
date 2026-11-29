@@ -183,6 +183,11 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 
 		//customer
 		authGrp.GET("/admins/customers", adminHlr.IndexCustomer)
+		authGrp.GET("/admins/customers/:id", adminHlr.ShowCustomer)
+		authGrp.GET("/admins/customers/:id/edit", adminHlr.EditCustomer)
+		authGrp.POST("/admins/customers/:id", adminHlr.UpdateCustomer)
+		authGrp.POST("/admins/customers/:id/toggle", adminHlr.ToggleCustomer)
+		authGrp.POST("/admins/customers/:id/delete", adminHlr.DeleteCustomer)
 
 		//order fees (shipping / packaging tariffs)
 		feesGrp := authGrp.Group("/admins/fees")

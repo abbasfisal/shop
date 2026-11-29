@@ -1,0 +1,150 @@
+{{define "admin_show_customer"}}
+    {{template "head" .}}
+    {{template "navbar" .}}
+    {{template "sidebar" .}}
+
+    <div class="content-wrapper">
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1 class="m-0 text-dark">مشتری: {{.CUSTOMER.FirstName}} {{.CUSTOMER.LastName}}</h1>
+                    </div>
+                    <div class="col-sm-6 text-left">
+                        <a href="/admins/customers/{{.CUSTOMER.ID}}/edit" class="btn btn-primary btn-sm">
+                            <i class="fa fa-edit ml-1"></i> ویرایش
+                        </a>
+                        <a href="/admins/customers" class="btn btn-secondary btn-sm">بازگشت</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container-fluid">
+                {{if .MESSAGE}}<div class="alert alert-info py-2">{{.MESSAGE}}</div>{{end}}
+
+                <!-- stats -->
+                <div class="row">
+                    <div class="col-lg-3 col-6">
+                        <div class="info-box bg-gradient-info" data-rtl="true">
+                            <span class="info-box-icon"><i class="ion ion-bag"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">تعداد سفارش</span>
+                                <span class="info-box-number">{{.STATS.OrderCount}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="info-box bg-gradient-success" data-rtl="true">
+                            <span class="info-box-icon"><i class="ion ion-cash"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">مجموع خرید (تومان)</span>
+                                <span class="info-box-number">{{printf "%.0f" .STATS.TotalSpent}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="info-box bg-gradient-teal" data-rtl="true">
+                            <span class="info-box-icon"><i class="ion ion-clock"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">آخرین خرید</span>
+                                <span class="info-box-number" style="font-size:15px">{{if .STATS.LastOrderAt}}{{dateValue .STATS.LastOrderAt}}{{else}}—{{end}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="info-box {{if .CUSTOMER.Status}}bg-gradient-primary{{else}}bg-gradient-danger{{end}}" data-rtl="true">
+                            <span class="info-box-icon"><i class="ion ion-{{if .CUSTOMER.Status}}checkmark{{else}}close{{end}}-round"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">وضعیت</span>
+                                <span class="info-box-number" style="font-size:15px">{{if .CUSTOMER.Status}}فعال{{else}}غیرفعال{{end}}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- profile -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header"><h3 class="card-title mb-0">اطلاعات مشتری</h3></div>
+                            <div class="card-body">
+                                <table class="table table-sm mb-0">
+                                    <tr><td class="text-muted">شناسه</td><td dir="ltr">{{.CUSTOMER.ID}}</td></tr>
+                                    <tr><td class="text-muted">نام</td><td>{{.CUSTOMER.FirstName}}</td></tr>
+                                    <tr><td class="text-muted">نام خانوادگی</td><td>{{.CUSTOMER.LastName}}</td></tr>
+                                    <tr><td class="text-muted">موبایل</td><td dir="ltr">{{.CUSTOMER.Mobile}}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- addresses -->
+                        <div class="card">
+                            <div class="card-header"><h3 class="card-title mb-0">آدرس‌ها</h3></div>
+                            <div class="card-body">
+                                {{if .ADDRESSES}}
+                                    {{range .ADDRESSES}}
+                                        <div class="border rounded p-2 mb-2">
+                                            <b>{{.ReceiverName}}</b> — <span dir="ltr">{{.ReceiverMobile}}</span>
+                                            <div class="text-muted small mt-1">{{.ReceiverAddress}}</div>
+                                            <div class="text-muted small">کد پستی: <span dir="ltr">{{.ReceiverPostalCode}}</span></div>
+                                        </div>
+                                    {{end}}
+                                {{else}}
+                                    <div class="text-muted">آدرسی ثبت نشده است.</div>
+                                {{end}}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- orders -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header"><h3 class="card-title mb-0">سفارش‌ها</h3></div>
+                            <div class="card-body table-responsive p-0">
+                                {{if .ORDERS}}
+                                    <table class="table table-hover table-valign-middle mb-0">
+                                        <thead>
+                                        <tr>
+                                            <th>شماره</th>
+                                            <th>مبلغ</th>
+                                            <th>وضعیت</th>
+                                            <th>تاریخ</th>
+                                            <th></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {{range .ORDERS}}
+                                            <tr>
+                                                <td dir="ltr">#{{.OrderNumber}}</td>
+                                                <td>{{printf "%.0f" .GrandTotal}}</td>
+                                                <td>
+                                                    {{if eq .OrderStatus 0}}<span class="badge badge-secondary">در انتظار پرداخت</span>
+                                                    {{else if eq .OrderStatus 1}}<span class="badge badge-success">پرداخت شده</span>
+                                                    {{else if eq .OrderStatus 2}}<span class="badge badge-danger">لغو شده</span>
+                                                    {{else if lt .OrderStatus 5}}<span class="badge badge-info">در حال پردازش</span>
+                                                    {{else if lt .OrderStatus 8}}<span class="badge badge-primary">ارسال شده</span>
+                                                    {{else}}<span class="badge badge-dark">تکمیل/مرجوع</span>
+                                                    {{end}}
+                                                </td>
+                                                <td class="text-muted small">{{dateValue .CreatedAt}}</td>
+                                                <td><a href="/admins/orders/{{.ID}}/details" class="btn btn-sm btn-outline-primary">جزئیات</a></td>
+                                            </tr>
+                                        {{end}}
+                                        </tbody>
+                                    </table>
+                                {{else}}
+                                    <div class="text-center text-muted py-5">سفارشی ثبت نشده است.</div>
+                                {{end}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /.container-fluid -->
+        </div>
+    </div>
+
+    {{template "footer" .}}
+{{end}}

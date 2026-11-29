@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدیریت کامل مشتریان در پنل ادمین</title>
+<style>
+  :root{--bg:#0f1220;--card:#171a2b;--card2:#1e2238;--line:#2a2f4a;--txt:#e8ebf5;--muted:#9aa3c0;--brand:#6c8cff;--brand2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--chip:#242a44}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0b0e1a,#0f1220 45%,#0c1024);color:var(--txt);font-family:"Segoe UI",Tahoma,Vazirmatn,sans-serif;line-height:1.95;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{background:radial-gradient(1000px 360px at 85% -10%,rgba(108,140,255,.25),transparent),var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 28px;margin-bottom:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  header.hero h1{margin:0 0 10px;font-size:25px} header.hero p{margin:0;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:#cfd6f2;padding:6px 12px;border-radius:999px;font-size:12.5px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:20px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  h2{font-size:20px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+  p{color:#d7dcf0} ul,ol{padding-right:22px} li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top}
+  th{background:#20253d;color:#cfd6f2}
+  code{background:#0c1024;border:1px solid var(--line);border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#a9c1ff}
+  pre{direction:ltr;text-align:left;background:#0b0f1e;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:12.5px;color:#cfe0ff;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6}
+  .callout{border-right:4px solid var(--brand);background:rgba(108,140,255,.08);padding:12px 16px;border-radius:10px;margin:12px 0}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .b-add{background:rgba(34,197,94,.14);color:#8ff0b3;border:1px solid rgba(34,197,94,.35)}
+  .b-edit{background:rgba(56,189,248,.14);color:#9bdcff;border:1px solid rgba(56,189,248,.35)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <h1>مدیریت کامل مشتریان در پنل ادمین</h1>
+  <p>از «فقط لیست» به مدیریت کامل: جستجو/فیلتر، مشخصات خرید، مشاهده پروفایل، ویرایش، قفل/فعال‌سازی و حذف</p>
+  <div class="meta"><span class="chip">تاریخ: ۱۴۰۵/۰۹/۰۸</span><span class="chip">Clean Architecture</span><span class="chip">RTL</span></div>
+</header>
+
+<section>
+  <h2><span class="num">۱</span>خلاصه اجرایی</h2>
+  <p>بخش مشتریان ادمین کامل شد: لیست با جستجوی نام/موبایل و فیلتر وضعیت، همراه با تعداد سفارش، مجموع خرید و آخرین خرید؛ صفحه مشاهده با آمار، آدرس‌ها و سفارش‌ها؛ فرم ویرایش؛ و عملیات قفل/فعال‌سازی و حذف. همه بر پایه‌ی معماری لایه‌ای پروژه (entity → repository interface → GORM → usecase → handler → route → template).</p>
+</section>
+
+<section>
+  <h2><span class="num">۲</span>درخواست اصلی</h2>
+  <div class="callout">«مشتری — فقط لیست مشتریان که نوشتی مبتدی این رو هم کامل‌ترین بده»</div>
+</section>
+
+<section>
+  <h2><span class="num">۳</span>تغییرات</h2>
+  <table>
+    <tr><th>فایل</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>domain/entities/customer.go</code></td><td><span class="badge b-add">Add</span></td><td><code>CustomerListRow</code> و <code>CustomerStats</code></td></tr>
+    <tr><td><code>domain/repositories/customer_repository_interface.go</code></td><td><span class="badge b-edit">Edit</span></td><td>متدهای GetList/FindByID/GetStats/GetAddresses/GetOrders/Update/Delete</td></tr>
+    <tr><td><code>infrastructure/repositories/customer/customer_repository.go</code></td><td><span class="badge b-edit">Edit</span></td><td>پیاده‌سازی کوئری‌های آماری و عملیات</td></tr>
+    <tr><td><code>application/dto/admin/customer_response.go</code></td><td><span class="badge b-edit">Edit</span></td><td>DTO لیست غنی‌شده و جزئیات</td></tr>
+    <tr><td><code>application/usecases/customer/*.go</code></td><td><span class="badge b-edit">Edit</span></td><td>Index/Show/Update/Delete</td></tr>
+    <tr><td><code>interfaces/http/requests/admin/update_customer_request.go</code></td><td><span class="badge b-add">Add</span></td><td>فرم ویرایش</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/customer_handler.go</code></td><td><span class="badge b-edit">Edit</span></td><td>هندلرهای کامل</td></tr>
+    <tr><td><code>interfaces/http/routes/admin_routes.go</code></td><td><span class="badge b-edit">Edit</span></td><td>مسیرهای show/edit/update/toggle/delete</td></tr>
+    <tr><td><code>templates/admin/admin_index_customer.html</code></td><td><span class="badge b-edit">Edit</span></td><td>لیست حرفه‌ای + جستجو/فیلتر/عملیات</td></tr>
+    <tr><td><code>templates/admin/admin_show_customer.html</code></td><td><span class="badge b-add">Add</span></td><td>پروفایل + آمار + آدرس + سفارش</td></tr>
+    <tr><td><code>templates/admin/admin_edit_customer.html</code></td><td><span class="badge b-add">Add</span></td><td>فرم ویرایش</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">۴</span>نکات فنی</h2>
+  <ul>
+    <li>آمار خرید با یک کوئری تجمیعی (<code>COUNT/SUM/MAX</code>) محاسبه می‌شود تا N+1 رخ ندهد.</li>
+    <li>فیلتر وضعیت با <code>active/inactive</code> و جستجو با <code>ILIKE</code> روی نام/موبایل.</li>
+    <li><code>Update</code> با <code>Select</code> انجام می‌شود تا مقدار <code>active=false</code> هم ذخیره شود (GORM Updates با struct مقادیر صفر را رد می‌کند).</li>
+    <li>حذف به‌صورت soft-delete است (<code>deleted_at</code>).</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">۵</span>تست و اعتبارسنجی</h2>
+  <pre>go build ./...   # ✅
+go vet ./...     # ✅
+go test ./...    # ✅ (شامل تست parse تمپلیت‌ها)</pre>
+</section>
+
+<footer>گزارش بخش مدیریت مشتریان — ۱۴۰۵/۰۹/۰۸</footer>
+</div>
+</body>
+</html>
