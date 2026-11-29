@@ -121,7 +121,7 @@
                                         </div>
                                         <div class="col-md-3 form-group">
                                             <label>تاریخ انقضای محصول</label>
-                                            <input type="date" class="form-control" name="expires_at"
+                                            <input type="text" class="form-control jalali-date" autocomplete="off" name="expires_at"
                                                    value="{{range .OLDS.expires_at}}{{.}}{{end}}">
                                             <span class="text-danger small">{{.ERRORS.expires_at}}</span>
                                         </div>
@@ -241,7 +241,7 @@
                                         </div>
                                         <div class="col-md-3 form-group">
                                             <label>تاریخ انقضای واریانت</label>
-                                            <input type="date" class="form-control" name="simple_expires_at"
+                                            <input type="text" class="form-control jalali-date" autocomplete="off" name="simple_expires_at"
                                                    value="{{range .OLDS.simple_expires_at}}{{.}}{{end}}">
                                             <span class="text-danger small">{{.ERRORS.simple_expires_at}}</span>
                                         </div>
@@ -454,7 +454,7 @@
                     '<option value="active"' + (status === 'active' ? ' selected' : '') + '>فعال</option>' +
                     '<option value="inactive"' + (status === 'inactive' ? ' selected' : '') + '>غیرفعال</option>' +
                     '</select></td>' +
-                    '<td><input type="date" class="form-control form-control-sm" name="variants[' + i + '][expires_at]" value="' + expires + '"></td>' +
+                    '<td><input type="text" class="form-control form-control-sm jalali-date" autocomplete="off" name="variants[' + i + '][expires_at]" value="' + expires + '"></td>' +
                     '</tr>';
             });
 

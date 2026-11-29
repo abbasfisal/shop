@@ -56,13 +56,13 @@
                     </div>
                     <div class="col-md-4 form-group">
                         <label>شروع (اختیاری)</label>
-                        <input type="date" class="form-control" name="starts_at"
+                        <input type="text" class="form-control jalali-date" autocomplete="off" name="starts_at"
                                value="{{if index .OLD "starts_at"}}{{index .OLD "starts_at"}}{{else}}{{$slider.StartsAt}}{{end}}">
                         <span class="text-danger">{{.ERRORS.starts_at}}</span>
                     </div>
                     <div class="col-md-4 form-group">
                         <label>پایان (اختیاری)</label>
-                        <input type="date" class="form-control" name="ends_at"
+                        <input type="text" class="form-control jalali-date" autocomplete="off" name="ends_at"
                                value="{{if index .OLD "ends_at"}}{{index .OLD "ends_at"}}{{else}}{{$slider.EndsAt}}{{end}}">
                         <span class="text-danger">{{.ERRORS.ends_at}}</span>
                     </div>

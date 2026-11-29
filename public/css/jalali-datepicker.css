@@ -1,0 +1,109 @@
+/* =========================================================================
+   Jalali (Shamsi) date picker styling — RTL, self-contained.
+   ========================================================================= */
+.jalali-date {
+    cursor: pointer;
+    background-image: none !important;
+}
+.jalali-pop {
+    position: absolute;
+    z-index: 3000;
+    width: 300px;
+    max-width: 92vw;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, .22);
+    padding: 10px;
+    direction: rtl;
+    font-family: "Segoe UI", Tahoma, Vazirmatn, sans-serif;
+    display: none;
+}
+.jalali-pop.is-open { display: block; }
+
+.jalali-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+.jalali-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: #0f172a;
+    flex: 1;
+    text-align: center;
+}
+.jalali-nav {
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.jalali-nav:hover { background: #e2e8f0; }
+
+.jalali-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+.jalali-wd {
+    text-align: center;
+    font-size: 11px;
+    color: #64748b;
+    padding: 4px 0;
+    font-weight: 600;
+}
+.jalali-day, .jalali-empty {
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    height: 34px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #1e293b;
+    transition: background .12s ease, color .12s ease;
+}
+.jalali-day:hover { background: #eef2ff; color: #4338ca; }
+.jalali-day.is-today { box-shadow: inset 0 0 0 1.5px #6366f1; }
+.jalali-day.is-sel {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-weight: 700;
+}
+.jalali-day.is-sel:hover { color: #fff; }
+
+.jalali-foot {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #eef2f7;
+}
+.jalali-btn {
+    flex: 1;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 9px;
+    height: 32px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.jalali-btn:hover { background: #eef2ff; }
+.jalali-clear { color: #dc2626; }
+.jalali-clear:hover { background: #fef2f2; }
+
+@media (max-width: 575.98px) {
+    .jalali-pop { width: 280px; }
+    .jalali-day, .jalali-empty { height: 32px; }
+}
