@@ -7,6 +7,7 @@ import (
 	"shop/domain/domain_err"
 	"shop/domain/entities"
 	"shop/domain/repositories"
+	"shop/pkg/util"
 
 	"github.com/gin-gonic/gin"
 )
@@ -79,11 +80,40 @@ func (s *AccountService) AddressList(c *gin.Context, customerID uint) ([]entitie
 	return addresses, domain_err.CustomError{}
 }
 
+// GetAddress loads one of the customer's addresses (addressID 0 = primary).
+func (s *AccountService) GetAddress(c *gin.Context, customerID, addressID uint) (*entities.Address, domain_err.CustomError) {
+	address, err := s.repo.FindAddress(c, customerID, addressID)
+	if err != nil {
+		return nil, domain_err.HandleError(err, domain_err.RecordNotFound)
+	}
+	return address, domain_err.CustomError{}
+}
+
 func (s *AccountService) AddressDelete(c *gin.Context, customerID, addressID uint) domain_err.CustomError {
 	if err := s.repo.DeleteAddress(c, customerID, addressID); err != nil {
 		return domain_err.HandleError(err, domain_err.SomethingWrongHappened)
 	}
 	return domain_err.CustomError{}
+}
+
+// AddressUpdate edits an address that belongs to the customer.
+func (s *AccountService) AddressUpdate(c *gin.Context, customerID, addressID uint, receiverName, receiverMobile, receiverAddress, receiverPostalCode string) domain_err.CustomError {
+	if !util.ValidateIRMobile(receiverMobile) {
+		return domain_err.New(domain_err.IRMobileIsInvalid, domain_err.IRMobileIsInvalid, 422)
+	}
+	if err := s.repo.UpdateAddress(c, customerID, addressID, receiverName, receiverMobile, receiverAddress, receiverPostalCode); err != nil {
+		return domain_err.HandleError(err, domain_err.SomethingWrongHappened)
+	}
+	return domain_err.CustomError{}
+}
+
+// ReturnedOrders lists the customer's returned orders (درخواست مرجوعی).
+func (s *AccountService) ReturnedOrders(c *gin.Context, customerID uint) ([]*entities.Order, domain_err.CustomError) {
+	orders, err := s.repo.ListReturnedOrders(c, customerID)
+	if err != nil {
+		return nil, domain_err.HandleError(err, domain_err.SomethingWrongHappened)
+	}
+	return orders, domain_err.CustomError{}
 }
 
 // ---------------- coupons ----------------

@@ -293,15 +293,17 @@ func (h *HomeService) RemoveCartItem(c *gin.Context, req *requests.IncreaseCartI
 	return true
 }
 
-func (h *HomeService) StoreAddress(c *gin.Context, req *requests.StoreAddressRequest) {
-	err := h.repo.CreateOrUpdateAddress(c, req)
+func (h *HomeService) StoreAddress(c *gin.Context, req *requests.StoreAddressRequest) uint {
+	id, err := h.repo.CreateOrUpdateAddress(c, req)
 	if err != nil {
 		fmt.Println("[home_service]-[StoreAddress]-err:", err)
+		return 0
 	}
+	return id
 }
 
 // ProcessOrderPayment convert cart to order and remove cart
-func (h *HomeService) ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinpal) (*entities.Order, *entities.Payment, uint, error) {
+func (h *HomeService) ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinpal, addressID uint) (*entities.Order, *entities.Payment, uint, error) {
 
 	customer, _ := helpers.GetAuthUser(c)
 
@@ -331,7 +333,7 @@ func (h *HomeService) ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinp
 	}
 
 	t := time.Now()
-	order, inventoryID, err := h.repo.GenerateOrderFromCart(c, discount, couponID, couponCode, freeShipping)
+	order, inventoryID, err := h.repo.GenerateOrderFromCart(c, discount, couponID, couponCode, freeShipping, addressID)
 	s := time.Since(t)
 	fmt.Println("time left : ", s)
 

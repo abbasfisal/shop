@@ -40,10 +40,12 @@ type HomeServiceInterface interface {
 	CartItemIncrement(c *gin.Context, req *requests.IncreaseCartItemQty) error
 	CartItemDecrement(c *gin.Context, req *requests.IncreaseCartItemQty) bool
 	RemoveCartItem(c *gin.Context, req *requests.IncreaseCartItemQty) bool
-	StoreAddress(c *gin.Context, req *requests.StoreAddressRequest)
+	// StoreAddress persists a new address and returns its id (0 on failure).
+	StoreAddress(c *gin.Context, req *requests.StoreAddressRequest) uint
 
-	// ProcessOrderPayment convert cart to order and remove cart
-	ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinpal) (*entities.Order, *entities.Payment, uint, error)
+	// ProcessOrderPayment convert cart to order and remove cart. addressID is
+	// the checkout-selected address (0 = the customer's primary address).
+	ProcessOrderPayment(c *gin.Context, zarin *zarinpal.Zarinpal, addressID uint) (*entities.Order, *entities.Payment, uint, error)
 
 	VerifyPayment(c *gin.Context, payment *entities.Order, refID string, verified bool)
 	GetPaymentBy(c *gin.Context, authority string) (*entities.Order, entities.Customer, error)

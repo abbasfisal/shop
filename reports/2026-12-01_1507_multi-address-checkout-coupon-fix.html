@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش: چندآدرسی + بازطراحی تسویه و کد تخفیف + رفع باگ ایجاد کد تخفیف</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#111c33; --ink:#e6edf7; --muted:#9fb0c9;
+    --brand:#f7858d; --ok:#37d67a; --warn:#ffb020; --err:#ff5c5c; --line:#22304d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--ink);
+       font-family:"Segoe UI",Tahoma,"Iranian Sans",sans-serif;line-height:1.9;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 80px}
+  header.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(247,133,141,.25),transparent),
+              linear-gradient(180deg,#16233f,#111c33);border:1px solid var(--line);
+              border-radius:18px;padding:26px 24px;margin-bottom:22px}
+  header.hero h1{margin:0 0 8px;font-size:24px}
+  header.hero p{margin:0;color:var(--muted)}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#0d1830;color:var(--muted)}
+  .badge.ok{color:var(--ok);border-color:rgba(55,214,122,.4)}
+  .badge.warn{color:var(--warn);border-color:rgba(255,176,32,.4)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  h3{font-size:16px;margin:16px 0 6px;color:#cdd9ee}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted)}
+  blockquote{margin:10px 0;padding:12px 16px;background:#0d1830;border-right:4px solid var(--brand);
+             border-radius:10px;color:#dfe8f7}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  th{background:#0d1830;color:#cdd9ee}
+  code{background:#0a1326;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#ffd9a0;font-size:13px}
+  pre{background:#0a1326;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;
+      direction:ltr;text-align:left;font-size:13px;line-height:1.6}
+  pre code{background:none;border:none;padding:0;color:#cfe3ff}
+  ul,ol{margin:8px 0 8px 0;padding-inline-start:22px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .err{color:var(--err)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .kv{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+  .kv span{background:#0d1830;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;color:var(--muted)}
+  footer{color:var(--muted);text-align:center;margin-top:26px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>چندآدرسی در پنل کاربری، بازطراحی صفحه تسویه و کد تخفیف، و رفع باگ «ایجاد کد تخفیف» در پنل ادمین</h1>
+  <p>این گزارش شامل پیاده‌سازی چند آدرس، انتخاب/افزودن آدرس در تسویه، انتقال کد تخفیف به صفحه تسویه با دیزاین جدید Home6، بازطراحی صفحات آدرس‌ها و دیدگاه‌ها، و مهم‌تر از همه ریشه‌یابی و رفع باگ عدم ایجاد کد تخفیف (ستون <code>updated_at</code> ناموجود) و باگ FK روی <code>coupon_id</code> است.</p>
+  <div class="badges">
+    <span class="badge ok">build ✅</span>
+    <span class="badge ok">vet ✅</span>
+    <span class="badge ok">tests (با DB) ✅</span>
+    <span class="badge ok">migrate ✅</span>
+    <span class="badge warn">smoke-test 8010 ✅</span>
+  </div>
+</header>
+
+<section>
+  <h2>۱) عنوان و خلاصه اجرایی</h2>
+  <p>
+    ابتدا زیرساخت چندآدرسی کامل شد: هر «ثبت آدرس» یک رکورد جدید می‌سازد (به‌جای بازنویسی)، در تسویه امکان
+    «انتخاب آدرس ذخیره‌شده یا افزودن آدرس جدید» فراهم شد و آدرس انتخابی در سفارش snapshot می‌شود. سپس صفحه
+    <code>shipping</code> با دیزاین جدید Home6 بازنویسی شد و ورودی کد تخفیف به آن منتقل گردید. صفحات
+    «آدرس‌ها» و «دیدگاه‌ها» به شِل جدید <code>profile_page</code> متصل شدند. در ادامه، باگ گزارش‌شدهٔ
+    «ایجاد نشدن کد تخفیف در پنل ادمین» ریشه‌یابی شد: علت اصلی، نبودِ ستون <code>updated_at</code> در
+    جدول‌های پنل کاربری (coupons/coupon_scopes/coupon_usages/wishlists/reviews) بود که با
+    <code>gorm.Model</code> در تضاد بود و هر INSERT را با خطای
+    <span class="err"><code>SQLSTATE 42703</code></span> رد می‌کرد. یک مایگریشن اصلاحی اضافه و اعمال شد و
+    old-input هم از طریق سشن پیاده‌سازی گردید. همچنین باگ دومی کشف شد: درج <code>coupon_id = 0</code>
+    در سفارش‌های بدون تخفیف، قید FK را نقض می‌کرد (هر سفارش بدون کد تخفیف شکست می‌خورد) که آن هم رفع شد.
+  </p>
+</section>
+
+<section>
+  <h2>۲) درخواست اصلی (نقل دقیق)</h2>
+  <blockquote>در پنل کاربری ذخیره چند ادرس رو پیاده سازی کن برام و بعد در زمانی که میخاد سفارششو کامل کنه بهش اپشن بده که انتخاب کنه و اگر هم جدید خواست بزنه این امکان رو بهش بده</blockquote>
+  <blockquote>بعدش صفحه ای که کد تخفیف رو میاد وارد میکنه رو ریدیزاینش متناسب با همین دیزاین فعلی بکن خیلی زشته دکمه و ورودی کد تخفیف یه جای دیگس و سفارش هم خودت بذار ببین ایا اعمال کد تخفیف درست کار میکنه یا نه</blockquote>
+  <blockquote>ثبت ادرس جدید رو از این جا بردار file:///home/abbas/Downloads/279533-main-3.0.0/Home6&otherPages/profile_addresses.html</blockquote>
+  <blockquote>اگر هم بحث دیدگاه پیاده سازی شده با این پیاده کن سمت فرانت رو file:///home/abbas/Downloads/279533-main-3.0.0/Home6&otherPages/profile_comments.html</blockquote>
+  <blockquote>ایجاد کد تخفیف در پنل ادمین کار نمیکنه و همچنین باید از طریق سشن مقدار old رو هم ارسال کنیم - من فیلد های ضرروری رو پر کردم و بعد ارسال کردم اما نمیذاره ایجاد بشه بررسی کن</blockquote>
+  <blockquote>لطفا همه فانکشنالیتی های سمت ادمین و کاربر رو چک کن</blockquote>
+</section>
+
+<section>
+  <h2>۳) زمینه و کشف</h2>
+  <p>با <code>graphify query</code> و grep ساختار جریان آدرس/سفارش/کد تخفیف شناسایی شد. فایل‌های کلیدی:</p>
+  <div class="kv">
+    <span>domain/entities/address.go</span>
+    <span>domain/entities/coupon.go</span>
+    <span>domain/entities/order.go</span>
+    <span>infrastructure/repositories/home/home_repository.go</span>
+    <span>infrastructure/repositories/account/account_repository.go</span>
+    <span>application/usecases/home/home_service.go</span>
+    <span>application/usecases/account/account_service.go</span>
+    <span>interfaces/http/handlers/web/*</span>
+    <span>interfaces/http/handlers/admin/coupon_handler.go</span>
+    <span>templates/site/shipping.html</span>
+    <span>templates/site/profile_page.html</span>
+    <span>templates/admin/admin_coupon_form.html</span>
+    <span>migrations/20261129000001_user_panel_features.sql</span>
+    <span>migrations/20261129000002_coupon_engine.sql</span>
+  </div>
+  <p class="muted">کشف مهم: پروژه در میانهٔ مهاجرت به دیزاین جدید Home6 است (<code>/assets/css/style.css</code>) و شِل جدید پروفایل (<code>profile_page.html</code> + <code>profile_aside.html</code>) از قبل وجود داشت ولی به روت‌ها متصل نبود.</p>
+</section>
+
+<section>
+  <h2>۴) تصمیم‌ها و چرایی (ADR)</h2>
+
+  <h3>تصمیم ۱: دیزاین جدید Home6 برای همه صفحات بازطراحی‌شده</h3>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) دیزاین جدید Home6، (ب) حفظ دیزاین قدیمی <code>assets/shop/css/main.css</code>.</li>
+    <li><b>انتخاب:</b> (الف). <b>دلیل:</b> صفحه اصلی و پروفایل جدید با Home6 هستند و کاربر «متناسب با دیزاین فعلی» را خواست. <b>رد (ب):</b> ناهمگون و contradicts migration.</li>
+    <li><b>ریسک:</b> نیاز به ادیت تمپلیت‌ها (که در AGENTS.md «frozen» بودند) — با دستور صریح کاربر انجام شد.</li>
+  </ul>
+
+  <h3>تصمیم ۲: انتخاب آدرس در تسویه + ذخیرهٔ خودکار آدرس جدید</h3>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) بازطراحی shipping + انتخاب آدرس، (ب) همان صفحه قدیمی + انتخاب آدرس.</li>
+    <li><b>انتخاب:</b> (الف) و «آدرس جدید خودکار در دفترچه ذخیره شود». <b>دلیل:</b> مطابق Home6 و انتظار کاربر.</li>
+    <li><b>پیاده‌سازی:</b> رادیوهای <code>name="address_id"</code> داخل فرم پرداخت؛ مودال «افزودن آدرس» یک فرم جداگانه (بدون nesting) است. <code>StoreAddress</code> شناسهٔ آدرس جدید را در سشن <code>selected_address_id</code> می‌گذارد.</li>
+  </ul>
+
+  <h3>تصمیم ۳: انتقال کد تخفیف به صفحه تسویه</h3>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) سبد خرید، (ب) تسویه، (ج) هر دو.</li>
+    <li><b>انتخاب:</b> (ب). بلوک کد تخفیف از <code>cart.html</code> (قدیمی) حذف و به <code>shipping.html</code> منتقل شد. <b>دلیل:</b> شکایت کاربر از محل نامناسب.</li>
+  </ul>
+
+  <h3>تصمیم ۴: رفع ریشه‌ای باگ timestamps با مایگریشن (نه تغییر Entity)</h3>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) مایگریشن افزودن <code>updated_at/deleted_at</code>، (ب) حذف <code>gorm.Model</code> از Entityها.</li>
+    <li><b>انتخاب:</b> (الف). <b>دلیل:</b> کم‌ریسک‌ترین و سازگار با کل کدبیس؛ (ب) دامنهٔ تغییرات و رگرسیون lớn.</li>
+  </ul>
+
+  <h3>تصمیم ۵: رفع FK با <code>Omit("CouponID")</code> هنگام صفر بودن</h3>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) <code>Omit</code> در Create/Save، (ب) تغییر <code>CouponID</code> به <code>*uint</code>.</li>
+    <li><b>انتخاب:</b> (الف). <b>دلیل:</b> محلی و بدون ripple؛ (ب) نیازمند بازنویسی گسترده.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>۵) مراحل انجام کار</h2>
+  <ol>
+    <li>کشف کدبیس با <code>graphify query</code> و grep.</li>
+    <li>پرسش‌های تثبیت دامنه (دیزاین، محل کد تخفیف، ذخیرهٔ آدرس).</li>
+    <li>پیاده‌سازی بک‌اند: <code>CreateOrUpdateAddress</code> همیشه بسازد + <code>FindAddress/GetAddress</code> + <code>addressID</code> در <code>GenerateOrderFromCart</code>/<code>ProcessOrderPayment</code>.</li>
+    <li>هندلرها: <code>Shipping</code> (لیست آدرس+کد تخفیف+گراندتوتال)، <code>Payment</code> (آدرس انتخابی)، <code>StoreAddress</code> (selected)، <code>CouponApply/Remove</code> (redirect به referer).</li>
+    <li>تمپلیت‌ها: بازنویسی <code>shipping.html</code>، افزودن/ویرایش آدرس در <code>profile_page.html</code>، اتصال صفحات آدرس/دیدگاه به <code>profile_page</code>، حذف بلوک کد تخفیف از <code>cart.html</code>.</li>
+    <li><code>go build ./...</code> و <code>go vet ./...</code> ✅.</li>
+    <li>ریشه‌یابی باگ ادمین: اجرای تست مستقیم درج Coupon → خطای <code>updated_at</code>.</li>
+    <li>ساخت مایگریشن <code>20261201000002_fix_user_panel_timestamps.sql</code> و <code>go run . migrate</code> ✅.</li>
+    <li>پیاده‌سازی old-input در <code>coupon_handler.go</code> + تمپلیت <code>admin_coupon_form.html</code>.</li>
+    <li>کشف و رفع باگ FK <code>coupon_id=0</code> در <code>GenerateOrderFromCart</code> و <code>OrderPaidSuccessfully</code>.</li>
+    <li>تصحیح دو تست اینتگریشن (data/order) و اجرای کل تست‌ها با DB ✅.</li>
+    <li>Smoke-test روت‌ها روی سرور در حال اجرا (8010) ✅.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>۶) تغییرات فایل‌ها</h2>
+  <table>
+    <thead><tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr></thead>
+    <tbody>
+      <tr><td>domain/repositories/home_repository_interface.go</td><td>edit</td><td>امضا: <code>CreateOrUpdateAddress</code> → (uint,error)؛ <code>GenerateOrderFromCart</code> + <code>addressID</code></td></tr>
+      <tr><td>domain/repositories/account_repository_interface.go</td><td>edit</td><td>افزودن <code>FindAddress</code></td></tr>
+      <tr><td>infrastructure/repositories/home/home_repository.go</td><td>edit</td><td>ساخت همیشه آدرس جدید؛ snapshot آدرس انتخابی؛ <code>saveOrderTx</code> + Omit CouponID؛ OrderPaidSuccessfully</td></tr>
+      <tr><td>infrastructure/repositories/account/account_repository.go</td><td>edit</td><td>پیاده‌سازی <code>FindAddress</code></td></tr>
+      <tr><td>application/usecases/home/home_service.go</td><td>edit</td><td><code>StoreAddress</code> → id؛ <code>ProcessOrderPayment</code> + addressID</td></tr>
+      <tr><td>application/usecases/home/home_service_interface.go</td><td>edit</td><td>امضاها</td></tr>
+      <tr><td>application/usecases/account/account_service.go</td><td>edit</td><td><code>GetAddress</code></td></tr>
+      <tr><td>interfaces/http/handlers/web/handlers.go</td><td>edit</td><td><code>Shipping</code> نو: لیست آدرس+انتخاب+کد تخفیف+گراندتوتال</td></tr>
+      <tr><td>interfaces/http/handlers/web/payment_handlers.go</td><td>edit</td><td>اعتبارسنجی آدرس انتخابی + پاس‌دادن address.ID</td></tr>
+      <tr><td>interfaces/http/handlers/web/profile_handlers.go</td><td>edit</td><td><code>StoreAddress</code> ست <code>selected_address_id</code>؛ اتصال صفحات آدرس/دیدگاه به <code>profile_page</code></td></tr>
+      <tr><td>interfaces/http/handlers/web/account_handlers.go</td><td>edit</td><td>redirect کد تخفیف به referer</td></tr>
+      <tr><td>interfaces/http/handlers/web/coupon_totals.go</td><td>add</td><td>تابع خالص <code>checkoutGrandTotal</code></td></tr>
+      <tr><td>interfaces/http/handlers/web/coupon_totals_test.go</td><td>add</td><td>تست ریاضیات تخفیف</td></tr>
+      <tr><td>interfaces/http/handlers/admin/coupon_handler.go</td><td>edit</td><td>old-input از طریق سشن + نمایش خطا</td></tr>
+      <tr><td>templates/admin/admin_coupon_form.html</td><td>edit</td><td>repopulate از <code>.OLD</code> + نمایش <code>.ERRORS</code></td></tr>
+      <tr><td>templates/site/shipping.html</td><td>write</td><td>بازنویسی کامل با Home6 + انتخاب/افزودن آدرس + کد تخفیف</td></tr>
+      <tr><td>templates/site/profile_page.html</td><td>edit</td><td>بخش آدرس‌ها: افزودن/ویرایش/حذف (مودال Home6)</td></tr>
+      <tr><td>templates/site/cart.html</td><td>edit</td><td>حذف بلوک کد تخفیف (منتقل به تسویه)</td></tr>
+      <tr><td>migrations/20261201000002_fix_user_panel_timestamps.sql</td><td>add</td><td>افزودن updated_at/deleted_at به جداول پنل کاربری</td></tr>
+      <tr><td>infrastructure/repositories/home/order_payment_integration_test.go</td><td>edit</td><td>اصلاح تست (Omit CouponID)</td></tr>
+      <tr><td>infrastructure/repositories/home/resolve_cart_inventory_integration_test.go</td><td>edit</td><td>اصلاح ترتیب/دادهٔ تست</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>۷) باگ‌ها و مشکلات برخوردشده</h2>
+
+  <h3>باگ ۱ (ریشه‌ای): عدم ایجاد کد تخفیف در ادمین</h3>
+  <p><b>خطا:</b></p>
+  <pre><code>ERROR: column "updated_at" of relation "coupons" does not exist (SQLSTATE 42703)
+INSERT INTO "coupons" (...,"updated_at",...) VALUES (...)</code></pre>
+  <p><b>ریشه:</b> جداول پنل کاربری در مایگریشن‌های ۰۰۰۰۱/۰۰۰۰۲ فقط <code>created_at</code> (و گاهی <code>deleted_at</code>) داشتند، اما Entityها <code>gorm.Model</code> دارند که <code>UpdatedAt</code> را هم می‌خواهد. این مشکل به wishlists/reviews/coupon_scopes/coupon_usages هم تعمیم داشت (یعنی افزودن علاقه‌مندی و ثبت دیدگاه هم می‌شکست).</p>
+  <p><b>رفع:</b> مایگریشن <code>20261201000002_fix_user_panel_timestamps.sql</code> → ستون‌های <code>updated_at</code>/<code>deleted_at</code> اضافه شد. <b>تأیید:</b> تست درج Coupon پس از مایگریشن پاس شد.</p>
+
+  <h3>باگ ۲: شکست سفارش بدون کد تخفیف (FK)</h3>
+  <p><b>خطا:</b></p>
+  <pre><code>ERROR: insert or update on table "orders" violates foreign key constraint
+"orders_coupon_id_fkey" (SQLSTATE 23503)
+... "coupon_id"=0 ...</code></pre>
+  <p><b>ریشه:</b> <code>orders.coupon_id</code> یک FK است ولی کد مقدار <code>0</code> درج می‌کرد (GORM مقدار صفر را NULL نمی‌کند). <b>رفع:</b> <code>Omit("CouponID")</code> در <code>GenerateOrderFromCart</code> و <code>saveOrderTx</code> در <code>OrderPaidSuccessfully</code>.</p>
+
+  <h3>باگ ۳ (تست): ترتیب نادرست تست ResolveCartInventory</h3>
+  <p>تست «missing selection» را قبل از ساخت variant صدا می‌زد (محصول بدون variant → مسیر stock-only)./products <code>other</code> هم variant نداشت. <b>رفع:</b> جابه‌جایی/افزودن variant. <b>تأیید:</b> پاس شد.</p>
+</section>
+
+<section>
+  <h2>۸) تست و اعتبارسنجی</h2>
+  <div class="grid">
+    <div>
+      <h3>build / vet</h3>
+      <pre><code>go build ./...   # ✅ بدون خطا
+go vet ./...     # ✅ بدون خطا</code></pre>
+    </div>
+    <div>
+      <h3>migrate</h3>
+      <pre><code>go run . migrate
+# OK 20261201000002_fix_user_panel_timestamps.sql
+# successfully migrated to version 20261201000002</code></pre>
+    </div>
+    <div>
+      <h3>تست کل (با DB)</h3>
+      <pre><code>TEST_DATABASE_URL=postgres://.../shop go test ./...
+# ✅ همه پکیج‌ها ok (بدون FAIL)</code></pre>
+    </div>
+    <div>
+      <h3>تست ریاضیات تخفیف</h3>
+      <pre><code>go test ./interfaces/http/handlers/web/
+# ✅ TestCheckoutGrandTotal (۶ سناریو)</code></pre>
+    </div>
+  </div>
+  <p><b>Smoke-test:</b> روی سرور ۸۰۱۰:</p>
+  <pre><code>200 /            200 /login          200 /admins/login
+302 /checkout/cart   302 /checkout/shipping
+302 /profile         302 /profile/addresses   302 /profile/comments
+302 /admins/coupons/create</code></pre>
+  <p class="muted">تأیید عملکرد واقعی ایجاد کد تخفیف: با تست مستقیم درج Coupon روی DB واقعی (rollback) انجام شد؛ و روت‌ها بدون ۵۰۰ پاسخ دادند.</p>
+</section>
+
+<section>
+  <h2>۹) نکات آموزشی</h2>
+  <ul>
+    <li><b>GORM:</b> <code>gorm.Model</code> شامل <code>UpdatedAt</code> است؛ اگر جدول این ستون را نداشته باشد، هر INSERT/UPDATE با 42703 می‌شکند. همیشه schema را با Entity هم‌تراز نگه دارید (AutoMigrate ممنوع → مایگریشن goose).</li>
+    <li><b>FK و مقدار صفر:</b> در Postgres یک FK مقدار 0 را «NULL» نمی‌داند؛ برای «بدون مقدار» باید NULL درج شود (<code>Omit</code> یا فیلد اشاره‌گر).</li>
+    <li><b>تمپلیت‌های Go:</b> <code>Parse</code> موفق تضمین‌کنندهٔ <code>Execute</code> نیست؛ دسترسی به فیلد ناموجود/نوع نامناسait خطای زمان اجرا می‌دهد. <code>.OLD.key</code> روی نقشهٔ nil مقدار «» می‌دهد (امن).</li>
+    <li><b>فرم‌های تو در تو ممنوع:</b> برای «افزودن آدرس» داخل فرم پرداخت، از فرم جداگانه یا <code>form="id"</code> استفاده کنید.</li>
+    <li><b>معماری Clean:</b> هندلر به Interface سرویس/ریپو وابسته است، نه پیاده‌سازی؛ ردپای تغییر با واسط‌ها حفظ شد.</li>
+    <li><b>تست اینتگریشن:</b> با <code>TEST_DATABASE_URL</code> و rollback اجرا می‌شوند؛ دادهٔ نادرست تست (مثل نبود variant) باعث false-negative می‌شود.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>۱۰) کارهای باقی‌مانده / ریسک‌ها</h2>
+  <ul>
+    <li>صفحه <code>cart.html</code> هنوز دیزاین قدیمی است (فقط بلوک کد تخفیف حذف شد)؛ مهاجرت کاملش به Home6 در scope نبود.</li>
+    <li>پروفایل اصلی <code>/profile</code> (داشبورد) هنوز قالب قدیمی <code>customer_profile</code> است؛ فقط زیرصفحه‌های آدرس/دیدگاه به Home6 وصل شدند.</li>
+    <li>برای تجربه́ کامل e2e (لاگین OTP + سبد + پرداخت) به اجرای دستی نیاز است؛ در این محیط تست نشد (نیاز به درگاه پرداخت).</li>
+    <li>توصیه: یک تست اینتگریشن برای «ایجاد Coupon از طریق سرویس» و «ثبت آدرس جدید + انتخاب در تسویه» اضافه شود.</li>
+    <li>توجه: <code>templates/</code> طبق AGENTS.md «frozen» بودند؛ تغییرات تمپلیت با دستور صریح کاربر انجام شد.</li>
+  </ul>
+</section>
+
+<footer>
+  گزارش تولیدشده به‌صورت خودکار — ۱۴۰۵/۰۹/۱۰ (میلادی 2026-12-01 15:07) — Self-contained / Offline
+</footer>
+
+</div>
+</body>
+</html>

@@ -76,4 +76,5 @@ type DashboardData struct {
 	StaticalReport StaticalReport
 	SalesChart     []SalesPoint
 	TopProducts    []TopProduct
+	TopSearches    []TopSearchTerm
 }

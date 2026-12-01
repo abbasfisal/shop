@@ -24,20 +24,23 @@ import (
 	"shop/bootstrap"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
+	"shop/domain/repositories"
 	"shop/interfaces/http/response"
 	"shop/pkg/helpers"
 	"shop/pkg/pagination"
+	"shop/pkg/sessions"
 	"shop/pkg/util"
 )
 
 type PublicHandler struct {
-	homeSrv       home.HomeServiceInterface
-	bannerSrv     *banner.BannerService
-	siteBannerSrv *siteBanner.SiteBannerService
-	slidersSrv    *sliders.ProductSliderService
-	feeSrv        *fee.FeeRateService
-	accountSrv    *account.AccountService
-	dep           *bootstrap.Dependencies
+	homeSrv         home.HomeServiceInterface
+	bannerSrv       *banner.BannerService
+	siteBannerSrv   *siteBanner.SiteBannerService
+	slidersSrv      *sliders.ProductSliderService
+	feeSrv          *fee.FeeRateService
+	accountSrv      *account.AccountService
+	searchQueryRepo repositories.SearchQueryRepositoryInterface
+	dep             *bootstrap.Dependencies
 }
 
 func NewPublicHandler(
@@ -47,16 +50,18 @@ func NewPublicHandler(
 	slidersSrv *sliders.ProductSliderService,
 	feeSrv *fee.FeeRateService,
 	accountSrv *account.AccountService,
+	searchQueryRepo repositories.SearchQueryRepositoryInterface,
 	dep *bootstrap.Dependencies,
 ) PublicHandler {
 	return PublicHandler{
-		homeSrv:       homeSrv,
-		bannerSrv:     bannerSrv,
-		siteBannerSrv: siteBannerSrv,
-		slidersSrv:    slidersSrv,
-		feeSrv:        feeSrv,
-		accountSrv:    accountSrv,
-		dep:           dep,
+		homeSrv:         homeSrv,
+		bannerSrv:       bannerSrv,
+		siteBannerSrv:   siteBannerSrv,
+		slidersSrv:      slidersSrv,
+		feeSrv:          feeSrv,
+		accountSrv:      accountSrv,
+		searchQueryRepo: searchQueryRepo,
+		dep:             dep,
 	}
 }
 
@@ -99,6 +104,19 @@ func (p PublicHandler) Index(c *gin.Context) {
 	//			"CATEGORIES": "",
 	//		})
 	return
+}
+
+// recordSearch persists a storefront search term for the admin report. It is
+// best-effort: a logging failure must never break the search response.
+func (p PublicHandler) recordSearch(c *gin.Context, term, source string, resultCount int) {
+	if p.searchQueryRepo == nil {
+		return
+	}
+	var customerID uint
+	if customer, ok := helpers.GetAuthUser(c); ok {
+		customerID = customer.ID
+	}
+	_ = p.searchQueryRepo.Record(c, term, customerID, source, resultCount)
 }
 
 func (p PublicHandler) ShowProductsByCategory(c *gin.Context) {
@@ -147,6 +165,8 @@ func (p PublicHandler) SearchProducts(c *gin.Context) {
 	}
 
 	productPagination, err := p.homeSrv.SearchProducts(c, query)
+	// record the search term for the admin «کلمات جستجوی کاربران» report
+	p.recordSearch(c, query, "web", int(productPagination.TotalRows))
 	if err != nil {
 		//هر خطایی به جز خطای مرتبط با پیدانکردن رکورد اگر وجود داشت اون خطا رو نشون میدیم
 		//در غیر این صورت پیغام رکورد یافت نشد به کاربر نشون داده میشه :)
@@ -613,26 +633,57 @@ func buildVariantPickerData(product map[string]interface{}) ([]VariantGroup, str
 
 func (p PublicHandler) Shipping(c *gin.Context) {
 	customer, ok := helpers.GetAuthUser(c)
-	if ok {
-		if customer.Cart.CartItem.TotalItemCount <= 0 {
-			c.Redirect(http.StatusFound, "/checkout/cart")
-			return
-		}
+	if !ok || customer.ID == 0 {
+		c.Redirect(http.StatusFound, "/login")
+		return
+	}
+	if customer.Cart.CartItem.TotalItemCount <= 0 {
+		c.Redirect(http.StatusFound, "/checkout/cart")
+		return
 	}
 
 	// fee quote from the cart items total (the same rule the order stores)
 	quote := p.feeSrv.Quote(c, customer.Cart.CartItem.TotalSalePrice)
 
-	response.CustomerRender(c, http.StatusFound, "shipping",
+	// coupon (if any) already validated & stored in the session
+	code, discountStr, freeShipStr := p.couponView(c)
+	freeShipping := freeShipStr != ""
+	var discount uint
+	if discountStr != "" {
+		if d, perr := strconv.ParseUint(discountStr, 10, 64); perr == nil {
+			discount = uint(d)
+		}
+	}
+
+	// mirror the order's grand-total math so the page matches the real charge:
+	// free shipping waives the shipping fee, then the discount is subtracted.
+	shippingFee, grand, discount := checkoutGrandTotal(
+		customer.Cart.CartItem.TotalSalePrice, quote.Shipping, quote.Packaging, discount, freeShipping)
+
+	// saved addresses + the one currently selected for this checkout
+	addresses, _ := p.accountSrv.AddressList(c, customer.ID)
+	selectedID := formUint(c, "address_id")
+	if selectedID == 0 {
+		if v, perr := strconv.ParseUint(sessions.GET(c, "selected_address_id"), 10, 64); perr == nil {
+			selectedID = uint(v)
+		}
+	}
+
+	response.CustomerRender(c, http.StatusOK, "shipping",
 		gin.H{
-			"TITLE":           "اطلاعات ارسال",
-			"SHIPPING_FEE":    quote.Shipping,
-			"PACKAGING_FEE":   quote.Packaging,
-			"SHIPPING_FREE":   quote.Free,
-			"FREE_THRESHOLD":  quote.Threshold,
-			"GRAND_TOTAL":     quote.Grand,
-			"SHIPPING_TITLE":  quote.ShipTitle,
-			"PACKAGING_TITLE": quote.PackTitle,
+			"TITLE":                "اطلاعات ارسال",
+			"SHIPPING_FEE":         shippingFee,
+			"PACKAGING_FEE":        quote.Packaging,
+			"SHIPPING_FREE":        quote.Free || freeShipping,
+			"FREE_THRESHOLD":       quote.Threshold,
+			"GRAND_TOTAL":          grand,
+			"SHIPPING_TITLE":       quote.ShipTitle,
+			"PACKAGING_TITLE":      quote.PackTitle,
+			"ADDRESSES":            addresses,
+			"SELECTED_ADDRESS_ID":  selectedID,
+			"COUPON":               code,
+			"COUPON_DISCOUNT":      discount,
+			"COUPON_FREE_SHIPPING": freeShipping,
 		})
 	return
 }

@@ -29,9 +29,9 @@ func (d *DashboardRepository) GetDashboardStates() (*entities.DashboardData, err
 	// ---- summary counters ----
 	err := d.db.Raw(`
 		SELECT
-			COALESCE(SUM(CASE WHEN created_at >= ? AND order_status IN `+ soldStatuses + ` THEN total_sale_price ELSE 0 END),0) AS today_sales,
-			COALESCE(SUM(CASE WHEN created_at >= ? AND order_status IN `+ soldStatuses + ` THEN total_sale_price ELSE 0 END),0) AS month_sales,
-			COALESCE(SUM(CASE WHEN order_status IN `+ soldStatuses + ` THEN total_sale_price ELSE 0 END),0) AS total_revenue,
+			COALESCE(SUM(CASE WHEN created_at >= ? AND order_status IN `+soldStatuses+` THEN total_sale_price ELSE 0 END),0) AS today_sales,
+			COALESCE(SUM(CASE WHEN created_at >= ? AND order_status IN `+soldStatuses+` THEN total_sale_price ELSE 0 END),0) AS month_sales,
+			COALESCE(SUM(CASE WHEN order_status IN `+soldStatuses+` THEN total_sale_price ELSE 0 END),0) AS total_revenue,
 			COUNT(CASE WHEN created_at >= ? THEN 1 END) AS today_orders,
 			COUNT(CASE WHEN order_status = ? THEN 1 END) AS pending_orders,
 			COUNT(CASE WHEN order_status IN (1,3,4) THEN 1 END) AS processing_orders,
@@ -146,7 +146,7 @@ func (d *DashboardRepository) GetDashboardStates() (*entities.DashboardData, err
 		       COALESCE(SUM(oi.quantity),0) AS qty
 		FROM order_items oi
 		JOIN products p ON p.id = oi.product_id
-		JOIN orders o ON o.id = oi.order_id AND o.order_status IN `+soldStatuses+`
+		JOIN orders o ON o.id = oi.order_id AND o.order_status IN ` + soldStatuses + `
 		WHERE oi.deleted_at IS NULL
 		GROUP BY p.id, p.title
 		ORDER BY sales DESC
@@ -155,6 +155,16 @@ func (d *DashboardRepository) GetDashboardStates() (*entities.DashboardData, err
 	if err != nil {
 		return nil, err
 	}
+
+	// ---- top 10 most-searched terms (storefront search log) ----
+	_ = d.db.Raw(`
+		SELECT LOWER(term) AS term, COUNT(*) AS count
+		FROM search_queries
+		WHERE term <> ''
+		GROUP BY LOWER(term)
+		ORDER BY count DESC
+		LIMIT 10
+	`).Scan(&data.TopSearches).Error
 
 	return &data, nil
 }

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش تکمیل فروشگاه، بازطراحی پروفایل و ثبت کلمات جستجو</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--fg:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--line:#334155;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.9;font-size:15px;}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 80px;}
+  h1{font-size:26px;color:#fff;margin:8px 0 4px;}
+  h2{font-size:20px;color:var(--accent);margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+  h3{font-size:16px;color:#fff;margin:20px 0 8px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;}
+  .muted{color:var(--muted);}
+  .tag{display:inline-block;background:#0ea5e9;color:#00121f;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:bold;margin-left:6px;}
+  .ok{color:var(--ok);}.warn{color:var(--warn);}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top;}
+  th{background:#0b1220;color:#cbd5e1;}
+  code{background:#0b1220;padding:1px 6px;border-radius:5px;color:#7dd3fc;font-size:13px;}
+  pre{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;direction:ltr;text-align:left;}
+  pre code{background:none;color:#93c5fd;padding:0;}
+  ul,ol{padding-right:22px;}
+  li{margin:4px 0;}
+  .quote{border-right:3px solid var(--accent);background:#0b1220;padding:10px 14px;border-radius:8px;color:#cbd5e1;}
+  .pill{font-size:12px;border:1px solid var(--line);border-radius:9999px;padding:1px 10px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>گزارش تکمیل فروشگاه، بازطراحی صفحات پروفایل و ثبت کلمات جستجوی کاربران</h1>
+  <p class="muted">تاریخ: ۱۴۰۵/۰۹/۱۰ — پروژه: فروشگاه اکباتان (Go + Gin + PostgreSQL)</p>
+
+  <h2>۱. عنوان و خلاصه اجرایی</h2>
+  <div class="card">
+    <p>در این تسک سنگین، قالب‌های HTML مرجع (پوشه <code>Home1&amp;otherPages</code>) با ساختار پروژه تطبیق داده شدند و صفحات پروفایل کاربر (پروفایل، ویرایش پروفایل، آدرس‌ها، سفارش‌ها، جزئیات سفارش، دیدگاه‌ها، علاقه‌مندی‌ها، بازدیدهای اخیر، کارت‌های هدیه، پیغام‌ها و درخواست مرجوعی) با <b>سیستم طراحی مرجع</b> (<code>public/shop/css/main.css</code>) بازنویسی شدند و به داده‌های واقعی متصل شدند. همچنین قابلیت <b>ثبت و گزارش‌گیری کلمات جستجوی کاربران</b> در پنل ادمین پیاده‌سازی شد و <b>badge تعداد آیتم‌های سبد خرید</b> به هدر صفحه اصلی اضافه شد. کل تغییرات با build/vet/test و رندر واقعی صفحات اعتبارسنجی شد.</p>
+  </div>
+
+  <h2>۲. درخواست اصلی</h2>
+  <div class="card quote">
+    <p>«در این مسیر /home/abbas/Downloads/279533-main-3.0.0/Home1&amp;otherPages من فایل‌های html دارم که متناسب با پروژه هست … سبد، سبد خالی، کیف پول نمی‌خواهیم، اطلاعات کاربر، پروفایل، ویرایش پروفایل، ادرس، ثبت ادرس‌ها، کد تخفیف در کارت، مشاهده سفارش‌ها و خیلی موارد دیگه … سایت باید کامل شود و فانکشنالیتی هاش تکمیل بشه … همچنین در صفحه اصلی badge تعداد ایتم‌های موجود در سبد خرید هم اضافه بشه»</p>
+    <p>و در ادامه: «ذخیره و گزارش‌گیری از کلماتی که کاربران در فیلد سرچ سرچ کرده‌اند و نمایش در پنل ادمین»</p>
+  </div>
+
+  <h2>۳. زمینه و کشف</h2>
+  <div class="card">
+    <p>با بررسی ساختار پروژه (Clean Architecture) و مقایسه <code>public/shop/css/main.css</code> با <code>assets/css/main.css</code> قالب مرجع مشخص شد که <b>این دو فایل بایت‌به‌بایت یکسان‌اند</b>؛ بنابراین قالب‌های مرجع مستقیماً با همان CSS پروژه کار می‌کنند. صفحات پروفایل فعلی اما از طراحی دیگری (<code>/assets/css/style.css</code>) استفاده می‌کردند که هدف کاربر نبود.</p>
+    <p>فایل‌های کلیدی که بررسی شد:</p>
+    <ul>
+      <li>مسیرها: <code>interfaces/http/routes/web_routes.go</code>، <code>admin_routes.go</code></li>
+      <li>هندلرها: <code>handlers/web/{handlers,account_handlers,profile_handlers,cart_handlers,typesence_handlers}.go</code></li>
+      <li>سرویس/ریپو: <code>application/usecases/account</code>، <code>infrastructure/repositories/{account,dashboard,home}</code></li>
+      <li>قالب‌ها: <code>templates/site/*.html</code>، <code>templates/admin/admin_home.html</code></li>
+    </ul>
+    <p class="muted">از ابزار graphify برای سوالات ساختاری استفاده نشد؛ تحلیل با جستجوی مستقیم کد و diff فایل‌های CSS انجام شد.</p>
+  </div>
+
+  <h2>۴. تصمیم‌ها و چرایی (ADR-style)</h2>
+  <div class="card">
+    <h3>تصمیم ۱: هدف طراحی مرجع (main.css)</h3>
+    <p><b>گزینه‌ها:</b> (الف) طراحی مرجع main.css، (ب) حفظ style.css، (ج) ترکیبی.<br>
+    <b>انتخاب:</b> (الف). <b>دلیل:</b> main.css پروژه با مرجع یکسان است و وفاداری کامل به طرح را می‌دهد. <b>رد بقیه:</b> style.css باعث دوباره‌کاری و ناهماهنگی می‌شد. <b>ریسک:</b> صفحات پروفایل با بقیه سایت (home/style.css) دو طراحی متفاوت دارند که پذیرفته شد.</p>
+
+    <h3>تصمیم ۲: عدم پیاده‌سازی «تغییر رمز»</h3>
+    <p><b>گزینه‌ها:</b> صفحه تغییر رمز بسازم یا دکمه را به «ویرایش اطلاعات» تغییر دهم.<br>
+    <b>انتخاب:</b> دومی. <b>دلیل:</b> ورود کاربران OTP-محور است و <code>Customer</code> فیلد پسورد ندارد؛ صفحه رمز بی‌معنی بود. <b>ریسک:</b> تفاوت جزئی با طرح مرجع.</p>
+
+    <h3>تصمیم ۳: ثبت جستجو در دیتابیس (search_queries)</h3>
+    <p><b>گزینه‌ها:</b> لاگ در فایل/Redis یا جدول دیتابیس.<br>
+    <b>انتخاب:</b> جدول <code>search_queries</code> با ایندکس روی term و created_at. <b>دلیل:</b> گزارش تجمیعی (GROUP BY) در ادمین ساده و پایدار است. <b>ریسک:</b> حجم جدول با رشد ترافیک (نیاز به retention در آینده).</p>
+
+    <h3>تصمیم ۴: پرهیز از import cycle در لایه domain</h3>
+    <p>برای <code>UpdateAddress</code> ابتدا <code>*requests.StoreAddressRequest</code> به ریپوی دامنه پاس داده شد که موجب cycle شد؛ با تغییر امضا به پارامترهای primitive مشکل حل شد.</p>
+  </div>
+
+  <h2>۵. مراحل انجام کار</h2>
+  <div class="card">
+    <ol>
+      <li>بررسی مسیرها/قالب‌های فعلی و مرجع، مقایسه CSS (کشف یکسان بودن main.css).</li>
+      <li>پیاده‌سازی ثبت کلمات جستجو: مهاجرت، entity، ریپو، اتصال به <code>SearchProducts</code> و <code>SearchProductByTypesence</code>.</li>
+      <li>افزودن <code>TopSearches</code> به داشبورد و کارت گزارش در <code>admin_home.html</code>.</li>
+      <li>بازنویسی قالب‌های پروفایل با طراحی مرجع + <code>profile_sidebar_tmpl</code> مشترک.</li>
+      <li>افزودن هندلر/مسیر ویرایش آدرس و صفحه درخواست مرجوعی.</li>
+      <li>افزودن badge سبد خرید به <code>site_header</code> و CSS آن.</li>
+      <li>اعتبارسنجی: <code>go build</code>، <code>go vet</code>، <code>go test</code>، اجرای migrate، رندر واقعی صفحات با سشن تستی.</li>
+    </ol>
+    <p>دستورات واقعی اجرا شده:</p>
+    <pre><code>go build ./...            # PASS
+go vet ./...              # PASS
+go test ./...             # PASS
+go run . migrate          # OK 20261201000001_search_queries.sql
+go run . serve            # home 200, profile 302→/login, صفحات پروفایل 200 با سشن</code></pre>
+  </div>
+
+  <h2>۶. تغییرات فایل‌ها</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr></thead>
+      <tbody>
+        <tr><td><code>migrations/20261201000001_search_queries.sql</code></td><td>add</td><td>جدول search_queries + ایندکس</td></tr>
+        <tr><td><code>domain/entities/search_query.go</code></td><td>add</td><td>entity SearchQuery / TopSearchTerm</td></tr>
+        <tr><td><code>domain/repositories/search_query_repository_interface.go</code></td><td>add</td><td>اینترفیس ریپوی جستجو</td></tr>
+        <tr><td><code>infrastructure/repositories/search_query/search_query_repository.go</code></td><td>add</td><td>پیاده‌سازی Record/TopTerms</td></tr>
+        <tr><td><code>interfaces/http/handlers/web/handlers.go</code></td><td>edit</td><td>تزریق ریپوی جستجو + recordSearch</td></tr>
+        <tr><td><code>interfaces/http/handlers/web/typesence_handlers.go</code></td><td>edit</td><td>ثبت جستجوی زنده</td></tr>
+        <tr><td><code>interfaces/http/routes/web_routes.go</code></td><td>edit</td><td>ریپوی جستجو + مسیرهای update/returns</td></tr>
+        <tr><td><code>domain/entities/dashboard.go</code></td><td>edit</td><td>TopSearches</td></tr>
+        <tr><td><code>infrastructure/repositories/dashboard/dashboard_repository.go</code></td><td>edit</td><td>کوئری TopSearches</td></tr>
+        <tr><td><code>templates/admin/admin_home.html</code></td><td>edit</td><td>کارت پرتکرارترین کلمات جستجو</td></tr>
+        <tr><td><code>templates/site/profile_sidebar_tmpl.html</code></td><td>add</td><td>سایدبار مشترک طراحی مرجع</td></tr>
+        <tr><td><code>templates/site/customer_profile.html</code></td><td>edit</td><td>داشبورد پروفایل (main.css)</td></tr>
+        <tr><td><code>templates/site/customer_edit_profile.html</code></td><td>edit</td><td>فرم ویرایش پروفایل</td></tr>
+        <tr><td><code>templates/site/customer_profile_addresses.html</code></td><td>edit</td><td>آدرس‌ها + مودال ایجاد/ویرایش</td></tr>
+        <tr><td><code>templates/site/profile_orders.html</code></td><td>edit</td><td>لیست سفارش‌ها</td></tr>
+        <tr><td><code>templates/site/customer_order_details.html</code></td><td>edit</td><td>جزئیات سفارش</td></tr>
+        <tr><td><code>templates/site/customer_profile_comments.html</code></td><td>edit</td><td>دیدگاه‌ها</td></tr>
+        <tr><td><code>templates/site/customer_profile_history.html</code></td><td>edit</td><td>بازدیدهای اخیر</td></tr>
+        <tr><td><code>templates/site/wishlist.html</code></td><td>edit</td><td>علاقه‌مندی‌ها</td></tr>
+        <tr><td><code>templates/site/customer_profile_giftcards.html</code></td><td>edit</td><td>کارت‌های هدیه</td></tr>
+        <tr><td><code>templates/site/customer_profile_notifications.html</code></td><td>edit</td><td>پیغام‌ها</td></tr>
+        <tr><td><code>templates/site/profile_returns.html</code></td><td>add</td><td>درخواست‌های مرجوعی</td></tr>
+        <tr><td><code>templates/site/site_header.html</code></td><td>edit</td><td>badge سبد خرید</td></tr>
+        <tr><td><code>public/css/style.css</code></td><td>edit</td><td>استایل .cart-badge</td></tr>
+        <tr><td><code>interfaces/http/handlers/web/account_handlers.go</code></td><td>edit</td><td>UpdateAddress + ShowProfileReturns</td></tr>
+        <tr><td><code>interfaces/http/handlers/web/profile_handlers.go</code></td><td>edit</td><td>nil-safe summary helpers</td></tr>
+        <tr><td><code>application/usecases/account/account_service.go</code></td><td>edit</td><td>AddressUpdate / ReturnedOrders</td></tr>
+        <tr><td><code>infrastructure/repositories/account/account_repository.go</code></td><td>edit</td><td>UpdateAddress / ListReturnedOrders / preload wishlist</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>۷. باگ‌ها و مشکلات برخوردشده</h2>
+  <div class="card">
+    <ul>
+      <li><span class="warn">Import cycle:</span> پاس‌دادن <code>*requests.StoreAddressRequest</code> به لایه domain → خطای «package ... is not in std». <b>رفع:</b> تغییر امضا به پارامترهای primitive.</li>
+      <li><span class="warn">مسیر اشتباه import:</span> <code>shop/interfaces/http/requests</code> وجود ندارد؛ پکیج در <code>.../requests/web</code> است. <b>رفع:</b> اصلاح مسیر.</li>
+      <li><span class="warn">حذف تصادفی متدهای coupon از اینترفیس:</span> هنگام ادغام بلوک orders. <b>رفع:</span> بازگرداندن متدها.</li>
+      <li><span class="warn">nil pointer در قالب:</span> <code>$it.OrderItemAttributes.Data</code> و <code>.OrderStatusText</code> روی entity خام. <b>رفع:</b> گارد <code>{{if}}</code> و تبدیل به DTO.</li>
+      <li><span class="warn">تست build:</span> <code>NewPublicHandler</code> آرگومان جدید گرفت؛ تست cart آپدیت شد.</li>
+    </ul>
+  </div>
+
+  <h2>۸. تست و اعتبارسنجی</h2>
+  <div class="card">
+    <ul>
+      <li><span class="ok">go build ./...</span> — موفق</li>
+      <li><span class="ok">go vet ./...</span> — بدون خطا</li>
+      <li><span class="ok">go test ./...</span> — همه پاس</li>
+      <li><span class="ok">migrate</span> — <code>OK 20261201000001_search_queries.sql</code></li>
+      <li><span class="ok">رندر قالب‌ها</span> — ۹۲ فایل پارس شدند؛ تست رندر صفحات پروفایل با داده واقعی پاس شد.</li>
+      <li><span class="ok">تست واقعی سرور</span> — <code>/</code> 200؛ صفحات پروفایل با سشن 200 و بدون خطای قالب؛ <code>/search?q=...</code> یک رکورد در search_queries ثبت کرد.</li>
+      <li><span class="ok">گزارش جستجو</span> — کوئری GROUP BY خروجی درست داد (گوشی: ۲، هدفون: ۱، لپ‌تاپ: ۱).</li>
+    </ul>
+  </div>
+
+  <h2>۹. نکات آموزشی</h2>
+  <div class="card">
+    <ul>
+      <li>در Clean Architecture، لایه domain نباید به interfaces وابسته شود؛ برای پاس‌دادن داده به ریپو از پارامترهای primitive یا DTO داخلی دامنه استفاده کن.</li>
+      <li>قالب‌های Go template با داده nil حساس‌اند؛ همیشه summary/rail را non-nil نگه دار یا با <code>{{if}}</code> گارد کن.</li>
+      <li>gorilla/gin sessions برای تست، مقادیر باید <code>map[interface{}]interface{}</code> باشند تا gob درست decode شود؛ کلید امضا از config.yml می‌آید نه .env (بدون SetEnvKeyReplacer).</li>
+      <li>ولیدیشن ورودی (مثل شماره موبایل) را در لایه سرویس انجام بده نه فقط هندلر.</li>
+      <li>برای قابلیت‌های گزارش‌گیری، ایندکس روی ستون‌های GROUP BY/ORDER (term، created_at) را از ابتدا بساز.</li>
+      <li>قبل از کامیت، build/vet/test + یک اسموک‌تست واقعی با سشن، خطاهای رندر قالب را که در parse دیده نمی‌شوند آشکار می‌کند.</li>
+    </ul>
+  </div>
+
+  <h2>۱۰. کارهای باقی‌مانده / ریسک‌ها</h2>
+  <div class="card">
+    <ul>
+      <li>صفحه «تغییر رمز» پیاده نشد (OTP-محور) — در صورت نیاز به ورود با رمز، باید مدل Customer گسترش یابد.</li>
+      <li>search_queries نیاز به استراتژی retention (حذف/آرشیو رکوردهای قدیمی) دارد.</li>
+      <li>گزارش جستجو فقط در داشبورد ادمین هست؛ می‌توان صفحه اختصاصی با فیلتر تاریخ و «جستجوهای بی‌نتیجه» اضافه کرد.</li>
+      <li>دو سیستم طراحی (style.css برای home/product و main.css برای پروفایل) هم‌زمان وجود دارند؛ یکپارچه‌سازی در آینده توصیه می‌شود.</li>
+      <li>کامیت گیت انجام نشد (طبق درخواست کاربر).</li>
+    </ul>
+  </div>
+
+  <h2>۱۱. پیوست: نمونه کد ثبت جستجو</h2>
+  <div class="card">
+<pre><code>// recordSearch is best-effort: a logging failure must never break search.
+func (p PublicHandler) recordSearch(c *gin.Context, term, source string, resultCount int) {
+    if p.searchQueryRepo == nil { return }
+    var customerID uint
+    if customer, ok := helpers.GetAuthUser(c); ok { customerID = customer.ID }
+    _ = p.searchQueryRepo.Record(c, term, customerID, source, resultCount)
+}</code></pre>
+  </div>
+
+  <p class="muted" style="margin-top:40px;text-align:center;">پایان گزارش — تولیدشده توسط عامل OpenCode</p>
+</div>
+</body>
+</html>

@@ -21,7 +21,14 @@ type AccountRepositoryInterface interface {
 
 	// addresses
 	ListAddresses(c *gin.Context, customerID uint) ([]entities.Address, error)
+	FindAddress(c *gin.Context, customerID, addressID uint) (*entities.Address, error)
 	DeleteAddress(c *gin.Context, customerID, addressID uint) error
+	UpdateAddress(c *gin.Context, customerID, addressID uint, receiverName, receiverMobile, receiverAddress, receiverPostalCode string) error
+
+	// orders
+	GetOrder(c *gin.Context, customerID, orderID uint) (*entities.Order, error)
+	UpdateOrderStatus(c *gin.Context, customerID, orderID uint, status uint) error
+	ListReturnedOrders(c *gin.Context, customerID uint) ([]*entities.Order, error)
 
 	// coupons — admin CRUD
 	ListCoupons(c *gin.Context) ([]entities.Coupon, error)
@@ -38,10 +45,6 @@ type AccountRepositoryInterface interface {
 	CouponCovers(c *gin.Context, coupon *entities.Coupon, productIDs []uint) bool
 	RecordCouponUsage(c *gin.Context, couponID, customerID, orderID uint, amount int64) error
 	IncrementCouponUse(c *gin.Context, id uint) error
-
-	// orders
-	GetOrder(c *gin.Context, customerID, orderID uint) (*entities.Order, error)
-	UpdateOrderStatus(c *gin.Context, customerID, orderID uint, status uint) error
 
 	// profile summary (new profile dashboard)
 	// CountOrdersByStatus counts the customer's orders whose status is in the

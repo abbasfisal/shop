@@ -4,12 +4,16 @@ import (
 	"net/http"
 	"strconv"
 
+	customerRes "shop/application/dto/web"
 	"shop/application/usecases/account"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
+	"shop/interfaces/http/requests/web"
 	"shop/interfaces/http/response"
+	"shop/pkg/errors"
 	"shop/pkg/helpers"
 	"shop/pkg/sessions"
+	"shop/pkg/util"
 
 	"github.com/gin-gonic/gin"
 )
@@ -99,9 +103,10 @@ func (p PublicHandler) ShowWishlist(c *gin.Context) {
 		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
 	}
 	response.CustomerRender(c, http.StatusOK, "wishlist", gin.H{
-		"TITLE":    "علاقه‌مندی‌ها",
-		"PRODUCTS": products,
-		"ACTIVE":   "wishlist",
+		"TITLE":      "علاقه‌مندی‌ها",
+		"PRODUCTS":   products,
+		"ACTIVE":     "wishlist",
+		"MEDIA_PATH": util.GetProductStoragePath(),
 	})
 }
 
@@ -141,15 +146,66 @@ func (p PublicHandler) DeleteAddress(c *gin.Context) {
 	if aid > 0 {
 		p.accountSrv.AddressDelete(c, cid, uint(aid))
 	}
-	c.Redirect(http.StatusFound, "/profile")
+	c.Redirect(http.StatusFound, "/profile/addresses")
+}
+
+// UpdateAddress edits an existing address (POST /addresses/:id/update).
+func (p PublicHandler) UpdateAddress(c *gin.Context) {
+	cid, ok := currentCustomerID(c)
+	if !ok {
+		c.Redirect(http.StatusFound, "/login")
+		return
+	}
+	aid, _ := strconv.ParseUint(c.Param("id"), 10, 64)
+	if aid == 0 {
+		c.Redirect(http.StatusFound, "/profile/addresses")
+		return
+	}
+
+	var req requests.StoreAddressRequest
+	_ = c.Request.ParseForm()
+	if err := c.ShouldBind(&req); err != nil {
+		errors.Init()
+		errors.SetErrors(c, p.dep.I18nBundle, err)
+		sessions.Set(c, "errors", errors.ToString())
+		c.Redirect(http.StatusFound, "/profile/addresses")
+		return
+	}
+
+	if e := p.accountSrv.AddressUpdate(c, cid, uint(aid), req.ReceiverName, req.ReceiverMobile, req.ReceiverAddress, req.ReceiverPostalCode); e.Code != 0 {
+		sessions.Set(c, "message", e.DisplayMessage)
+	} else {
+		sessions.Set(c, "message", "آدرس با موفقیت ویرایش شد.")
+	}
+	c.Redirect(http.StatusFound, "/profile/addresses")
+}
+
+// ShowProfileReturns renders the customer's returned-order requests.
+func (p PublicHandler) ShowProfileReturns(c *gin.Context) {
+	cid, ok := currentCustomerID(c)
+	if !ok {
+		c.Redirect(http.StatusFound, "/login")
+		return
+	}
+	orders, _ := p.accountSrv.ReturnedOrders(c, cid)
+
+	data := p.profileShellData(c)
+	data["TITLE"] = "درخواست مرجوعی"
+	data["ACTIVE"] = "returns"
+	data["ORDERS"] = customerRes.ToCustomerOrders(orders).Data
+	response.CustomerRender(c, http.StatusOK, "profile_returns", data)
 }
 
 // ---------------- coupons ----------------
 
 func (p PublicHandler) CouponApply(c *gin.Context) {
+	back := c.Request.Referer()
+	if back == "" {
+		back = "/checkout/shipping"
+	}
 	code := c.PostForm("code")
 	if code == "" {
-		c.Redirect(http.StatusFound, "/checkout/cart")
+		c.Redirect(http.StatusFound, back)
 		return
 	}
 	customer, ok := helpers.GetAuthUser(c)
@@ -172,7 +228,7 @@ func (p PublicHandler) CouponApply(c *gin.Context) {
 	coupon, discount, freeShipping, err := p.accountSrv.CouponValidate(c, code, ctx)
 	if err.Code != 0 {
 		sessions.Set(c, "message", "کد تخفیف معتبر نیست یا شرایط آن برقرار نیست.")
-		c.Redirect(http.StatusFound, "/checkout/cart")
+		c.Redirect(http.StatusFound, back)
 		return
 	}
 	sessions.Set(c, "coupon_code", coupon.Code)
@@ -184,15 +240,19 @@ func (p PublicHandler) CouponApply(c *gin.Context) {
 		sessions.Set(c, "coupon_free_shipping", "")
 	}
 	sessions.Set(c, "message", "کد تخفیف اعمال شد.")
-	c.Redirect(http.StatusFound, "/checkout/cart")
+	c.Redirect(http.StatusFound, back)
 }
 
 func (p PublicHandler) CouponRemove(c *gin.Context) {
+	back := c.Request.Referer()
+	if back == "" {
+		back = "/checkout/shipping"
+	}
 	sessions.Set(c, "coupon_code", "")
 	sessions.Set(c, "coupon_id", "")
 	sessions.Set(c, "coupon_discount", "")
 	sessions.Set(c, "coupon_free_shipping", "")
-	c.Redirect(http.StatusFound, "/checkout/cart")
+	c.Redirect(http.StatusFound, back)
 }
 
 // ---------------- compare (client-side, localStorage) ----------------

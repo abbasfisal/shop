@@ -20,18 +20,32 @@ import (
 
 func (p PublicHandler) Payment(c *gin.Context) {
 	customer, ok := helpers.GetAuthUser(c)
+	if !ok || customer.ID == 0 {
+		c.Redirect(http.StatusFound, "/login")
+		return
+	}
 
-	//if address fields was empty ,set message
-	if !ok || customer.Address.ID == 0 ||
-		customer.Address.ReceiverName == "" ||
-		customer.Address.ReceiverMobile == "" ||
-		customer.Address.ReceiverAddress == "" ||
-		customer.Address.ReceiverPostalCode == "" {
+	// resolve the address the customer picked at checkout (radio → session →
+	// primary address fallback) and make sure it is complete.
+	addressID := formUint(c, "address_id")
+	if addressID == 0 {
+		if v, perr := strconv.ParseUint(sessions.GET(c, "selected_address_id"), 10, 64); perr == nil {
+			addressID = uint(v)
+		}
+	}
+	address, aErr := p.accountSrv.GetAddress(c, customer.ID, addressID)
+	if aErr.Code != 0 || address == nil ||
+		address.ReceiverName == "" ||
+		address.ReceiverMobile == "" ||
+		address.ReceiverAddress == "" ||
+		address.ReceiverPostalCode == "" {
 
 		sessions.Set(c, "message", custom_messages.FillAddress)
 		c.Redirect(http.StatusFound, c.Request.Referer())
 		return
 	}
+	// remember the choice so a retry keeps the same address
+	sessions.Set(c, "selected_address_id", strconv.FormatUint(uint64(address.ID), 10))
 
 	zarin, err := zarinpal.NewZarinpal(os.Getenv("ZARINPAL_MERCHANTID"), false)
 	if err != nil {
@@ -42,7 +56,7 @@ func (p PublicHandler) Payment(c *gin.Context) {
 		return
 	}
 
-	_, paymentEntity, inventoryID, paymentError := p.homeSrv.ProcessOrderPayment(c, zarin)
+	_, paymentEntity, inventoryID, paymentError := p.homeSrv.ProcessOrderPayment(c, zarin, address.ID)
 
 	if paymentError != nil {
 

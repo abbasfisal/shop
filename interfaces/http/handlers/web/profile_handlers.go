@@ -13,6 +13,7 @@ import (
 	"shop/pkg/old"
 	"shop/pkg/sessions"
 	"shop/pkg/util"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -28,6 +29,7 @@ func (p PublicHandler) ShowProfile(c *gin.Context) {
 	if err.Code != 0 {
 		summary = nil
 	}
+	summary = safeSummary(summary)
 
 	response.CustomerRender(c, http.StatusFound, "customer_profile", gin.H{
 		"TITLE":        "مدیریت پروفایل",
@@ -63,41 +65,70 @@ func summaryOrderStats(s *account.ProfileSummary) interface{} {
 }
 
 func summaryWishlist(s *account.ProfileSummary) interface{} {
-	if s == nil {
-		return nil
+	if s == nil || s.Wishlist == nil {
+		return &responses.HomeProducts{}
 	}
 	return s.Wishlist
 }
 
 func summaryFrequent(s *account.ProfileSummary) interface{} {
-	if s == nil {
-		return nil
+	if s == nil || s.Frequent == nil {
+		return &responses.HomeProducts{}
 	}
 	return s.Frequent
 }
 
 func summaryRecent(s *account.ProfileSummary) interface{} {
-	if s == nil {
-		return nil
+	if s == nil || s.Recent == nil {
+		return &responses.HomeProducts{}
 	}
 	return s.Recent
 }
 
 func summaryComments(s *account.ProfileSummary) interface{} {
-	if s == nil {
-		return nil
+	if s == nil || s.Comments == nil {
+		return &responses.ProfileComments{}
 	}
 	return s.Comments
 }
 
 func summaryMenu(s *account.ProfileSummary) interface{} {
-	if s == nil {
-		return nil
+	if s == nil || s.Menu == nil {
+		return responses.DefaultProfileMenu()
 	}
 	return s.Menu
 }
 
-// ShowProfileComments renders the customer's own reviews (دیدگاه‌ها).
+// safeSummary guarantees a non-nil summary whose rail blocks are non-nil, so
+// templates can dereference .SUMMARY.Wishlist.Data without guarding.
+func safeSummary(s *account.ProfileSummary) *account.ProfileSummary {
+	if s != nil && s.Wishlist != nil && s.Recent != nil {
+		return s
+	}
+	out := &account.ProfileSummary{}
+	if s != nil {
+		*out = *s
+	}
+	if out.Wishlist == nil {
+		out.Wishlist = &responses.HomeProducts{}
+	}
+	if out.Recent == nil {
+		out.Recent = &responses.HomeProducts{}
+	}
+	if out.Frequent == nil {
+		out.Frequent = &responses.HomeProducts{}
+	}
+	if out.Comments == nil {
+		out.Comments = &responses.ProfileComments{}
+	}
+	if out.Menu == nil {
+		out.Menu = responses.DefaultProfileMenu()
+	}
+	return out
+}
+
+// ShowProfileComments renders the customer's own reviews (دیدگاه‌ها) with the
+// new profile shell.
 func (p PublicHandler) ShowProfileComments(c *gin.Context) {
 	cid, ok := currentCustomerID(c)
 	if !ok {
@@ -106,16 +137,15 @@ func (p PublicHandler) ShowProfileComments(c *gin.Context) {
 	}
 	summary, _ := p.accountSrv.ProfileSummary(c, cid)
 
-	response.CustomerRender(c, http.StatusOK, "customer_profile_comments", gin.H{
-		"TITLE":        "دیدگاه‌ها",
-		"ACTIVE":       "comments",
-		"COMMENTS":     summaryComments(summary),
-		"PROFILE_MENU": summaryMenu(summary),
-		"MEDIA_PATH":   util.GetProductStoragePath(),
-	})
+	data := p.profileShellData(c)
+	data["TITLE"] = "دیدگاه‌ها"
+	data["ACTIVE"] = "comments"
+	data["COMMENTS"] = summaryComments(summary)
+	response.CustomerRender(c, http.StatusOK, "profile_page", data)
 }
 
-// ShowProfileAddresses renders the customer's addresses (آدرس‌ها).
+// ShowProfileAddresses renders the customer's addresses (آدرس‌ها) with the new
+// profile shell (add / edit / delete).
 func (p PublicHandler) ShowProfileAddresses(c *gin.Context) {
 	cid, ok := currentCustomerID(c)
 	if !ok {
@@ -124,12 +154,11 @@ func (p PublicHandler) ShowProfileAddresses(c *gin.Context) {
 	}
 	addresses, _ := p.accountSrv.AddressList(c, cid)
 
-	response.CustomerRender(c, http.StatusOK, "customer_profile_addresses", gin.H{
-		"TITLE":        "آدرس‌ها",
-		"ACTIVE":       "addresses",
-		"ADDRESSES":    addresses,
-		"PROFILE_MENU": summaryMenu(nil),
-	})
+	data := p.profileShellData(c)
+	data["TITLE"] = "آدرس‌ها"
+	data["ACTIVE"] = "addresses"
+	data["ADDRESSES"] = addresses
+	response.CustomerRender(c, http.StatusOK, "profile_page", data)
 }
 
 // ShowProfileGiftCards renders the gift-card placeholder page (کارت‌های هدیه).
@@ -250,7 +279,12 @@ func (p PublicHandler) StoreAddress(c *gin.Context) {
 		return
 	}
 
-	p.homeSrv.StoreAddress(c, &req)
+	id := p.homeSrv.StoreAddress(c, &req)
+	if id > 0 {
+		// auto-select the freshly added address for the current checkout
+		sessions.Set(c, "selected_address_id", strconv.FormatUint(uint64(id), 10))
+		sessions.Set(c, "message", "آدرس با موفقیت ثبت شد.")
+	}
 
 	c.Redirect(http.StatusFound, c.Request.Referer())
 	return

@@ -140,7 +140,7 @@ func TestOrderPaidSuccessfully_DeductsExactVariant(t *testing.T) {
 			PaymentStatus: int(entities.OrderPending), OrderStatus: entities.OrderPending,
 			TotalOriginalPrice: 500 * qty, TotalSalePrice: 400 * qty, GrandTotal: 400 * qty,
 		}
-		if err := db.Create(order).Error; err != nil {
+		if err := db.Omit("CouponID").Create(order).Error; err != nil {
 			t.Fatalf("create %s order: %v", tag, err)
 		}
 		ids.orders = append(ids.orders, order.ID)

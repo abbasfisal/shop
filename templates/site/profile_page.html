@@ -80,26 +80,54 @@
 
     {{else if eq .ACTIVE "addresses"}}
     <div class="radius-medium border-lg-gray-200 mb-4">
-        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-">
+        <div class="d-lg-flex align-items-center d-none justify-content-between py-lg-4 px-5 px-lg-6">
             <div class="py-3">
                 <p class="h5 color-gray-900">آدرس‌های من</p>
-                <div class="title-underline  mt-2 bg-primary-700"></div>
+                <div class="title-underline mt-2 bg-primary-700"></div>
+            </div>
+            <div data-modal="addAddress"
+                class="h-12 border-primary-500 radius-medium px-4 color-primary-500 d-flex align-items-center pointer">
+                <i class="icon-newAddress ms-2"></i>
+                <span class="text-button-2">ثبت آدرس جدید</span>
             </div>
         </div>
 
         {{if .ADDRESSES}}
         <div class="px-5 px-lg-6 pb-5">
             {{range .ADDRESSES}}
-            <div class="border-lg-gray-200 radius-medium p-3 mb-3">
-                <b>{{.ReceiverName}}</b> — <span dir="ltr">{{.ReceiverMobile}}</span>
-                <div class="text-medium color-gray-500 mt-1">{{.ReceiverAddress}}</div>
-                <div class="text-medium color-gray-400">کد پستی: <span dir="ltr">{{.ReceiverPostalCode}}</span></div>
-                <form action="/addresses/{{.ID}}/delete" method="post" class="mt-2"
-                    onsubmit="return confirm('این آدرس حذف شود؟')">
-                    <button type="submit" class="border-primary-500 color-primary-500 d-flex gap-2 justify-content-center align-items-center h-10 radius-medium text-button-1">
-                        حذف آدرس
-                    </button>
-                </form>
+            <div class="profile-addresses-list-item py-4 border-b-gray-100">
+                <div class="mb-4 d-flex justify-content-between">
+                    <span class="text-strong-2 color-gray-700">{{.ReceiverName}}</span>
+                    <div class="d-flex align-items-center gap-4">
+                        <div data-modal="editAddress-{{.ID}}"
+                            class="pointer d-flex align-items-center color-secondary-500 text-button-1">
+                            <i class="icon-edit ms-4"></i>
+                            ویرایش
+                        </div>
+                        <form action="/addresses/{{.ID}}/delete" method="post"
+                            onsubmit="return confirm('این آدرس حذف شود؟')">
+                            <button type="submit"
+                                class="pointer d-flex align-items-center color-primary-500 text-button-1">
+                                <i class="icon-delete ms-4"></i>
+                                حذف
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="text-medium-2 color-gray-500 d-flex align-items-center gap-2">
+                        <i class="icon-street icon-fs-large color-gray-400"></i>
+                        <span>{{.ReceiverAddress}}</span>
+                    </div>
+                    <div class="text-medium-2 color-gray-500 d-flex align-items-center gap-2">
+                        <i class="icon-post icon-fs-large color-gray-400"></i>
+                        <span class="fanumber">{{.ReceiverPostalCode}}</span>
+                    </div>
+                    <div class="text-medium-2 color-gray-500 d-flex align-items-center gap-2">
+                        <i class="icon-mobile icon-fs-large color-gray-400"></i>
+                        <span class="fanumber">{{.ReceiverMobile}}</span>
+                    </div>
+                </div>
             </div>
             {{end}}
         </div>
@@ -107,6 +135,112 @@
         <div class="d-flex flex-column align-items-center py-10">
             <img src="/assets/images/svg/profile/order-empty.svg" />
             <span class="text-medium color-gray-400 mt-3">آدرسی ثبت نشده است.</span>
+        </div>
+        {{end}}
+
+        <div data-modal="addAddress"
+            class="profile-addresses-mobile-addbtn d-lg-none position-fixed bg-primary-500 color-white py-3 px-4 radius-u d-flex align-items-center pointer">
+            <span class="ms-2 text-button-2">ثبت آدرس جدید</span>
+            <i class="icon-newAddress"></i>
+        </div>
+    </div>
+
+    <div class="modal-overlay"></div>
+    <div class="modals profile">
+        <div class="modal radius-medium overflow-hidden d-flex flex-column addAddress-modal" data-id="addAddress">
+            <div
+                class="modal-header position-fixed top-0 start-0 end-0 bg-white d-flex justify-content-between py-4 border-b-gray-200 mx-5">
+                <span class="modal-title">جزییات آدرس</span>
+                <button class="modal-close"><i class="icon-close color-gray-700"></i></button>
+            </div>
+            <div class="modal-content w-p-100 overflow-auto">
+                <div class="py-4 px-5">
+                    <form action="/addresses/store" method="post">
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">نام و نام خانوادگی گیرنده<span
+                                    class="color-primary-500">*</span></p>
+                            <input name="receiver_name"
+                                class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                required />
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">شماره موبایل<span
+                                    class="color-primary-500">*</span></p>
+                            <input name="receiver_mobile" dir="ltr"
+                                class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                required />
+                            <p class="me-3 color-gray-400 text-medium-2">مثل: ۰۹۱۲۳۴۵۶۷۸۹</p>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">نشانی پستی<span
+                                    class="color-primary-500">*</span></p>
+                            <textarea name="receiver_address" style="height:auto"
+                                class="text-medium-3 color-gray-700 w-p-100 py-2 border-lg-gray-200 radius-medium px-4"
+                                required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">کد پستی<span
+                                    class="color-primary-500">*</span></p>
+                            <input name="receiver_postal_code" dir="ltr"
+                                class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                required />
+                            <p class="me-3 color-gray-400 text-medium-2">کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.</p>
+                        </div>
+                        <div class="profile-addressModal-footer position-fixed px-5 py-4 bottom-0 w-p-100 bg-white">
+                            <button type="submit" class="bg-primary-500 color-white radius-medium w-p-100">ثبت آدرس</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {{range .ADDRESSES}}
+        <div class="modal radius-medium overflow-hidden d-flex flex-column addAddress-modal"
+            data-id="editAddress-{{.ID}}">
+            <div
+                class="modal-header position-fixed top-0 start-0 end-0 bg-white d-flex justify-content-between py-4 border-b-gray-200 mx-5">
+                <span class="modal-title">ویرایش آدرس</span>
+                <button class="modal-close"><i class="icon-close color-gray-700"></i></button>
+            </div>
+            <div class="modal-content w-p-100 overflow-auto">
+                <div class="py-4 px-5">
+                    <form action="/addresses/{{.ID}}/update" method="post">
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">نام و نام خانوادگی گیرنده<span
+                                    class="color-primary-500">*</span></p>
+                            <input name="receiver_name" value="{{.ReceiverName}}"
+                                class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                required />
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">شماره موبایل<span
+                                    class="color-primary-500">*</span></p>
+                            <input name="receiver_mobile" dir="ltr" value="{{.ReceiverMobile}}"
+                                class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                required />
+                            <p class="me-3 color-gray-400 text-medium-2">مثل: ۰۹۱۲۳۴۵۶۷۸۹</p>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">نشانی پستی<span
+                                    class="color-primary-500">*</span></p>
+                            <textarea name="receiver_address" style="height:auto"
+                                class="text-medium-3 color-gray-700 w-p-100 py-2 border-lg-gray-200 radius-medium px-4"
+                                required>{{.ReceiverAddress}}</textarea>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-medium-2 color-gray-700 mb-2 me-4">کد پستی<span
+                                    class="color-primary-500">*</span></p>
+                            <input name="receiver_postal_code" dir="ltr" value="{{.ReceiverPostalCode}}"
+                                class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                required />
+                            <p class="me-3 color-gray-400 text-medium-2">کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.</p>
+                        </div>
+                        <div class="profile-addressModal-footer position-fixed px-5 py-4 bottom-0 w-p-100 bg-white">
+                            <button type="submit" class="bg-primary-500 color-white radius-medium w-p-100">ذخیره تغییرات</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
         {{end}}
     </div>

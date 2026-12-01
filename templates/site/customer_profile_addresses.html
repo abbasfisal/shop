@@ -1,3 +1,224 @@
 {{define "customer_profile_addresses"}}
-{{template "profile_page" .}}
+    <!DOCTYPE html>
+    <html lang="fa" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="shortcut icon" href="/assets/shop/img/seller-logo.png" type="image/icon">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>{{.TITLE}}</title>
+        <!-- Font Icon -->
+        <link rel="stylesheet" href="/assets/shop/css/vendor/font-awesome.min.css">
+        <!-- Bootstrap -->
+        <link rel="stylesheet" href="/assets/shop/css/vendor/bootstrap.min.css">
+        <!-- Plugins -->
+        <link rel="stylesheet" href="/assets/shop/css/vendor/owl.carousel.min.css">
+        <!-- Main CSS File -->
+        <link rel="stylesheet" href="/assets/shop/css/main.css">
+            {{template "seo_head" .}}
+    </head>
+
+    <body>
+    <div class="wrapper">
+        <!-------------------------------- Header Section -->
+        {{template "header_tmpl" .}}
+        <!-------------------------------- Header Section -->
+
+        <!--------------------- Mobile side menu Responsive Section -->
+        {{template "mobile_side_menu_tmpl" .}}
+        <!--------------------- Mobile side menu Responsive Section -->
+
+        <!--------------------------------- Main Content -->
+        <main class="main-content dt-sl mb-3">
+            <div class="container main-container">
+                <div class="row" style="margin-top: 20px; margin-bottom: 20px; transform: none;">
+
+                    {{template "profile_sidebar_tmpl" .}}
+
+                    <!-- Start Content -->
+                    <div class="col-xl-9 col-lg-8 col-md-8 col-sm-12">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="section-title text-sm-title title-wide mb-1 no-after-title-wide dt-sl mb-2 px-res-1">
+                                    <h2>آدرس ها</h2>
+                                </div>
+                                <div class="dt-sl">
+                                    <div class="row">
+                                        <div class="col-lg-6 col-md-12">
+                                            <div class="card-horizontal-address text-center px-4">
+                                                <button class="checkout-address-location" data-bs-toggle="modal" data-bs-target="#modal-location">
+                                                    <strong>ایجاد آدرس جدید</strong>
+                                                    <i class="mdi mdi-map-marker-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        {{if .ADDRESSES}}
+                                            {{range .ADDRESSES}}
+                                                <div class="col-lg-6 col-md-12">
+                                                    <div class="card-horizontal-address">
+                                                        <div class="card-horizontal-address-desc">
+                                                            <h4 class="card-horizontal-address-full-name">{{.ReceiverName}}</h4>
+                                                            <p>{{.ReceiverAddress}}</p>
+                                                        </div>
+                                                        <div class="card-horizontal-address-data">
+                                                            <ul class="card-horizontal-address-methods float-right">
+                                                                <li class="card-horizontal-address-method">
+                                                                    <i class="mdi mdi-email-outline"></i>
+                                                                    کدپستی : <span dir="ltr">{{.ReceiverPostalCode}}</span>
+                                                                </li>
+                                                                <li class="card-horizontal-address-method">
+                                                                    <i class="mdi mdi-cellphone-iphone"></i>
+                                                                    تلفن همراه : <span dir="ltr">{{.ReceiverMobile}}</span>
+                                                                </li>
+                                                            </ul>
+                                                            <div class="card-horizontal-address-actions">
+                                                                <button class="btn-note" data-bs-toggle="modal"
+                                                                        data-bs-target="#modal-location-edit-{{.ID}}">ویرایش</button>
+                                                                <form action="/addresses/{{.ID}}/delete" method="post" class="d-inline"
+                                                                      onsubmit="return confirm('این آدرس حذف شود؟')">
+                                                                    <button class="btn-note" type="submit">حذف</button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {{end}}
+                                        {{else}}
+                                            <div class="col-12">
+                                                <div class="text-center text-muted py-5">
+                                                    <i class="mdi mdi-map-marker-off-outline" style="font-size:40px"></i>
+                                                    <p class="mt-2">آدرسی ثبت نشده است.</p>
+                                                </div>
+                                            </div>
+                                        {{end}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Content -->
+                </div>
+            </div>
+        </main>
+        <!--------------------------------- Main Content -->
+
+        <!-- ===== Create address modal ===== -->
+        <div class="modal fade" id="modal-location" tabindex="-1" aria-hidden="true" role="dialog">
+            <div class="modal-dialog modal-lg send-info modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="mdi mdi-map-marker-plus"></i> افزودن آدرس جدید</h5>
+                        <button type="button" class="close" data-bs-toggle="modal" data-bs-target="#modal-location" aria-label="Close">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-ui dt-sl">
+                            <form class="form-account" action="/addresses/store" method="post" style="max-width:100%;">
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-12 mb-2">
+                                        <div class="form-row-title"><h4>نام و نام خانوادگی</h4></div>
+                                        <div class="form-row">
+                                            <input class="input-ui pr-2 text-right" type="text" name="receiver_name" placeholder="نام خود را وارد نمایید" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 mb-2">
+                                        <div class="form-row-title"><h4>شماره موبایل</h4></div>
+                                        <div class="form-row">
+                                            <input class="input-ui pl-2 dir-ltr text-left" type="text" name="receiver_mobile" dir="ltr" placeholder="09xxxxxxxxx" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mb-2">
+                                        <div class="form-row-title"><h4>آدرس پستی</h4></div>
+                                        <div class="form-row">
+                                            <textarea class="input-ui pr-2 text-right" name="receiver_address" placeholder="آدرس تحویل گیرنده را وارد نمایید" required></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mb-2">
+                                        <div class="form-row-title"><h4>کد پستی</h4></div>
+                                        <div class="form-row">
+                                            <input class="input-ui pl-2 dir-ltr text-left placeholder-right" type="text" name="receiver_postal_code" dir="ltr" placeholder="کد پستی را بدون خط تیره بنویسید" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row mt-3">
+                                    <button type="submit" class="btn btn-primary btn-submit-form">ثبت آدرس</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Edit address modals ===== -->
+        {{range .ADDRESSES}}
+            <div class="modal fade" id="modal-location-edit-{{.ID}}" tabindex="-1" aria-hidden="true" role="dialog">
+                <div class="modal-dialog modal-lg send-info modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="mdi mdi-map-marker-edit"></i> ویرایش آدرس</h5>
+                            <button type="button" class="close" data-bs-toggle="modal" data-bs-target="#modal-location-edit-{{.ID}}" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-ui dt-sl">
+                                <form class="form-account" action="/addresses/{{.ID}}/update" method="post" style="max-width:100%;">
+                                    <div class="row">
+                                        <div class="col-md-6 col-sm-12 mb-2">
+                                            <div class="form-row-title"><h4>نام و نام خانوادگی</h4></div>
+                                            <div class="form-row">
+                                                <input class="input-ui pr-2 text-right" type="text" name="receiver_name" value="{{.ReceiverName}}" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 mb-2">
+                                            <div class="form-row-title"><h4>شماره موبایل</h4></div>
+                                            <div class="form-row">
+                                                <input class="input-ui pl-2 dir-ltr text-left" type="text" name="receiver_mobile" dir="ltr" value="{{.ReceiverMobile}}" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <div class="form-row-title"><h4>آدرس پستی</h4></div>
+                                            <div class="form-row">
+                                                <textarea class="input-ui pr-2 text-right" name="receiver_address" required>{{.ReceiverAddress}}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <div class="form-row-title"><h4>کد پستی</h4></div>
+                                            <div class="form-row">
+                                                <input class="input-ui pl-2 dir-ltr text-left" type="text" name="receiver_postal_code" dir="ltr" value="{{.ReceiverPostalCode}}" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-row mt-3">
+                                        <button type="submit" class="btn btn-primary btn-submit-form">ذخیره تغییرات</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {{end}}
+
+        <!-------------------------- Mobile Footer Menu Section-->
+        {{template "mobile_footer_menu_tmpl" .}}
+        <!-------------------------- Mobile Footer menu Section-->
+
+        <!-------------------------------- Footer Section -->
+        {{template "main_footer_menu_tmpl" .}}
+        <!-------------------------------- Footer Section -->
+
+        <!----------------------------- Go To Top Section -->
+        {{template "go_to_top_tmpl" .}}
+        <!----------------------------- Go To Top Section -->
+    </div>
+
+    <!-- Core JS Files -->
+    <script src="/assets/shop/js/vendor/jquery.min.js"></script>
+    <script src="/assets/shop/js/vendor/popper.min.js"></script>
+    <script src="/assets/shop/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/assets/shop/js/vendor/theia-sticky-sidebar.min.js"></script>
+    <script src="/assets/shop/js/mylink/my-link.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch_small.js"></script>
+    </body>
+    </html>
 {{end}}

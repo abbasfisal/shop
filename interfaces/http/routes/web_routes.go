@@ -15,6 +15,7 @@ import (
 	feeRepository "shop/infrastructure/repositories/fee"
 	mysqlRepo "shop/infrastructure/repositories/home"
 	sliderRepository "shop/infrastructure/repositories/product_slider"
+	searchQueryRepository "shop/infrastructure/repositories/search_query"
 	siteBannerRepository "shop/infrastructure/repositories/site_banner"
 	PublicHandler "shop/interfaces/http/handlers/web"
 	"shop/interfaces/http/middleware"
@@ -47,7 +48,9 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 	sliderSrv := sliderUseCase.NewProductSliderService(sliderRepository.NewProductSliderRepository(postgres.Get()))
 	feeSrv := feeUseCase.NewFeeRateService(feeRepository.NewFeeRateRepository(postgres.Get()))
 
-	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, accountSrv, dep)
+	searchQueryRepo := searchQueryRepository.NewSearchQueryRepository(postgres.Get())
+
+	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, accountSrv, searchQueryRepo, dep)
 
 	r.GET("/", publicHdl.HomePage)
 	r.GET("/home2", publicHdl.HomePage2)
@@ -116,6 +119,10 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 
 		//-- addresses
 		publicAuthGrp.POST("/addresses/:id/delete", publicHdl.DeleteAddress)
+		publicAuthGrp.POST("/addresses/:id/update", publicHdl.UpdateAddress)
+
+		//-- returns
+		publicAuthGrp.GET("/profile/returns", publicHdl.ShowProfileReturns)
 
 		//-- coupons
 		publicAuthGrp.POST("/coupon/apply", publicHdl.CouponApply)

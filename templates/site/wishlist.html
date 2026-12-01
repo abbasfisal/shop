@@ -5,50 +5,118 @@
         <meta charset="UTF-8">
         <link rel="shortcut icon" href="/assets/shop/img/seller-logo.png" type="image/icon">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
         <title>{{.TITLE}}</title>
+        <!-- Font Icon -->
+        <link rel="stylesheet" href="/assets/shop/css/vendor/font-awesome.min.css">
+        <!-- Bootstrap -->
         <link rel="stylesheet" href="/assets/shop/css/vendor/bootstrap.min.css">
+        <!-- Plugins -->
+        <link rel="stylesheet" href="/assets/shop/css/vendor/owl.carousel.min.css">
+        <!-- Main CSS File -->
         <link rel="stylesheet" href="/assets/shop/css/main.css">
             {{template "seo_head" .}}
     </head>
+
     <body>
-    {{template "header_tmpl" .}}
-    <div class="container py-4">
-        <h1 class="mb-4">{{.TITLE}}</h1>
-        {{if .PRODUCTS}}
-            <div class="row">
-                {{range .PRODUCTS}}
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h5 class="card-title">{{.Title}}</h5>
-                                <p class="text-muted small" dir="ltr">{{.Sku}}</p>
-                                <p class="mb-2">
-                                    {{if .SalePrice}}
-                                        <b>{{.SalePrice}}</b> تومان
-                                    {{else}}
-                                        <span class="text-muted">—</span>
-                                    {{end}}
-                                </p>
-                                <form action="/wishlist/remove" method="post">
-                                    <input type="hidden" name="product_id" value="{{.ID}}">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="fa fa-heart ml-1"></i> حذف
-                                    </button>
-                                </form>
+    <div class="wrapper">
+        <!-------------------------------- Header Section -->
+        {{template "header_tmpl" .}}
+        <!-------------------------------- Header Section -->
+
+        <!--------------------- Mobile side menu Responsive Section -->
+        {{template "mobile_side_menu_tmpl" .}}
+        <!--------------------- Mobile side menu Responsive Section -->
+
+        <!--------------------------------- Main Content -->
+        <main class="main-content dt-sl mb-3">
+            <div class="container main-container">
+                <div class="row" style="margin-top: 20px; margin-bottom: 20px; transform: none;">
+
+                    {{template "profile_sidebar_tmpl" .}}
+
+                    <!-- Start Content -->
+                    <div class="col-xl-9 col-lg-8 col-md-8 col-sm-12">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="section-title text-sm-title title-wide mb-1 no-after-title-wide dt-sl mb-2 px-res-1">
+                                    <h2>علاقه‌مندی‌ها</h2>
+                                </div>
+                                <div class="dt-sl">
+                                    <div class="row">
+                                        {{if .PRODUCTS}}
+                                            {{range .PRODUCTS}}
+                                                <div class="col-lg-6 col-md-12">
+                                                    <div class="card-horizontal-product border-bottom rounded-0">
+                                                        <div class="card-horizontal-product-thumb">
+                                                            <a href="/product/{{.Sku}}/{{.Slug}}">
+                                                                {{if .ProductImages}}
+                                                                    {{$img := index .ProductImages 0}}
+                                                                    <img src="{{$.MEDIA_PATH}}{{$img.Path}}" alt="{{.Title}}">
+                                                                {{end}}
+                                                            </a>
+                                                        </div>
+                                                        <div class="card-horizontal-product-content">
+                                                            <div class="card-horizontal-product-title">
+                                                                <a href="/product/{{.Sku}}/{{.Slug}}"><h3>{{.Title}}</h3></a>
+                                                            </div>
+                                                            <div class="card-horizontal-product-price">
+                                                                {{if .SalePrice}}<span>{{.SalePrice}} تومان</span>{{else}}<span class="text-muted">—</span>{{end}}
+                                                            </div>
+                                                            <div class="card-horizontal-product-buttons">
+                                                                <a href="/product/{{.Sku}}/{{.Slug}}" class="btn">مشاهده محصول</a>
+                                                                <form action="/wishlist/remove" method="post" class="d-inline">
+                                                                    <input type="hidden" name="product_id" value="{{.ID}}">
+                                                                    <button type="submit" class="remove-btn" title="حذف">
+                                                                        <i class="mdi mdi-trash-can-outline"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {{end}}
+                                        {{else}}
+                                            <div class="col-12">
+                                                <div class="text-center text-muted py-5">
+                                                    <i class="mdi mdi-heart-outline" style="font-size:40px"></i>
+                                                    <p class="mt-2">لیست علاقه‌مندی‌های شما خالی است.</p>
+                                                    <a href="/" class="btn btn-primary">بازگشت به فروشگاه</a>
+                                                </div>
+                                            </div>
+                                        {{end}}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                {{end}}
+                    <!-- End Content -->
+                </div>
             </div>
-        {{else}}
-            <div class="text-center text-muted py-5">
-                <i class="fa fa-heart fa-3x mb-3"></i>
-                <p>لیست علاقه‌مندی‌های شما خالی است.</p>
-                <a href="/" class="btn btn-primary">بازگشت به فروشگاه</a>
-            </div>
-        {{end}}
+        </main>
+        <!--------------------------------- Main Content -->
+
+        <!-------------------------- Mobile Footer Menu Section-->
+        {{template "mobile_footer_menu_tmpl" .}}
+        <!-------------------------- Mobile Footer menu Section-->
+
+        <!-------------------------------- Footer Section -->
+        {{template "main_footer_menu_tmpl" .}}
+        <!-------------------------------- Footer Section -->
+
+        <!----------------------------- Go To Top Section -->
+        {{template "go_to_top_tmpl" .}}
+        <!----------------------------- Go To Top Section -->
     </div>
-    {{template "footer_tmpl" .}}
+
+    <!-- Core JS Files -->
+    <script src="/assets/shop/js/vendor/jquery.min.js"></script>
+    <script src="/assets/shop/js/vendor/popper.min.js"></script>
+    <script src="/assets/shop/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/assets/shop/js/vendor/theia-sticky-sidebar.min.js"></script>
+    <script src="/assets/shop/js/mylink/my-link.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch_small.js"></script>
     </body>
     </html>
 {{end}}

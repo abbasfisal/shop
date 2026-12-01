@@ -1,3 +1,58 @@
 {{define "customer_profile_notifications"}}
-{{template "profile_page" .}}
+    <!DOCTYPE html>
+    <html lang="fa" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="shortcut icon" href="/assets/shop/img/seller-logo.png" type="image/icon">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>{{.TITLE}}</title>
+        <link rel="stylesheet" href="/assets/shop/css/vendor/font-awesome.min.css">
+        <link rel="stylesheet" href="/assets/shop/css/vendor/bootstrap.min.css">
+        <link rel="stylesheet" href="/assets/shop/css/main.css">
+            {{template "seo_head" .}}
+    </head>
+
+    <body>
+    <div class="wrapper">
+        {{template "header_tmpl" .}}
+        {{template "mobile_side_menu_tmpl" .}}
+
+        <main class="main-content dt-sl mb-3">
+            <div class="container main-container">
+                <div class="row" style="margin-top: 20px; margin-bottom: 20px; transform: none;">
+                    {{template "profile_sidebar_tmpl" .}}
+                    <div class="col-xl-9 col-lg-8 col-md-8 col-sm-12">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="section-title text-sm-title title-wide mb-1 no-after-title-wide dt-sl mb-2 px-res-1">
+                                    <h2>پیغام‌ها</h2>
+                                </div>
+                                <div class="dt-sl">
+                                    <div class="text-center text-muted py-5">
+                                        <i class="mdi mdi-bell-outline" style="font-size:40px"></i>
+                                        <p class="mt-2">پیغام جدیدی ندارید.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        {{template "mobile_footer_menu_tmpl" .}}
+        {{template "main_footer_menu_tmpl" .}}
+        {{template "go_to_top_tmpl" .}}
+    </div>
+
+    <script src="/assets/shop/js/vendor/jquery.min.js"></script>
+    <script src="/assets/shop/js/vendor/popper.min.js"></script>
+    <script src="/assets/shop/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/assets/shop/js/vendor/theia-sticky-sidebar.min.js"></script>
+    <script src="/assets/shop/js/mylink/my-link.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
+    <script src="/assets/shop/js/tseaerch/tsearch_small.js"></script>
+    </body>
+    </html>
 {{end}}

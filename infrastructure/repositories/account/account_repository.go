@@ -52,9 +52,10 @@ func (r *AccountRepository) IsWishlisted(c *gin.Context, customerID, productID u
 func (r *AccountRepository) ListWishlistProducts(c *gin.Context, customerID uint) ([]entities.Product, error) {
 	var products []entities.Product
 	err := r.db.WithContext(c).
-		Table("products").
+		Model(&entities.Product{}).
 		Joins("JOIN wishlists w ON w.product_id = products.id AND w.customer_id = ?", customerID).
 		Where("products.deleted_at IS NULL").
+		Preload("ProductImages").
 		Order("w.created_at DESC").
 		Find(&products).Error
 	return products, err
@@ -97,6 +98,45 @@ func (r *AccountRepository) DeleteAddress(c *gin.Context, customerID, addressID 
 	return r.db.WithContext(c).
 		Where("id = ? AND customer_id = ?", addressID, customerID).
 		Delete(&entities.Address{}).Error
+}
+
+// FindAddress loads one address that belongs to the customer. addressID 0
+// returns the customer's first (primary) address — used as the checkout
+// fallback when nothing was explicitly picked.
+func (r *AccountRepository) FindAddress(c *gin.Context, customerID, addressID uint) (*entities.Address, error) {
+	var address entities.Address
+	q := r.db.WithContext(c).Where("customer_id = ? AND deleted_at IS NULL", customerID)
+	if addressID > 0 {
+		q = q.Where("id = ?", addressID)
+	}
+	if err := q.Order("created_at DESC").First(&address).Error; err != nil {
+		return nil, err
+	}
+	return &address, nil
+}
+
+// UpdateAddress edits an address that belongs to the customer.
+func (r *AccountRepository) UpdateAddress(c *gin.Context, customerID, addressID uint, receiverName, receiverMobile, receiverAddress, receiverPostalCode string) error {
+	return r.db.WithContext(c).
+		Model(&entities.Address{}).
+		Where("id = ? AND customer_id = ?", addressID, customerID).
+		Updates(map[string]interface{}{
+			"receiver_name":        receiverName,
+			"receiver_mobile":      receiverMobile,
+			"receiver_address":     receiverAddress,
+			"receiver_postal_code": receiverPostalCode,
+		}).Error
+}
+
+// ListReturnedOrders returns the customer's orders that were returned.
+func (r *AccountRepository) ListReturnedOrders(c *gin.Context, customerID uint) ([]*entities.Order, error) {
+	var orders []*entities.Order
+	err := r.db.WithContext(c).
+		Where("customer_id = ? AND order_status = ?", customerID, entities.OrderReturned).
+		Preload("OrderItems").
+		Order("created_at DESC").
+		Find(&orders).Error
+	return orders, err
 }
 
 // ---------------- coupons ----------------

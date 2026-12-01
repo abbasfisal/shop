@@ -738,39 +738,29 @@ func (h *HomeRepository) DeleteCartItem(c *gin.Context, req *requests.IncreaseCa
 		Error
 
 }
-func (h *HomeRepository) CreateOrUpdateAddress(c *gin.Context, req *requests.StoreAddressRequest) error {
+
+// CreateOrUpdateAddress always persists a NEW address row for the customer so
+// the customer can keep several delivery addresses (the checkout lets them pick
+// one). It returns the new address id (0 when there is no logged-in customer).
+func (h *HomeRepository) CreateOrUpdateAddress(c *gin.Context, req *requests.StoreAddressRequest) (uint, error) {
 	customer, ok := helpers.GetAuthUser(c)
-	if !ok {
-		return nil
+	if !ok || customer.ID == 0 {
+		return 0, nil
 	}
 
-	if customer.Address.ID <= 0 {
-		if err := h.dep.DB.Create(&entities.Address{
-			CustomerID:         customer.ID,
-			ReceiverName:       req.ReceiverName,
-			ReceiverMobile:     req.ReceiverMobile,
-			ReceiverAddress:    req.ReceiverAddress,
-			ReceiverPostalCode: req.ReceiverPostalCode,
-		}).Error; err != nil {
-			util.PrettyJson(err)
-			return errors.New("خطا در ذخیره آدرس")
-		}
+	address := entities.Address{
+		CustomerID:         customer.ID,
+		ReceiverName:       req.ReceiverName,
+		ReceiverMobile:     req.ReceiverMobile,
+		ReceiverAddress:    req.ReceiverAddress,
+		ReceiverPostalCode: req.ReceiverPostalCode,
 	}
-
-	if err := h.dep.DB.Model(&entities.Address{}).
-		Where("customer_id=?", customer.ID).
-		Updates(&entities.Address{
-			CustomerID:         customer.ID,
-			ReceiverName:       req.ReceiverName,
-			ReceiverMobile:     req.ReceiverMobile,
-			ReceiverAddress:    req.ReceiverAddress,
-			ReceiverPostalCode: req.ReceiverPostalCode,
-		}).Error; err != nil {
+	if err := h.dep.DB.WithContext(c).Create(&address).Error; err != nil {
 		util.PrettyJson(err)
-		return errors.New("خطا در بروزرسانی آدرس")
+		return 0, errors.New("خطا در ذخیره آدرس")
 	}
 
-	return nil
+	return address.ID, nil
 }
 
 func releaseLocks(ctx context.Context, redisClient *redis.Client, lockKeys []string) {
@@ -857,7 +847,7 @@ func lockVariantForUpdate(tx *gorm.DB, ctx context.Context, productID, inventory
 	return &variant, nil
 }
 
-func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, couponID uint, couponCode string, freeShipping bool) (orderModel *entities.Order, inventoryID uint, GenerateOrderErr error) {
+func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, couponID uint, couponCode string, freeShipping bool, addressID uint) (orderModel *entities.Order, inventoryID uint, GenerateOrderErr error) {
 	customer, ok := helpers.GetAuthUser(c)
 	if !ok {
 		return nil, inventoryID, errors.New(domain_err.SomethingWrongHappened)
@@ -890,8 +880,21 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, co
 		resolvedInventory[cartItem.ID] = variant.ID
 	}
 
-	//convert address struct to json to store in order
-	addressJson, _ := json.Marshal(customer.Address)
+	// snapshot the address the customer picked at checkout into the order.
+	// addressID 0 (or an address that is not theirs) falls back to the
+	// customer's first/primary address so legacy carts still check out.
+	var addressJSON []byte
+	if addressID > 0 {
+		var picked entities.Address
+		if aErr := tx.WithContext(c).
+			Where("id = ? AND customer_id = ?", addressID, customer.ID).
+			First(&picked).Error; aErr == nil {
+			addressJSON, _ = json.Marshal(picked)
+		}
+	}
+	if addressJSON == nil {
+		addressJSON, _ = json.Marshal(customer.Address)
+	}
 
 	// fee snapshot: the active tariffs at checkout time (a new tariff row
 	// next month must not rewrite history)
@@ -921,7 +924,7 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, co
 		TotalSalePrice:     customer.Cart.CartItem.TotalSalePrice,
 		Discount:           discount,
 		OrderStatus:        entities.OrderPending, //pending
-		Address:            string(addressJson),
+		Address:            string(addressJSON),
 
 		ShippingFee:  shippingFee,
 		PackagingFee: packagingFee,
@@ -935,6 +938,12 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, co
 	// store order in db
 	createOrderError := retryWithBackoff(3, 100*time.Millisecond,
 		func() error {
+			// coupon_id is a FK to coupons(id); 0 means "no coupon", so insert
+			// NULL (Omit) instead of 0 — otherwise the FK rejects every order
+			// that has no coupon.
+			if order.CouponID == 0 {
+				return tx.Omit("CouponID").Create(&order).Error
+			}
 			return tx.Create(&order).Error
 		})
 
@@ -1002,6 +1011,15 @@ func (h *HomeRepository) GenerateOrderFromCart(c *gin.Context, discount uint, co
 	return &order, inventoryID, nil
 }
 
+// saveOrderTx persists an order, inserting NULL for coupon_id when the order
+// has no coupon (coupon_id is a FK; 0 would be rejected).
+func saveOrderTx(tx *gorm.DB, order *entities.Order) error {
+	if order.CouponID == 0 {
+		return tx.Omit("CouponID").Save(order).Error
+	}
+	return tx.Save(order).Error
+}
+
 func (h *HomeRepository) OrderPaidSuccessfully(c *gin.Context, order *entities.Order, refID string, verified bool) (*entities.Order, bool, domain_err.CustomError) {
 
 	tx := h.dep.DB.WithContext(c).Begin()
@@ -1022,7 +1040,7 @@ func (h *HomeRepository) OrderPaidSuccessfully(c *gin.Context, order *entities.O
 
 		order.OrderStatus = entities.OrderConfirmed //paid successful
 		order.PaymentStatus = int(entities.OrderConfirmed)
-		if saveOrderErr := tx.Save(&order).Error; saveOrderErr != nil {
+		if saveOrderErr := saveOrderTx(tx, order); saveOrderErr != nil {
 			tx.Rollback()
 			return order, false, domain_err.New(saveOrderErr.Error(), domain_err.OrderChangeStatusToPaid, domain_err.OrderSavePaidStatusFailed)
 		}
@@ -1057,7 +1075,7 @@ func (h *HomeRepository) OrderPaidSuccessfully(c *gin.Context, order *entities.O
 		log.Println("--- x2")
 		order.OrderStatus = entities.OrderCancelled        //لغو شده
 		order.PaymentStatus = int(entities.OrderCancelled) //لغو شده
-		if saveOrderErr := tx.Save(&order).Error; saveOrderErr != nil {
+		if saveOrderErr := saveOrderTx(tx, order); saveOrderErr != nil {
 			tx.Rollback()
 			return order, false, domain_err.New(saveOrderErr.Error(), domain_err.UpdateOrderFaileds, domain_err.UpdateOrderFailed)
 		}

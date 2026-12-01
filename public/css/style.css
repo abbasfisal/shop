@@ -17486,3 +17486,19 @@ header {
     width: auto;
   }
 }/*# sourceMappingURL=style.css.map */
+/* cart item-count badge (home header) */
+.cart-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-family: sans-serif;
+}

@@ -10,6 +10,8 @@ import (
 	"shop/domain/entities"
 	"shop/interfaces/http/requests/admin"
 	"shop/interfaces/http/response"
+	"shop/pkg/errors"
+	"shop/pkg/old"
 	"shop/pkg/sessions"
 	"shop/pkg/util"
 
@@ -58,20 +60,31 @@ func (a *AdminHandler) IndexCoupons(c *gin.Context) {
 
 func (a *AdminHandler) CreateCoupon(c *gin.Context) {
 	response.Render(c, http.StatusOK, "admin_coupon_form", gin.H{
-		"TITLE":    "ایجاد کد تخفیف",
-		"COUPON":   nil,
-		"IS_EDIT":  false,
-		"OLD":      nil,
-		"ERRORS":   nil,
+		"TITLE":     "ایجاد کد تخفیف",
+		"COUPON":    nil,
+		"IS_EDIT":   false,
 		"SCOPE_IDS": nil,
 	})
+}
+
+// couponFormError re-populates the coupon form from the submitted input (via
+// the session `olds`) and shows the validation errors, then redirects back.
+func (a *AdminHandler) couponFormError(c *gin.Context, bErr error, back string) {
+	errors.Init()
+	errors.SetFromErrors(bErr)
+	sessions.Set(c, "errors", errors.ToString())
+
+	old.Init()
+	old.Set(c)
+	sessions.Set(c, "olds", old.ToString())
+
+	c.Redirect(http.StatusFound, back)
 }
 
 func (a *AdminHandler) StoreCoupon(c *gin.Context) {
 	var req requests.CouponRequest
 	if bErr := c.ShouldBind(&req); bErr != nil {
-		sessions.Set(c, "message", domain_err.IsRequired)
-		c.Redirect(http.StatusFound, "/admins/coupons/create")
+		a.couponFormError(c, bErr, "/admins/coupons/create")
 		return
 	}
 	req.Code = strings.TrimSpace(req.Code)
@@ -98,6 +111,9 @@ func (a *AdminHandler) StoreCoupon(c *gin.Context) {
 
 	if err := a.accountSrv.CreateCoupon(c, coupon, scopes); err.Code != 0 {
 		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
+		old.Init()
+		old.Set(c)
+		sessions.Set(c, "olds", old.ToString())
 		c.Redirect(http.StatusFound, "/admins/coupons/create")
 		return
 	}
@@ -129,8 +145,7 @@ func (a *AdminHandler) UpdateCoupon(c *gin.Context) {
 	id := util.StringToUint(c.Param("id"))
 	var req requests.CouponRequest
 	if bErr := c.ShouldBind(&req); bErr != nil {
-		sessions.Set(c, "message", domain_err.IsRequired)
-		c.Redirect(http.StatusFound, "/admins/coupons/"+c.Param("id")+"/edit")
+		a.couponFormError(c, bErr, "/admins/coupons/"+c.Param("id")+"/edit")
 		return
 	}
 	req.Code = strings.TrimSpace(req.Code)

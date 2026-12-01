@@ -60,6 +60,10 @@ func TestResolveCartInventory(t *testing.T) {
 	plain := newProduct("rc-plain-" + suffix)
 	varied := newProduct("rc-varied-" + suffix)
 	other := newProduct("rc-other-" + suffix)
+	otherVariant := entities.ProductVariant{ProductID: other.ID, Stock: 5, Status: entities.VariantStatusActive}
+	if err := tx.Create(&otherVariant).Error; err != nil {
+		t.Fatalf("create other variant: %v", err)
+	}
 
 	repo := NewHomeRepository(&bootstrap.Dependencies{DB: tx}, nil)
 
@@ -69,10 +73,6 @@ func TestResolveCartInventory(t *testing.T) {
 	}
 
 	// variant product: every line needs a real, sellable variant
-	if _, err := repo.ResolveCartInventory(ginCtx, varied.ID, 0); !errors.Is(err, domain_err.VariantNotSelected) {
-		t.Errorf("missing selection: got %v, want VariantNotSelected", err)
-	}
-
 	sellable := entities.ProductVariant{ProductID: varied.ID, Stock: 5, Status: entities.VariantStatusActive}
 	if err := tx.Create(&sellable).Error; err != nil {
 		t.Fatalf("create variant: %v", err)
@@ -84,6 +84,11 @@ func TestResolveCartInventory(t *testing.T) {
 	inactive := entities.ProductVariant{ProductID: varied.ID, Stock: 5, Status: entities.VariantStatusInactive}
 	if err := tx.Create(&inactive).Error; err != nil {
 		t.Fatalf("create variant: %v", err)
+	}
+
+	// missing selection (the product now has variants, so 0 is rejected)
+	if _, err := repo.ResolveCartInventory(ginCtx, varied.ID, 0); !errors.Is(err, domain_err.VariantNotSelected) {
+		t.Errorf("missing selection: got %v, want VariantNotSelected", err)
 	}
 
 	if got, err := repo.ResolveCartInventory(ginCtx, varied.ID, sellable.ID); err != nil || got != sellable.ID {

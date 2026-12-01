@@ -321,6 +321,36 @@
                     </div>
                 </div>
 
+                <!-- ===== Top searches (کلمات جستجوی کاربران) ===== -->
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header d-flex align-items-center">
+                                <h3 class="card-title mb-0"><i class="fa fa-search text-info ml-2"></i> پرتکرارترین کلمات جستجوی کاربران</h3>
+                                <span class="badge badge-light border text-muted mr-auto">آخرین ۱۰ عبارت</span>
+                            </div>
+                            <div class="card-body">
+                                {{if .DATA.TopSearches}}
+                                    <div class="row">
+                                        {{range $i, $s := .DATA.TopSearches}}
+                                            <div class="col-md-6 col-lg-4 mb-2">
+                                                <div class="border rounded p-2 d-flex justify-content-between align-items-center">
+                                                    <span class="text-truncate" style="max-width:75%">
+                                                        <span class="badge badge-info mr-2">{{add $i 1}}</span>{{$s.Term}}
+                                                    </span>
+                                                    <span class="badge badge-primary">{{$s.Count}}</span>
+                                                </div>
+                                            </div>
+                                        {{end}}
+                                    </div>
+                                {{else}}
+                                    <div class="text-center text-muted py-4">هنوز جستجویی ثبت نشده است.</div>
+                                {{end}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div><!-- /.container-fluid -->
         </section>
         <!-- /.content -->

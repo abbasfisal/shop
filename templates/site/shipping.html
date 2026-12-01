@@ -1,466 +1,326 @@
-{{define "shipping" }}
+{{define "shipping"}}
     <!DOCTYPE html>
     <html lang="fa" dir="rtl">
+
     <head>
         <meta charset="UTF-8">
-        <link rel="shortcut icon" href="/assets/shop/img/seller-logo.png" type="image/icon">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <link rel="stylesheet" href="/assets/css/swiper-bundle.min.css" />
+        <link rel="stylesheet" href="/assets/css/style.css" />
         <title>{{.TITLE}}</title>
-        <!-- Font Icon -->
-        <link rel="stylesheet" href="/assets/shop/css/vendor/font-awesome.min.css">
-        <!-- Bootstrap -->
-        <link rel="stylesheet" href="/assets/shop/css/vendor/bootstrap.min.css">
-        <!-- Plugins -->
-        <link rel="stylesheet" href="/assets/shop/css/vendor/nice-select.css">
-        <link rel="stylesheet" href="/assets/shop/css/vendor/owl.carousel.min.css">
-        <!-- Main CSS File -->
-        <link rel="stylesheet" href="/assets/shop/css/main.css">
-        <link rel="stylesheet" href="/assets/shop/css/shop-cards.css">
-            {{template "seo_head" .}}
+        {{template "seo_head" .}}
     </head>
 
-    <body class="pt-0">
-    <div class="wrapper shopping-page">
-        <!------------------------ Header Shopping Section-->
-        <header class="header-shopping dt-sl">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 text-center pt-2 mt-3">
-                        <div class="header-shopping-logo dt-sl">
-                            <a href="#">
-                                <img src="/assets/shop/img/svg/logo.svg" alt="">
+    <body>
+        {{template "site_header" .}}
+
+        <div class="main" style="padding-top: 96px">
+            <div class="container-xl px-lg-6 pt-lg-6">
+
+                <div class="w-p-100 mb-5">
+                    <div class="radius-medium border-lg-gray-200 py-4 mb-lg-3">
+                        <div class="w-p-100 align-items-center d-flex justify-content-center position-relative">
+                            <div class="d-flex align-items-center position-absolute end-0 me-5">
+                                <i class="icon-arrowRight"></i>
+                                <span class="h5 me-2">آدرس و زمان ارسال</span>
+                            </div>
+                            <a class="cartheader-logo d-flex" href="/">
+                                <img class="w-p-100" src="/assets/images/logo/logo-fa.svg" />
                             </a>
                         </div>
                     </div>
 
-                    <div class="col-12 text-center ">
-                        <ul class="checkout-steps">
-                            <li>
-                                <a href="#" class="active">
-                                    <span>اطلاعات ارسال</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#">
-                                    <span>پرداخت</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#">
-                                    <span>اتمام خرید و ارسال</span>
-                                </a>
-                            </li>
-                        </ul>
+                    {{if .MESSAGE}}
+                    <div class="radius-medium border-primary-500 color-primary-500 px-4 py-3 mb-3 text-medium">
+                        {{.MESSAGE}}
                     </div>
-                </div>
-            </div>
-        </header>
-        <!------------------------ Header Shopping Section-->
+                    {{end}}
 
-        <!---------------------------- Page Loader Section-->
-        <div class="page-loader">
-            <div class="page-loader-content">
-                <div class="logo-area">
-                    <img src="/assets/shop/img/svg/logo.svg" alt="">
-                </div>
-                <span class="loader"></span>
-            </div>
-        </div>
-        <!---------------------------- Page Loader Section-->
+                    <div class="d-lg-flex w-p-100">
+                        <div class="flex-grow-1 ps-lg-3 pb-3">
 
-        <!--------------------------- Main Content Section-->
-        <main class="main-content dt-sl mt-4 mb-3">
-            <div class="container main-container">
-                <div class="row" style="margin-top: 50px;">
-                    <div class="cart-page-content col-xl-9 col-lg-8 col-12 px-0">
-                        <div class="section-title text-sm-title title-wide no-after-title-wide mb-0 px-res-1">
-                            <h2>انتخاب آدرس تحویل سفارش</h2>
-                        </div>
+                            <form id="payment-form" action="/checkout/payment" method="post">
+                                <div class="radius-medium border-lg-gray-200 py-4 ps-6 pe-5">
+                                    <div class="d-flex align-items-center">
+                                        <i class="icon-location color-gray-700 ms-3"></i>
+                                        <p class="h5 color-gray-900 ms-2">آدرس تحویل سفارش</p>
+                                    </div>
 
-
-                        <section class="page-content dt-sl">
-                            <div class="address-section">
-                                <div class="checkout-contact dt-sn dt-sn--box border px-0 pt-0 pb-0">
-                                    <div class="checkout-contact-content">
-
-                                        {{/*enter address*/}}
-                                        <div class="row">
-                                            <div class="col-lg-12 col-md-12">
-                                                <div class="form-ui dt-sl">
-                                                    <form class="form-account"
-                                                          method="post"
-                                                          action="/addresses/store"
-                                                          style="max-width: 100%;">
-                                                        <div class="row">
-                                                            {{if .MESSAGE}}
-                                                                <div class="text-center p-2 ">
-                                                                    <b class="text-danger fa-1x">
-                                                                        {{.MESSAGE}}
-                                                                    </b>
-                                                                </div>
-                                                                <br>
-                                                            {{end}}
-
-                                                            <div class="col-md-6 col-sm-12 mb-2">
-                                                                <div class="form-row-title">
-                                                                    <h4>
-                                                                        نام ونام خانوادگی تحویل گیرنده
-                                                                    </h4>
-                                                                </div>
-                                                                <div class="form-row">
-                                                                    <input class="input-ui pr-2 text-right"
-                                                                           type="text"
-                                                                           value="{{if .OLDS.receiver_name}}{{range .OLDS.receiver_name}}{{.}}{{end}}{{else if gt .AUTH.Address.ID 0}}{{.AUTH.Address.ReceiverName}}{{end}}"
-                                                                           name="receiver_name"
-                                                                           placeholder="نام تحویل گیرنده را وارد نمایید">
-                                                                    {{if .ERRORS.receivername}}
-                                                                        <label class="text-danger">{{.ERRORS.receivername}}</label>
-                                                                    {{end}}
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6 col-sm-12 mb-2">
-                                                                <div class="form-row-title">
-                                                                    <h4>
-                                                                        شماره موبایل تحویل گیرنده
-                                                                    </h4>
-                                                                </div>
-                                                                <div class="form-row">
-                                                                    <input class="input-ui pl-2 dir-ltr text-left"
-                                                                           type="number"
-                                                                           value="{{if .OLDS.receiver_mobile}}{{range .OLDS.receiver_mobile}}{{.}}{{end}}{{else if gt .AUTH.Address.ID 0}}{{.AUTH.Address.ReceiverMobile}}{{end}}"
-                                                                           name="receiver_mobile"
-                                                                           placeholder="09xxxxxxxxx">
-                                                                    {{if .ERRORS.receivermobile}}
-                                                                        <label class="text-danger">{{.ERRORS.receivermobile}}</label>
-                                                                    {{end}}
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-6 col-sm-12 mb-2">
-                                                                <br>
-                                                                <div class="form-row-title ">
-                                                                    <h4 class="text-danger">
-                                                                        توجه: توجه داشته باشید که ارسال سفارش فقط برای
-                                                                        <u>
-                                                                            شهرک اکباتان
-                                                                        </u>
-                                                                        می باشد
-                                                                    </h4>
-                                                                </div>
-                                                                <br>
-                                                            </div>
-
-                                                            <div class="col-12 mb-2">
-                                                                <div class="form-row-title">
-                                                                    <h4>
-                                                                        آدرس پستی
-                                                                    </h4>
-                                                                </div>
-                                                                <div class="form-row">
-                                                                    <textarea class="input-ui pr-2 text-right"
-                                                                              name="receiver_address"
-                                                                              placeholder=" آدرس تحویل گیرنده در شهرک اکباتان را وارد نمایید">{{if .OLDS.receiver_address}}{{range .OLDS.receiver_address}}{{.}}{{end}}{{else if gt .AUTH.Address.ID 0}}{{.AUTH.Address.ReceiverAddress}}{{end}}</textarea>
-                                                                    {{if .ERRORS.receiveraddress}}
-                                                                        <label class="text-danger">{{.ERRORS.receiveraddress}}</label>
-                                                                    {{end}}
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-12 mb-2">
-                                                                <div class="form-row-title">
-                                                                    <h4>
-                                                                        کد پستی
-                                                                    </h4>
-                                                                </div>
-                                                                <div class="form-row">
-                                                                    <input class="input-ui pl-2 dir-ltr text-left placeholder-right"
-                                                                           name="receiver_postal_code"
-                                                                           type="number"
-                                                                           value="{{if .OLDS.receiver_postal_code}}{{range .OLDS.receiver_postal_code}}{{.}}{{end}}{{else if gt .AUTH.Address.ID 0}}{{.AUTH.Address.ReceiverPostalCode}}{{end}}"
-                                                                           placeholder=" کد پستی را بدون خط تیره بنویسید">
-                                                                    {{if .ERRORS.receiverpostalcode}}
-                                                                        <label class="text-danger">{{.ERRORS.receiverpostalcode}}</label>
-                                                                    {{end}}
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-12 pr-4 pl-4">
-                                                                <button type="submit"
-                                                                        class="btn btn-sm btn-primary btn-submit-form"
-                                                                        style="background: #f7858d;font-weight: 600;box-shadow: none;border: none;margin-top: 10px;color: #fff;">
-                                                                    ثبت آدرس
-                                                                </button>
-                                                                <button type="button"
-                                                                        class="btn-link-border float-left mt-3">
-                                                                    انصراف
-                                                                    و بازگشت
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </form>
+                                    {{if .ADDRESSES}}
+                                    <div class="mt-4">
+                                        {{range $i, $addr := .ADDRESSES}}
+                                        <div class="border-lg-gray-200 radius-medium p-4 mb-3">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <input type="radio" name="address_id" value="{{$addr.ID}}"
+                                                    class="customRadio mt-2"
+                                                    {{if or (eq $addr.ID $.SELECTED_ADDRESS_ID) (and (eq $.SELECTED_ADDRESS_ID 0) (eq $i 0))}}checked{{end}} />
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                                        <span class="text-strong-2 color-gray-800">{{$addr.ReceiverName}}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 mb-2 text-medium color-gray-600">
+                                                        <i class="icon-street icon-fs-medium color-gray-400"></i>
+                                                        <span>{{$addr.ReceiverAddress}}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 mb-2 text-medium color-gray-600">
+                                                        <i class="icon-post icon-fs-medium color-gray-400"></i>
+                                                        <span class="fanumber">{{$addr.ReceiverPostalCode}}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center gap-2 text-medium color-gray-600">
+                                                        <i class="icon-mobile icon-fs-medium color-gray-400"></i>
+                                                        <span class="fanumber">{{$addr.ReceiverMobile}}</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="checkout-contact-badge">
-                                            <i>
-                                                <svg width="25px" height="25px" viewBox="0 0 24 24" fill="none"
-                                                     xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M4.91988 12.257C4.2856 12.257 3.65131 12.5199 3.19988 13.0342C2.79417 13.4913 2.59417 14.0799 2.63417 14.6913C2.67417 15.3027 2.94846 15.857 3.4056 16.2627L7.51417 19.8684C7.93131 20.2342 8.46846 20.4399 9.02274 20.4399C9.0856 20.4399 9.14846 20.4399 9.21131 20.4342C9.82846 20.3827 10.4056 20.0799 10.7942 19.5999L20.857 7.27986C21.657 6.30272 21.5085 4.85701 20.5313 4.05701C20.057 3.67415 19.4627 3.49129 18.857 3.55415C18.2513 3.61701 17.7027 3.90844 17.3142 4.38272L8.74846 14.8627L6.42274 12.8227C5.99417 12.4456 5.45131 12.257 4.91988 12.257Z"
-                                                          fill="url(#paint0_linear)"/>
-                                                    <path d="M9.02279 20.0284C8.56565 20.0284 8.12565 19.8627 7.78279 19.5598L3.67422 15.9541C2.89708 15.2684 2.81708 14.0798 3.50279 13.3027C4.18851 12.5255 5.37708 12.4455 6.15422 13.1313L8.79994 15.4513L17.6285 4.63983C18.2856 3.83412 19.4685 3.71983 20.2742 4.37126C21.0799 5.0284 21.1942 6.21126 20.5428 7.01697L10.4742 19.337C10.1542 19.7313 9.67993 19.977 9.17708 20.0227C9.12565 20.0227 9.07422 20.0284 9.02279 20.0284Z"
-                                                          fill="url(#paint1_linear)"/>
-                                                    <path opacity="0.75"
-                                                          d="M9.02279 20.0284C8.56565 20.0284 8.12565 19.8627 7.78279 19.5598L3.67422 15.9541C2.89708 15.2684 2.81708 14.0798 3.50279 13.3027C4.18851 12.5255 5.37708 12.4455 6.15422 13.1313L8.79994 15.4513L17.6285 4.63983C18.2856 3.83412 19.4685 3.71983 20.2742 4.37126C21.0799 5.0284 21.1942 6.21126 20.5428 7.01697L10.4742 19.337C10.1542 19.7313 9.67993 19.977 9.17708 20.0227C9.12565 20.0227 9.07422 20.0284 9.02279 20.0284Z"
-                                                          fill="url(#paint2_radial)"/>
-                                                    <path opacity="0.5"
-                                                          d="M9.02279 20.0284C8.56565 20.0284 8.12565 19.8627 7.78279 19.5598L3.67422 15.9541C2.89708 15.2684 2.81708 14.0798 3.50279 13.3027C4.18851 12.5255 5.37708 12.4455 6.15422 13.1313L8.79994 15.4513L17.6285 4.63983C18.2856 3.83412 19.4685 3.71983 20.2742 4.37126C21.0799 5.0284 21.1942 6.21126 20.5428 7.01697L10.4742 19.337C10.1542 19.7313 9.67993 19.977 9.17708 20.0227C9.12565 20.0227 9.07422 20.0284 9.02279 20.0284Z"
-                                                          fill="url(#paint3_radial)"/>
-                                                    <defs>
-                                                        <linearGradient id="paint0_linear" x1="15.825" y1="-13.9667"
-                                                                        x2="9.82533" y2="23.9171"
-                                                                        gradientUnits="userSpaceOnUse">
-                                                            <stop stop-color="#00CC00"/>
-                                                            <stop offset="0.1878" stop-color="#06C102"/>
-                                                            <stop offset="0.5185" stop-color="#17A306"/>
-                                                            <stop offset="0.9507" stop-color="#33740C"/>
-                                                            <stop offset="1" stop-color="#366E0D"/>
-                                                        </linearGradient>
-                                                        <linearGradient id="paint1_linear" x1="15.2501" y1="0.625426"
-                                                                        x2="7.43443" y2="23.6215"
-                                                                        gradientUnits="userSpaceOnUse">
-                                                            <stop offset="0.2544" stop-color="#90D856"/>
-                                                            <stop offset="0.736" stop-color="#00CC00"/>
-                                                            <stop offset="0.7716" stop-color="#0BCD07"/>
-                                                            <stop offset="0.8342" stop-color="#29CF18"/>
-                                                            <stop offset="0.9166" stop-color="#59D335"/>
-                                                            <stop offset="1" stop-color="#90D856"/>
-                                                        </linearGradient>
-                                                        <radialGradient id="paint2_radial" cx="0" cy="0" r="1"
-                                                                        gradientUnits="userSpaceOnUse"
-                                                                        gradientTransform="translate(15.452 8.95803) rotate(116.129) scale(8.35776 4.28316)">
-                                                            <stop stop-color="#FBE07A" stop-opacity="0.75"/>
-                                                            <stop offset="0.0803394" stop-color="#FBE387"
-                                                                  stop-opacity="0.6897"/>
-                                                            <stop offset="0.5173" stop-color="#FDF2C7"
-                                                                  stop-opacity="0.362"/>
-                                                            <stop offset="0.8357" stop-color="#FFFBF0"
-                                                                  stop-opacity="0.1233"/>
-                                                            <stop offset="1" stop-color="white" stop-opacity="0"/>
-                                                        </radialGradient>
-                                                        <radialGradient id="paint3_radial" cx="0" cy="0" r="1"
-                                                                        gradientUnits="userSpaceOnUse"
-                                                                        gradientTransform="translate(11.6442 17.0245) rotate(155.316) scale(9.80163 4.14906)">
-                                                            <stop stop-color="#440063" stop-opacity="0.25"/>
-                                                            <stop offset="1" stop-color="#420061" stop-opacity="0"/>
-                                                        </radialGradient>
-                                                    </defs>
-                                                </svg>
-                                            </i>
+                                        {{end}}
+                                    </div>
+                                    {{else}}
+                                    <div class="d-flex flex-column align-items-center py-8 mt-3">
+                                        <img src="/assets/images/svg/profile/order-empty.svg" />
+                                        <span class="text-medium color-gray-400 mt-3">هنوز آدرسی ثبت نشده است. برای ادامه، یک آدرس اضافه کنید.</span>
+                                    </div>
+                                    {{end}}
+
+                                    <div data-modal="addAddress"
+                                        class="pointer d-flex align-items-center justify-content-end color-secondary-500 text-button-2 mt-2">
+                                        <span>افزودن آدرس جدید</span>
+                                        <i class="icon-chevronLeft icon-fs-medium"></i>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div class="border-lg-gray-200 radius-medium mt-3 mx-3 mx-lg-0 px-lg-6 pt-lg-6">
+                                <div class="cart-deliveryTypeItem border-lg-none border-gray-200 radius-medium py-3 py-lg-5 px-2 px-lg-0">
+                                    <div class="me-4 d-flex align-items-center gap-6">
+                                        <i class="icon-deliveryExpress icon-large color-primary-700"></i>
+                                        <div>
+                                            <div class="d-flex gap-2">
+                                                <span class="h5 color-gray-800">ارسال عادی</span>
+                                                <div class="text-subtitle radius-medium-2 px-2 bg-gray-100 d-flex align-items-center">
+                                                    {{.AUTH.Cart.CartItem.TotalItemCount}} کالا
+                                                </div>
+                                            </div>
+                                            <p class="text-subtitle color-gray-600">موجود در انبار</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-6 mb-7">
+                                        <div class="productswiper swiper">
+                                            <div class="swiper-wrapper">
+                                                {{if gt (len .AUTH.Cart.CartItem.Data) 0}}
+                                                {{range $item := .AUTH.Cart.CartItem.Data}}
+                                                <div class="swiper-slide">
+                                                    <div class="px-4">
+                                                        <a target="_blank"
+                                                            href="/product/{{$item.ProductSku}}/{{$item.ProductSlug}}">
+                                                            <div class="d-flex flex-column">
+                                                                <div class="position-relative mb-1 d-flex flex-column">
+                                                                    <div class="productswiper-Item-img mb-3">
+                                                                        <img class="w-p-100" src="{{$item.ProductImage}}"
+                                                                            alt="{{$item.ProductTitle}}" />
+                                                                    </div>
+                                                                    <div class="d-flex align-items-center gap-2">
+                                                                        <span class="text-subtitle color-gray-600 text-truncate"
+                                                                            title="{{$item.ProductTitle}}">{{$item.ProductTitle}}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                {{end}}
+                                                {{end}}
+                                            </div>
+                                            <div class="swiper-btn-prev icon-chevronRight"></div>
+                                            <div class="swiper-btn-next icon-chevronLeft"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex align-items-center mt-3">
+                                        <span class="ms-3 color-gray-800 text-medium-2">هزینه ارسال</span>
+                                        {{if .SHIPPING_FREE}}
+                                        <span class="fanumber currency color-secondary-500 text-strong-2 ms-2">رایگان</span>
+                                        {{else}}
+                                        <span class="fanumber currency color-gray-800 text-strong-2 ms-2">{{.SHIPPING_FEE}}</span>
+                                        <i class="icon-toman icon-fs-small me-1"></i>
+                                        {{end}}
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="horizontal-divider-8 d-lg-none"></div>
+
+                        <aside class="cartPage-aside pb-5 pb-lg-0">
+                            <div class="position-sticky">
+                                <div class="pt-lg-2 radius-lg-medium border-t-gray-200 border-lg-gray-200">
+                                    <div class="px-5 pb-12 pb-lg-0">
+
+                                        <div class="pt-3">
+                                            {{if .COUPON}}
+                                            <div class="d-flex align-items-center gap-2 mb-3">
+                                                <span class="text-medium color-gray-600">کد تخفیف اعمال‌شده:</span>
+                                                <span class="text-strong-2 color-secondary-500 fanumber" dir="ltr">{{.COUPON}}</span>
+                                                {{if .COUPON_FREE_SHIPPING}}
+                                                <span class="text-subtitle color-secondary-500">ارسال رایگان</span>
+                                                {{end}}
+                                            </div>
+                                            {{if .COUPON_DISCOUNT}}
+                                            <div class="d-flex align-items-center gap-2 mb-3">
+                                                <span class="text-medium color-gray-600">مبلغ تخفیف:</span>
+                                                <span class="fanumber currency color-secondary-500 text-strong-2">{{.COUPON_DISCOUNT}}</span>
+                                                <i class="icon-toman icon-fs-small"></i>
+                                            </div>
+                                            {{end}}
+                                            <form action="/coupon/remove" method="post" class="mb-4">
+                                                <button type="submit"
+                                                    class="text-button-1 color-primary-500 pointer">حذف کد تخفیف</button>
+                                            </form>
+                                            {{else}}
+                                            <form action="/coupon/apply" method="post" class="mb-4">
+                                                <p class="text-medium-2 color-gray-700 mb-2">کد تخفیف</p>
+                                                <div class="d-flex gap-2">
+                                                    <input name="code" dir="ltr"
+                                                        class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                                        placeholder="کد تخفیف را وارد کنید" />
+                                                    <button type="submit"
+                                                        class="text-button-2 color-white bg-primary-500 radius-medium px-4">اعمال</button>
+                                                </div>
+                                            </form>
+                                            {{end}}
+                                        </div>
+
+                                        <div class="d-flex align-items-center mt-3 color-gray-600">
+                                            <span class="text-strong fanumber me-1">قیمت کالاها ({{.AUTH.Cart.CartItem.TotalItemCount}})</span>
+                                            <span class="me-auto ms-1 text-strong-3 fanumber currency">{{.AUTH.Cart.CartItem.TotalSalePrice}}</span>
+                                            <i class="icon-toman icon-fs-small"></i>
+                                        </div>
+
+                                        <div class="mt-3 color-gray-800 pt-3 border-t-gray-200 border-b-gray-200">
+                                            <div class="d-flex align-items-center">
+                                                <span class="text-strong fanumber me-1">هزینه ارسال</span>
+                                                <span class="me-auto ms-1 text-strong-3 fanumber currency">
+                                                    {{if .SHIPPING_FREE}}رایگان{{else}}{{.SHIPPING_FEE}}{{end}}
+                                                </span>
+                                                {{if not .SHIPPING_FREE}}<i class="icon-toman icon-fs-small"></i>{{end}}
+                                            </div>
+                                            {{if gt .PACKAGING_FEE 0}}
+                                            <div class="d-flex align-items-center mt-2">
+                                                <span class="text-strong fanumber me-1">هزینه آماده‌سازی</span>
+                                                <span class="me-auto ms-1 text-strong-3 fanumber currency">{{.PACKAGING_FEE}}</span>
+                                                <i class="icon-toman icon-fs-small"></i>
+                                            </div>
+                                            {{end}}
+                                        </div>
+
+                                        <div class="d-flex align-items-center mt-3 color-gray-600">
+                                            <span class="text-strong me-1">قابل پرداخت</span>
+                                            <span class="me-auto ms-1 text-strong-3 fanumber currency">{{.GRAND_TOTAL}}</span>
+                                            <i class="icon-toman icon-fs-small"></i>
+                                        </div>
+
+                                        {{if .ADDRESSES}}
+                                        <button type="submit" form="payment-form"
+                                            class="cart-submitBtn d-flex justify-content-center align-items-center my-4 bg-primary-500 color-white text-button-2 radius-medium w-p-100">
+                                            پرداخت
+                                        </button>
+                                        {{else}}
+                                        <div data-modal="addAddress"
+                                            class="cart-submitBtn d-flex justify-content-center align-items-center my-4 bg-primary-500 color-white text-button-2 radius-medium w-p-100 pointer">
+                                            افزودن آدرس و ادامه
+                                        </div>
+                                        {{end}}
+
+                                        <div class="text-subtitle color-gray-400 mt-2">
+                                            کالاهای موجود در سبد شما ثبت و رزرو نشده‌اند؛ برای ثبت سفارش مراحل بعدی را تکمیل کنید.
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <form method="post" id="shipping-data-form" class="dt-sn dt-sn--box pt-3 pb-3">
-                                <div class="section-title text-sm-title title-wide no-after-title-wide mb-0 px-res-1">
-                                    <h2>مرسوله</h2>
-                                </div>
-                                <div class="checkout-pack">
-                                    <section class="products-compact">
-                                        <!-- Start Product-Slider -->
-                                        <div class="col-12">
-                                            <div class="products-compact-slider carousel-md owl-carousel owl-theme">
-                                                {{if gt (len .AUTH.Cart.CartItem.Data) 0}}
-                                                    {{range $item:=.AUTH.Cart.CartItem.Data}}
-                                                        <div class="item">
-                                                            <div class="product-card mb-3">
-                                                                <a class="product-thumb"
-                                                                   target="_blank"
-                                                                   href="/product/{{$item.ProductSku}}/{{$item.ProductSlug}}">
-                                                                    <img src="{{$item.ProductImage}}"
-                                                                         alt="{{$item.ProductTitle}}">
-                                                                </a>
-                                                                <div class="product-card-body">
-                                                                    <h5 class="product-title">
-                                                                        <a class="product-thumb"
-                                                                           target="_blank"
-                                                                           href="/product/{{$item.ProductSku}}/{{$item.ProductSlug}}">
-                                                                            {{$item.ProductTitle}}
-                                                                        </a>
-                                                                    </h5>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    {{end}}
-                                                {{end}}
-                                            </div>
-                                        </div>
-                                        <!-- End Product-Slider -->
-                                    </section>
-                                    <hr>
-                                </div>
-
-                            </form>
-                            <div class="mt-5">
-                                <a href="/checkout/cart" class="float-right  btn btn-lg btn-danger"><i
-                                            class="mdi  mdi-chevron-double-right"></i>بازگشت به سبد خرید</a>
-                            </div>
-                        </section>
+                        </aside>
                     </div>
-                    <div class="col-xl-3 col-lg-4 col-12 sticky-sidebar">
-                        <div class="widget-post1 dt-sn dt-sn--box border mb-2">
-                            <ul class="checkout-summary-summary">
-                                <li>
-                                    <span>
-                                                            جمع قیمت محصولات ({{.AUTH.Cart.CartItem.TotalItemCount}} کالا)
-                                    </span>
-                                    <span class="summery-total-original-price">
-                                        {{.AUTH.Cart.CartItem.TotalOriginalPrice}}
-                                            تومان
-                                    </span>
 
-                                </li>
-                                <li class="checkout-summary-discount">
-                                    <span>سود شما از خرید</span>
-                                    <span class="summary-discount-total-profile-price">
-                                        {{.AUTH.Cart.CartItem.TotalProfitPrice}}
-                                                        تومان
-                                    </span>
-                                </li>
-                                <li>
-                                    <span>هزینه ارسال<span class="help-sn" data-toggle="tooltip" data-html="true"
-                                                           data-placement="bottom"
-                                                           title="<div class='help-container is-right'><div class='help-arrow'></div><p class='help-text'>{{if gt .FREE_THRESHOLD 0}}سفارش‌های با جمع اقلام بالای {{.FREE_THRESHOLD}} تومان، ارسال رایگان دارند.{{else}}هزینه ارسال بر اساس تعرفه جاری فروشگاه محاسبه می‌شود.{{end}}</p></div>">
-                                            <span class="mdi mdi-information-outline"></span>
-                                        </span></span><span class="fee-shipping-price">{{if .SHIPPING_FREE}}رایگان{{else}}{{.SHIPPING_FEE}} تومان{{end}}</span>
-                                </li>
-                                {{if gt .PACKAGING_FEE 0}}
-                                    <li>
-                                        <span>هزینه آماده‌سازی</span>
-                                        <span class="fee-packaging-price">{{.PACKAGING_FEE}} تومان</span>
-                                    </li>
-                                {{end}}
+                </div>
+            </div>
+        </div>
 
-                            </ul>
-                            <div class="checkout-summary-devider">
-                                <div></div>
+        {{template "site_footer" .}}
+
+        <!-- ===== Add address modal ===== -->
+        <div class="modal-overlay"></div>
+        <div class="modals profile">
+            <div class="modal radius-medium overflow-hidden d-flex flex-column addAddress-modal" data-id="addAddress">
+                <div class="modal-header position-fixed top-0 start-0 end-0 bg-white d-flex justify-content-between py-4 border-b-gray-200 mx-5">
+                    <span class="modal-title">جزییات آدرس</span>
+                    <button class="modal-close"><i class="icon-close color-gray-700"></i></button>
+                </div>
+                <div class="modal-content w-p-100 overflow-auto">
+                    <div class="py-4 px-5">
+                        <form action="/addresses/store" method="post">
+                            <div class="mb-4">
+                                <p class="text-medium-2 color-gray-700 mb-2 me-4">نام و نام خانوادگی گیرنده<span class="color-primary-500">*</span></p>
+                                <input name="receiver_name"
+                                    class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                    required />
                             </div>
-                            <div class="checkout-summary-content">
-                                <div class="checkout-summary-price-title">جمع کل:</div>
-                                <div class="checkout-summary-price-value">
-                                    <span class="checkout-summary-price-value-amount">
-                                        {{.GRAND_TOTAL}}
-                                    </span>
-                                </div>
-
-                                <form action="/checkout/payment" method="post">
-                                    <button type="submit"
-                                            class="btn-primary-cm btn-with-icon w-100 text-center pr-0 pl-0">
-                                        <i>
-                                            <svg width="25px" height="25px" viewBox="0 0 24 24" fill="none"
-                                                 xmlns="http://www.w3.org/2000/svg">
-                                                <g id="Iconly/Curved/Arrow - Left">
-                                                    <g id="Arrow - Left">
-                                                        <path id="Stroke 1" d="M4.24988 12.2742L19.2499 12.2742"
-                                                              stroke="#fff" stroke-width="1.5"
-                                                              stroke-linecap="round"
-                                                              stroke-linejoin="round"></path>
-                                                        <path id="Stroke 3"
-                                                              d="M10.3002 18.2988C10.3002 18.2988 4.25017 15.0378 4.25017 12.2758C4.25017 9.51176 10.3002 6.24976 10.3002 6.24976"
-                                                              stroke="#fff" stroke-width="1.5"
-                                                              stroke-linecap="round"
-                                                              stroke-linejoin="round"></path>
-                                                    </g>
-                                                </g>
-                                            </svg>
-                                        </i>
-                                        پرداخت
-                                    </button>
-                                </form>
-
-                                <div>
-                                    <span>
-                                        کالاهای موجود در سبد شما ثبت و رزرو نشده‌اند، برای ثبت سفارش
-                                        مراحل بعدی را تکمیل کنید.
-                                    </span><span class="help-sn" data-toggle="tooltip" data-html="true"
-                                                 data-placement="bottom"
-                                                 title="<div class='help-container is-right'><div class='help-arrow'></div><p class='help-text'>محصولات موجود در سبد خرید شما تنها در صورت ثبت و پرداخت سفارش برای شما رزرو می‌شوند. در صورت عدم ثبت سفارش، دیجی پرس هیچگونه مسئولیتی در قبال تغییر قیمت یا موجودی این کالاها ندارد.</p></div>">
-                                        <span class="mdi mdi-information-outline"></span>
-                                    </span>
-                                </div>
+                            <div class="mb-4">
+                                <p class="text-medium-2 color-gray-700 mb-2 me-4">شماره موبایل<span class="color-primary-500">*</span></p>
+                                <input name="receiver_mobile" dir="ltr"
+                                    class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                    required />
+                                <p class="me-3 color-gray-400 text-medium-2">مثل: ۰۹۱۲۳۴۵۶۷۸۹</p>
                             </div>
-                        </div>
-                        <div class="widget-post2 dt-sn dt-sn--box checkout-feature-aside pt-4">
-                            <ul>
-                                <li class="checkout-feature-aside-item">
-                                    <img src="/assets/shop/img/svg/return-policy.svg" alt="">
-                                    هفت روز ضمانت تعویض
-                                </li>
-                                <li class="checkout-feature-aside-item">
-                                    <img src="/assets/shop/img/svg/payment-terms.svg" alt="">
-                                    پرداخت در محل با کارت بانکی
-                                </li>
-                                <li class="checkout-feature-aside-item">
-                                    <img src="/assets/shop/img/svg/delivery.svg" alt="">
-                                    تحویل اکسپرس
-                                </li>
-                            </ul>
-                        </div>
+                            <div class="mb-4">
+                                <p class="text-medium-2 color-gray-700 mb-2 me-4">نشانی پستی<span class="color-primary-500">*</span></p>
+                                <textarea name="receiver_address" style="height:auto"
+                                    class="text-medium-3 color-gray-700 w-p-100 py-2 border-lg-gray-200 radius-medium px-4"
+                                    required></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <p class="text-medium-2 color-gray-700 mb-2 me-4">کد پستی<span class="color-primary-500">*</span></p>
+                                <input name="receiver_postal_code" dir="ltr"
+                                    class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4"
+                                    required />
+                                <p class="me-3 color-gray-400 text-medium-2">کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.</p>
+                            </div>
+                            <div class="profile-addressModal-footer position-fixed px-5 py-4 bottom-0 w-p-100 bg-white">
+                                <button type="submit" class="bg-primary-500 color-white radius-medium w-p-100">ثبت آدرس</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
-        </main>
-        <!--------------------------- Main Content Section-->
+        </div>
 
-
-        <!-------------------------- Mobile Footer Menu Section-->
-        {{template "mobile_footer_menu_tmpl" .}}
-        <!-------------------------- Mobile Footer menu Section-->
-
-        <!-------------------------------- Footer Section -->
-        {{template "main_footer_menu_tmpl" .}}
-
-        <!-------------------------------- Footer Section -->
-
-        <!----------------------------- Go To Top Section -->
-        {{template "go_to_top_tmpl" .}}
-        <!----------------------------- Go To Top Section -->
-
-    </div>
-
-    <!-- Core JS Files -->
-    <script src="/assets/shop/js/vendor/jquery.min.js"></script>
-    <script src="/assets/shop/js/vendor/popper.min.js"></script>
-    <script src="/assets/shop/js/vendor/bootstrap.bundle.min.js"></script>
-    <!-- Plugins -->
-    <script src="/assets/shop/js/vendor/owl.carousel.min.js"></script>
-    <script src="/assets/shop/js/vendor/jquery.nice-select.min.js"></script>
-    <script src="/assets/shop/js/vendor/theia-sticky-sidebar.min.js"></script>
-    <!-- Main JS File -->
-    <script src="/assets/shop/js/js-shopping/js-shopping.js"></script>
-
-    <!-- my custom JS File -->
-    <script>
-        function formatPriceElements(selector) {
-            const elements = document.querySelectorAll(selector);
-            elements.forEach(el => {
-                const numText = el.textContent.replace(/[^\d]/g, ''); // فقط عدد
-                if (numText) {
-                    const formatted = Number(numText).toLocaleString('en-US');
-                    el.textContent = formatted + ' تومان';
-                }
+        <script src="/assets/js/jquery-3.7.0.min.js"></script>
+        <script src="/assets/js/swiper-bundle.min.js"></script>
+        <script src="/assets/js/main.js"></script>
+        <script>
+            new Swiper(".productswiper", {
+                spaceBetween: 16,
+                slidesPerView: "auto",
+                navigation: {
+                    nextEl: ".productswiper .swiper-btn-next",
+                    prevEl: ".productswiper .swiper-btn-prev",
+                },
             });
-        }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            formatPriceElements('.item-price');
-            formatPriceElements('.summery-total-original-price');
-            formatPriceElements('.summary-discount-total-profile-price');
-            formatPriceElements('.fee-shipping-price');
-            formatPriceElements('.fee-packaging-price');
-            formatPriceElements('.checkout-summary-price-value-amount');
-        });
-    </script>
-    <script src="/assets/shop/js/mylink/my-link.js"></script>
-    <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
-    <script src="/assets/shop/js/tseaerch/tsearch_small.js"></script>
+            function formatPriceElements(selector) {
+                document.querySelectorAll(selector).forEach(function (el) {
+                    var numText = el.textContent.replace(/[^\d]/g, '');
+                    if (numText) {
+                        el.textContent = Number(numText).toLocaleString('en-US') + ' تومان';
+                    }
+                });
+            }
+            window.addEventListener('DOMContentLoaded', function () {
+                formatPriceElements('.fee-shipping-price');
+                formatPriceElements('.fee-packaging-price');
+            });
+        </script>
     </body>
+
     </html>
 {{end}}

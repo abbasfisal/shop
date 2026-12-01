@@ -73,6 +73,9 @@ func (p PublicHandler) SearchProductByTypesence(c *gin.Context) {
 		}
 	}
 
+	// record the live-search term for the admin «کلمات جستجوی کاربران» report
+	p.recordSearch(c, query, "typesense", len(results))
+
 	c.JSON(http.StatusOK, gin.H{"results": results})
 }
 

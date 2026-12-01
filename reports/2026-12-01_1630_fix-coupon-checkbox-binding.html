@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش: رفع نهایی باگ ایجاد کد تخفیف (checkbox value="on")</title>
+<style>
+  :root{--bg:#0f172a;--card:#111c33;--ink:#e6edf7;--muted:#9fb0c9;--brand:#f7858d;--ok:#37d67a;--warn:#ffb020;--err:#ff5c5c;--line:#22304d}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 80px}
+  header.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(247,133,141,.25),transparent),linear-gradient(180deg,#16233f,#111c33);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:22px}
+  header.hero h1{margin:0 0 8px;font-size:23px}
+  header.hero p{margin:0;color:var(--muted)}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#0d1830;color:var(--muted)}
+  .badge.ok{color:var(--ok);border-color:rgba(55,214,122,.4)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  h3{font-size:16px;margin:16px 0 6px;color:#cdd9ee}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted)}
+  blockquote{margin:10px 0;padding:12px 16px;background:#0d1830;border-right:4px solid var(--brand);border-radius:10px;color:#dfe8f7}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  th{background:#0d1830;color:#cdd9ee}
+  code{background:#0a1326;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#ffd9a0;font-size:13px}
+  pre{background:#0a1326;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.6}
+  pre code{background:none;border:none;padding:0;color:#cfe3ff}
+  .ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+  footer{color:var(--muted);text-align:center;margin-top:26px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>رفع نهایی باگ «ایجاد کد تخفیف در پنل ادمین» — علت واقعی: مقدار <code>"on"</code> در چک‌باکس</h1>
+  <p>باگ قبلی (ستون <code>updated_at</code>) رفع شده بود، اما ایجاد کد تخفیف همچنان شکست می‌خورد. ریشه‌ی دوم و اصلی پیدا شد: چک‌باکس‌های <code>active</code>/<code>first_order_only</code> مقدار <code>"on"</code> می‌فرستند و <code>binding</code> بولیِ گام با <code>strconv.ParseBool</code> مقدار <code>"on"</code> را نمی‌پذیرد → <code>ShouldBind</code> شکست می‌خورد و فرم به <code>/create</code> برمی‌گشت. با <code>value="true"</code> و اتصال چک‌باکس‌ها به <code>OLD</code> رفع شد.</p>
+  <div class="badges">
+    <span class="badge ok">handler test ✅</span>
+    <span class="badge ok">build ✅</span>
+    <span class="badge ok">vet ✅</span>
+    <span class="badge ok">full tests (DB) ✅</span>
+  </div>
+</header>
+
+<section>
+  <h2>۱) خلاصه اجرایی</h2>
+  <p>علت واقعیِ «ایجاد نشدن کد تخفیف» این بود که چک‌باکس‌های فرم ادمین مقدار پیش‌فرض <code>"on"</code> دارند و Gin/validator برای فیلد <code>bool</code> از <code>strconv.ParseBool</code> استفاده می‌کند که <code>"on"</code> را معتبر نمی‌داند. بنابراین <code>ShouldBind</code> با خطا شکست می‌خورد و هندلر بدون ایجاد، به صفحهٔ فرم برمی‌گشت. راه‌حل: افزودن <code>value="true"</code> به چک‌باکس‌ها و متصل‌کردن وضعیت آن‌ها به <code>OLD</code> برای حفظ مقدار قبلی. همین الگو در «ویرایش مشتری» هم وجود داشت و اصلاح شد.</p>
+</section>
+
+<section>
+  <h2>۲) درخواست اصلی</h2>
+  <blockquote>ایجاد کوپن در پنل ادمین هنوز درست کار نمیکنه! و نیاز داریم که با old session مقدار قبلی کاربر رو هم داشته باشیم در فرم</blockquote>
+</section>
+
+<section>
+  <h2>۳) ریشه‌یابی (چطور پیدا شد)</h2>
+  <ol>
+    <li>تست مستقیم درج Coupon روی DB → موفق (پس مشکل schema نبود).</li>
+    <li>نوشتن یک تست سطح‌هندلر (httptest + sessions + DB با rollback) برای <code>StoreCoupon</code> → مشاهدهٔ redirect به <code>/admins/coupons/create</code>.</li>
+    <li>جداسازی <code>ShouldBind</code> در تست → خطای صریح:</li>
+  </ol>
+  <pre><code>BIND ERROR: strconv.ParseBool: parsing "on": invalid syntax</code></pre>
+  <p>یعنی چک‌باکس <code>active</code> مقدار <code>"on"</code> فرستاده و binding بولی آن را رد کرده است.</p>
+</section>
+
+<section>
+  <h2>۴) تصمیم و چرایی</h2>
+  <ul>
+    <li><b>گزینه‌ها:</b> (الف) <code>value="true"</code> در تمپلیت، (ب) تغییر نوع فیلد به <code>string</code> و پارس دستی، (ج) custom bool type.</li>
+    <li><b>انتخاب:</b> (الف). <b>دلیل:</b> کم‌تغییرترین و استانداردترین؛ HTML checkbox با <code>value="true"</code> مقدار <code>"true"</code> می‌فرستد که <code>ParseBool</code> می‌پذیرد. <b>رد (ب)/(ج):</b> دامنهٔ تغییرات بزرگ و ریسک رگرسیون.</li>
+    <li><b>ریسک:</b> سایر فرم‌های ادمین با چک‌باکس بولی — بررسی و همگی ایمن شدند (فقط remove_mobile_image که value="1" داشت و سالم بود).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>۵) تغییرات فایل‌ها</h2>
+  <table>
+    <thead><tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr></thead>
+    <tbody>
+      <tr><td>templates/admin/admin_coupon_form.html</td><td>edit</td><td>چک‌باکس‌های <code>active</code>/<code>first_order_only</code> → <code>value="true"</code> و اتصال به <code>$old</code></td></tr>
+      <tr><td>templates/admin/admin_edit_customer.html</td><td>edit</td><td>چک‌باکس <code>active</code> → <code>value="true"</code></td></tr>
+    </tbody>
+  </table>
+  <p class="muted">توجه: old-input از قبل در <code>coupon_handler.go</code> (تابع <code>couponFormError</code>) و تمپلیت (استفاده از <code>.OLD</code>) پیاده شده بود؛ با رفع باگ binding، حالا هم ایجاد موفق است و هم در خطاهای اعتبارسنجی، مقادیر قبلی از سشن نمایش داده می‌شوند.</p>
+</section>
+
+<section>
+  <h2>۶) تست و اعتبارسنجی</h2>
+  <pre><code># تست سطح‌هندلر (موقت، بعد از تأیید حذف شد)
+BIND OK: {Code:HANDLER-TEST Type:percent Value:10 ... Active:true}
+status=302 location="/admins/coupons"   # ✅ ایجاد موفق
+
+go build ./...   # ✅
+go vet ./...     # ✅
+go test ./... (با TEST_DATABASE_URL)  # ✅ همه ok</code></pre>
+</section>
+
+<section>
+  <h2>۷) نکات آموزشی</h2>
+  <ul>
+    <li>چک‌باکس HTML بدون <code>value</code> مقدار <code>"on"</code> می‌فرستد؛ Gin/validator برای <code>bool</code> فقط مقادیر <code>1/0/true/false/t/f/...</code> را می‌پذیرد. همیشه <code>value="true"</code> بگذارید.</li>
+    <li>برای دیباگ هندلر، یک تست httptest با gin + sessions + DB(rollback) بنویسید تا مسیر کامل bind→service→redirect را ببینید.</li>
+    <li>خطای <code>ShouldBind</code> را هیچ‌وقت نادیده نگیرید؛ همان‌جا old/errors را در سشن بگذارید تا فرم مقادیر قبلی را نشان دهد.</li>
+    <li>تمپلیت‌ها در بوت با <code>LoadHTMLGlob</code> بارگذاری می‌شوند؛ بعد از تغییر تمپلیت، سرور را ری‌استارت کنید (air فقط فایل‌های Go را رصد می‌کند).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>۸) کارهای باقی‌مانده / ریسک</h2>
+  <ul>
+    <li>برای اعمال تغییرات تمپلیت، سرور در حال اجرا (8010) باید ری‌استارت شود.</li>
+    <li>توصیه: چک‌باکس‌های بولیِ فرم‌های دیگر (به‌جز موارد بررسی‌شده) در تست‌های UI مرور شوند.</li>
+  </ul>
+</section>
+
+<footer>گزارش خودکار — 2026-12-01 16:30 — Self-contained / Offline</footer>
+
+</div>
+</body>
+</html>
