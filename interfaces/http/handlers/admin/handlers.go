@@ -21,7 +21,9 @@ import (
 	"shop/application/usecases/order"
 	"shop/application/usecases/product"
 	sliders "shop/application/usecases/product_slider"
+	"shop/application/usecases/setting"
 	siteBanner "shop/application/usecases/site_banner"
+	"shop/application/usecases/story"
 	"shop/bootstrap"
 	"shop/domain/domain_err"
 	"shop/infrastructure/messages"
@@ -54,6 +56,8 @@ type AdminHandler struct {
 	slidersSrv       *sliders.ProductSliderService
 	accountSrv       *account.AccountService
 	homeCategorySrv  *homeCategory.HomeCategoryService
+	storySrv         *story.StoryService
+	settingSrv       *setting.SettingService
 
 	dep *bootstrap.Dependencies
 }
@@ -75,6 +79,8 @@ func NewAdminHandler(
 	accountSrv *account.AccountService,
 
 	homeCategorySrv *homeCategory.HomeCategoryService,
+	storySrv *story.StoryService,
+	settingSrv *setting.SettingService,
 
 	dep *bootstrap.Dependencies,
 ) *AdminHandler {
@@ -94,6 +100,8 @@ func NewAdminHandler(
 		slidersSrv:       slidersSrv,
 		accountSrv:       accountSrv,
 		homeCategorySrv:  homeCategorySrv,
+		storySrv:         storySrv,
+		settingSrv:       settingSrv,
 
 		dep: dep,
 	}

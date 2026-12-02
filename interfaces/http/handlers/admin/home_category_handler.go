@@ -80,7 +80,7 @@ type homeSection struct {
 // section as a card with a «مدیریت» button that jumps to its admin page.
 func (a *AdminHandler) IndexHomeSections(c *gin.Context) {
 	sections := []homeSection{
-		{Title: "استوری", Desc: "دایره‌های استوری بالای صفحه", Manage: "", Status: "بدون مدیریت", Icon: "fa-circle-nodes"},
+		{Title: "استوری", Desc: "دایره‌های استوری بالای صفحه", Manage: "/admins/stories", Status: "قابل مدیریت", Icon: "fa-circle-nodes"},
 		{Title: "اسلایدر اصلی (تصاویر)", Desc: "بنر تصویری تمام‌عرض بالای صفحه", Manage: "", Status: "تصاویر طراحی", Icon: "fa-image"},
 		{Title: "کارت محصولات اسلایدر اصلی", Desc: "کارت «پیشنهاد ویژه» زیر بنر", Manage: "/admins/sliders?position=main", Status: "اسلایدرها", Icon: "fa-layer-group"},
 		{Title: "خرید بر اساس دسته‌بندی", Desc: "دایره‌های تصاویر دسته‌بندی", Manage: "/admins/home-categories", Status: "قابل مدیریت", Icon: "fa-grip"},

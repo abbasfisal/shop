@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	errors2 "errors"
+	"html/template"
 	"log"
 	"net/http"
 	"sort"
@@ -21,6 +22,7 @@ import (
 	"shop/application/usecases/home"
 	sliders "shop/application/usecases/product_slider"
 	siteBanner "shop/application/usecases/site_banner"
+	"shop/application/usecases/story"
 	"shop/bootstrap"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
@@ -40,6 +42,7 @@ type PublicHandler struct {
 	feeSrv          *fee.FeeRateService
 	accountSrv      *account.AccountService
 	searchQueryRepo repositories.SearchQueryRepositoryInterface
+	storySrv        *story.StoryService
 	dep             *bootstrap.Dependencies
 }
 
@@ -51,6 +54,7 @@ func NewPublicHandler(
 	feeSrv *fee.FeeRateService,
 	accountSrv *account.AccountService,
 	searchQueryRepo repositories.SearchQueryRepositoryInterface,
+	storySrv *story.StoryService,
 	dep *bootstrap.Dependencies,
 ) PublicHandler {
 	return PublicHandler{
@@ -61,6 +65,7 @@ func NewPublicHandler(
 		feeSrv:          feeSrv,
 		accountSrv:      accountSrv,
 		searchQueryRepo: searchQueryRepo,
+		storySrv:        storySrv,
 		dep:             dep,
 	}
 }
@@ -259,6 +264,14 @@ func (p PublicHandler) HomePage(c *gin.Context) {
 	feed.BannerPath = util.GetBannerStoragePath()
 	feed.SiteBannerPath = util.GetSiteBannerStoragePath()
 
+	// story-mode viewer data (consumed by the inline script in home.html)
+	storiesJSON := "[]"
+	if feed.Stories != nil && len(feed.Stories.Data) > 0 {
+		if b, e := json.Marshal(feed.Stories.Data); e == nil {
+			storiesJSON = string(b)
+		}
+	}
+
 	// header strip banner (site_banners / placement=header) — empty hides it
 	var headerBanner *responses.SiteBanner
 	if active, sErr := p.siteBannerSrv.Active(c, entities.SiteBannerPlacementHeader); sErr == nil && len(active) > 0 {
@@ -275,6 +288,7 @@ func (p PublicHandler) HomePage(c *gin.Context) {
 		"MAIN_SLIDER_BANNERS": feed.HeroBanners,
 		"HEADER_BANNER":       headerBanner,
 		"POPULAR_SEARCHES":    popularSearches(),
+		"STORIES_JSON":        template.JS(storiesJSON),
 		"BANNER_PATH":         util.GetBannerStoragePath(),
 		"SITE_BANNER_PATH":    util.GetSiteBannerStoragePath(),
 		"MEDIA_PATH":          util.GetProductStoragePath(),

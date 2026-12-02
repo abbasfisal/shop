@@ -42,6 +42,7 @@ func postAddToCart(t *testing.T, body string, referer string) (*fakeHomeService,
 		feeUseCase.NewFeeRateService(nil),
 		nil,
 		nil,
+		nil,
 		&bootstrap.Dependencies{},
 	)
 

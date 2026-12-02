@@ -18,7 +18,9 @@ import (
 	"shop/application/usecases/pricing"
 	"shop/application/usecases/product"
 	sliders "shop/application/usecases/product_slider"
+	"shop/application/usecases/setting"
 	siteBanner "shop/application/usecases/site_banner"
+	"shop/application/usecases/story"
 	"shop/bootstrap"
 	"shop/infrastructure/database/postgres"
 	accountRepository "shop/infrastructure/repositories/account"
@@ -35,7 +37,9 @@ import (
 	orderRepository "shop/infrastructure/repositories/order"
 	productRepository "shop/infrastructure/repositories/product"
 	sliderRepository "shop/infrastructure/repositories/product_slider"
+	settingRepository "shop/infrastructure/repositories/setting"
 	siteBannerRepository "shop/infrastructure/repositories/site_banner"
+	storyRepository "shop/infrastructure/repositories/story"
 	AdminHandler "shop/interfaces/http/handlers/admin"
 	"shop/interfaces/http/middleware"
 	"time"
@@ -85,7 +89,10 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 
 	homeCategorySrv := homeCategoryUseCase.NewHomeCategoryService(homeCategoryRepository.NewHomeCategoryRepository(postgres.Get()))
 
-	adminHlr := AdminHandler.NewAdminHandler(authSrv, categorySrv, productSrv, attributeSrv, attributeValueSrv, brandSrv, customerSrv, orderSrv, feeSrv, dashboardSrv, bannerSrv, siteBannerSrv, sliderSrv, accountSrv, homeCategorySrv, dep)
+	storySrv := story.NewStoryService(storyRepository.NewStoryRepository(postgres.Get()))
+	settingSrv := setting.NewSettingService(settingRepository.NewSettingRepository(postgres.Get()))
+
+	adminHlr := AdminHandler.NewAdminHandler(authSrv, categorySrv, productSrv, attributeSrv, attributeValueSrv, brandSrv, customerSrv, orderSrv, feeSrv, dashboardSrv, bannerSrv, siteBannerSrv, sliderSrv, accountSrv, homeCategorySrv, storySrv, settingSrv, dep)
 
 	// rate limiter
 	limiter := middleware.NewRateLimiter(rate.Every(time.Minute), 5)
@@ -257,6 +264,16 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/home-sections", adminHlr.IndexHomeSections)
 		authGrp.GET("/admins/home-categories", adminHlr.IndexHomeCategories)
 		authGrp.POST("/admins/home-categories", adminHlr.StoreHomeCategories)
+
+		// stories (استوری‌های فروشگاه)
+		authGrp.GET("/admins/stories", adminHlr.IndexStory)
+		authGrp.GET("/admins/stories/create", adminHlr.CreateStory)
+		authGrp.POST("/admins/stories", adminHlr.StoreStory)
+		authGrp.GET("/admins/stories/:id/edit", adminHlr.EditStory)
+		authGrp.POST("/admins/stories/:id", adminHlr.UpdateStory)
+		authGrp.POST("/admins/stories/:id/status", adminHlr.ToggleStoryStatus)
+		authGrp.POST("/admins/stories/:id/delete", adminHlr.DeleteStory)
+		authGrp.POST("/admins/stories/settings", adminHlr.ToggleStoriesEnabled)
 
 	}
 

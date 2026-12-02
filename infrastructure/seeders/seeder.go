@@ -68,13 +68,13 @@ func seedBaseData(db *gorm.DB) {
 	//products include :
 	//3 perfume
 	//1 men trouser
-	var products = fakeProducts()
+	//var products = fakeProducts()
 
 	db.Create(&user)
 	db.Create(&category)
 	db.Create(&brand)
 	db.Create(&attributesAndValues)
-	db.Create(&products)
+	//db.Create(&products)
 	//db.Create(&productAttribute)
 	//db.Create(&productInventory)
 	//db.Create(&productInventoryAttribute)

@@ -147,6 +147,12 @@ func ActiveAdminMenu(path, today string) (menu, parent string) {
 		return "home-sections", "home-sections"
 	case path == "/admins/home-categories":
 		return "home-categories", "home-sections"
+
+	// stories (استوری)
+	case path == "/admins/stories/create":
+		return "stories-create", "stories"
+	case path == "/admins/stories" || hasPathPrefix(path, "/admins/stories/"):
+		return "stories-list", "stories"
 	case path == "/admins/monitoring" || hasPathPrefix(path, "/admins/monitoring/"):
 		return "monitoring", ""
 

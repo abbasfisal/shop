@@ -1,0 +1,209 @@
+{{define "story_form"}}
+    {{$story := .STORY}}
+    {{$status := .STATUS}}
+    {{if $story}}
+        {{if $story.Status}}{{$status = "1"}}{{else}}{{$status = "0"}}{{end}}
+    {{end}}
+
+    <input type="hidden" id="selectedProductsJSON" value="{{.SELECTED_JSON}}">
+
+    <form action="{{if $story.ID}}/admins/stories/{{$story.ID}}{{else}}/admins/stories{{end}}"
+          method="post" id="storyForm">
+        <div class="card">
+            <div class="card-header"><b>اطلاعات استوری</b></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label>عنوان (اختیاری)</label>
+                        <input type="text" class="form-control" name="title"
+                               placeholder="خالی بماند = عنوان محصول"
+                               value="{{if index .OLD "title"}}{{index .OLD "title"}}{{else if $story}}{{$story.CustomTitle}}{{end}}">
+                        <small class="text-muted">اگر خالی باشد، عنوان اولین محصول نمایش داده می‌شود</small>
+                        <span class="text-danger">{{.ERRORS.title}}</span>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>وضعیت *</label>
+                        <select class="form-control" name="status">
+                            <option value="1" {{if eq $status "1"}}selected{{end}}>فعال</option>
+                            <option value="0" {{if eq $status "0"}}selected{{end}}>غیرفعال</option>
+                        </select>
+                        <small class="text-muted">غیرفعال → استوری نمایش داده نمی‌شود</small>
+                        <span class="text-danger">{{.ERRORS.status}}</span>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>ترتیب نمایش</label>
+                        <input type="number" class="form-control" name="sort_order" min="0"
+                               value="{{if index .OLD "sort_order"}}{{index .OLD "sort_order"}}{{else if $story}}{{$story.SortOrder}}{{else}}0{{end}}">
+                        <small class="text-muted">عدد کوچک‌تر زودتر نمایش داده می‌شود</small>
+                        <span class="text-danger">{{.ERRORS.sort_order}}</span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>لینک ویدیو * (اپارات / یوتیوب / فایل ویدیویی)</label>
+                        <input type="text" class="form-control" name="video_url" dir="ltr"
+                               placeholder="https://www.aparat.com/v/..."
+                               value="{{if index .OLD "video_url"}}{{index .OLD "video_url"}}{{else if $story}}{{$story.VideoURL}}{{end}}">
+                        <small class="text-muted">برای پخش درجا، لینک معمولی اپارات <code>/v/</code> یا یوتیوب بگذارید — لینک «shorts» اپارات فقط به‌صورت لینک باز می‌شود</small>
+                        <span class="text-danger">{{.ERRORS.video_url}}</span>
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label>شروع نمایش (اختیاری)</label>
+                        <input type="text" class="form-control jalali-date" autocomplete="off" name="starts_at"
+                               value="{{if index .OLD "starts_at"}}{{index .OLD "starts_at"}}{{else if $story}}{{$story.StartsAt}}{{end}}">
+                        <span class="text-danger">{{.ERRORS.starts_at}}</span>
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label>پایان نمایش (اختیاری)</label>
+                        <input type="text" class="form-control jalali-date" autocomplete="off" name="ends_at"
+                               value="{{if index .OLD "ends_at"}}{{index .OLD "ends_at"}}{{else if $story}}{{$story.EndsAt}}{{end}}">
+                        <small class="text-muted">پایان روزِ انتخاب‌شده هم لحاظ می‌شود</small>
+                        <span class="text-danger">{{.ERRORS.ends_at}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <b>محصولات مرتبط</b>
+                <small class="text-muted mr-2">(تصویر و عنوان دایره از اولین محصول گرفته می‌شود؛ همه محصولات در ریل پایین نمایش داده می‌شوند)</small>
+            </div>
+            <div class="card-body">
+                <span class="text-danger d-block mb-2">{{.ERRORS.products}}</span>
+
+                <div class="position-relative mb-3" id="pickerWrap">
+                    <label>جستجوی محصول</label>
+                    <input type="text" class="form-control" id="productSearch"
+                           placeholder="نام یا SKU محصول را بنویسید..." autocomplete="off">
+                    <div class="list-group position-absolute w-100 shadow-sm" id="searchResults"
+                         style="z-index:1000; display:none; max-height:320px; overflow:auto;"></div>
+                </div>
+
+                <div id="selectedBox" class="mb-2"></div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    {{if $story.ID}}بروزرسانی استوری{{else}}ذخیره استوری{{end}}
+                </button>
+                <a href="/admins/stories" class="btn btn-secondary btn-lg">انصراف</a>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        (function () {
+            const MAX = 20;
+            const IMG_PREFIX = '{{$.MEDIA_PATH}}';
+            let selected = [];
+            try {
+                selected = JSON.parse(document.getElementById('selectedProductsJSON').value || '[]');
+            } catch (e) {
+                selected = [];
+            }
+
+            const box = document.getElementById('selectedBox');
+            const input = document.getElementById('productSearch');
+            const results = document.getElementById('searchResults');
+            let timer = null;
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+            }
+
+            function render() {
+                if (!selected.length) {
+                    box.innerHTML = '<div class="text-muted">هنوز محصولی انتخاب نشده است.</div>';
+                    return;
+                }
+                let html = '<div class="table-responsive"><table class="table table-sm table-hover mb-0">' +
+                    '<thead><tr><th>#</th><th>محصول</th><th>قیمت</th><th></th></tr></thead><tbody>';
+                selected.forEach((p, i) => {
+                    const img = p.image ? '<img src="' + IMG_PREFIX + esc(p.image) + '" height="34" class="ml-2">' : '—';
+                    html += '<tr>' +
+                        '<td>' + (i + 1) + '</td>' +
+                        '<td>' + img + ' <span>' + esc(p.title) + ' — ' + esc(p.sku) + '</span>' +
+                        '<input type="hidden" name="products[]" value="' + esc(p.product_id) + '"></td>' +
+                        '<td>' + (p.price ? Number(p.price).toLocaleString('en-US') : '—') + '</td>' +
+                        '<td><button type="button" class="btn btn-sm btn-outline-danger" data-remove="' + esc(p.product_id) + '">حذف</button></td>' +
+                        '</tr>';
+                });
+                html += '</tbody></table></div>';
+                box.innerHTML = html;
+                box.querySelectorAll('[data-remove]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = Number(btn.dataset.remove);
+                        selected = selected.filter(p => Number(p.product_id) !== id);
+                        render();
+                    });
+                });
+            }
+
+            function addProduct(p) {
+                if (selected.some(x => Number(x.product_id) === Number(p.product_id))) return;
+                if (selected.length >= MAX) {
+                    alert('حداکثر ' + MAX + ' محصول.');
+                    return;
+                }
+                selected.push(p);
+                render();
+            }
+
+            function renderResults(items) {
+                if (!items.length) {
+                    results.innerHTML = '<span class="list-group-item text-muted">محصولی پیدا نشد.</span>';
+                    results.style.display = 'block';
+                    return;
+                }
+                results.innerHTML = items.map(p => {
+                    const img = p.image ? '<img src="' + IMG_PREFIX + esc(p.image) + '" height="30" class="ml-2">' : '';
+                    const chosen = selected.some(x => Number(x.product_id) === Number(p.id)) ? ' (انتخاب شده)' : '';
+                    return '<button type="button" class="list-group-item list-group-item-action" data-pid="' + esc(p.id) + '">' +
+                        img + esc(p.title) + ' — ' + esc(p.sku) + chosen + '</button>';
+                }).join('');
+                results.querySelectorAll('[data-pid]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const item = items.find(x => Number(x.id) === Number(btn.dataset.pid));
+                        if (item) {
+                            addProduct({
+                                product_id: item.id, title: item.title, sku: item.sku,
+                                image: item.image, price: item.price, in_stock: item.in_stock
+                            });
+                        }
+                        results.style.display = 'none';
+                        input.value = '';
+                    });
+                });
+                results.style.display = 'block';
+            }
+
+            input.addEventListener('input', function () {
+                const q = this.value.trim();
+                clearTimeout(timer);
+                if (q.length < 2) {
+                    results.style.display = 'none';
+                    return;
+                }
+                timer = setTimeout(() => {
+                    fetch('/admins/api/products?q=' + encodeURIComponent(q), {headers: {'Accept': 'application/json'}})
+                        .then(r => r.json())
+                        .then(body => renderResults(body.data || []))
+                        .catch(() => {
+                            results.innerHTML = '<span class="list-group-item text-danger">خطا در جستجو</span>';
+                            results.style.display = 'block';
+                        });
+                }, 300);
+            });
+
+            document.addEventListener('click', e => {
+                if (!document.getElementById('pickerWrap').contains(e.target)) {
+                    results.style.display = 'none';
+                }
+            });
+
+            render();
+        })();
+    </script>
+{{end}}

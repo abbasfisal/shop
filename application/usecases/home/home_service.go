@@ -10,6 +10,8 @@ import (
 	"shop/application/dto/admin"
 	CustomerRes "shop/application/dto/web"
 	"shop/application/usecases/account"
+	"shop/application/usecases/setting"
+	"shop/application/usecases/story"
 	"shop/bootstrap"
 	"shop/domain/domain_err"
 	"shop/domain/entities"
@@ -32,14 +34,18 @@ type HomeService struct {
 	dep        *bootstrap.Dependencies
 	repo       repositories.HomeRepositoryInterface
 	accountSrv *account.AccountService
+	storySrv   *story.StoryService
+	settingSrv *setting.SettingService
 }
 
-func NewHomeService(dep *bootstrap.Dependencies, repo repositories.HomeRepositoryInterface, accountSrv *account.AccountService, eventManager *events.EventManager) HomeServiceInterface {
+func NewHomeService(dep *bootstrap.Dependencies, repo repositories.HomeRepositoryInterface, accountSrv *account.AccountService, eventManager *events.EventManager, storySrv *story.StoryService, settingSrv *setting.SettingService) HomeServiceInterface {
 
 	return &HomeService{
 		dep:        dep,
 		repo:       repo,
 		accountSrv: accountSrv,
+		storySrv:   storySrv,
+		settingSrv: settingSrv,
 	}
 }
 
@@ -443,11 +449,28 @@ func (h *HomeService) GetHomeFeed(ctx context.Context) (*HomeFeed, domain_err.Cu
 		MediaPath: util.GetProductStoragePath(),
 	}
 
-	if products, err := h.repo.GetHomeProducts(ctx, 12); err == nil {
+	products, pErr := h.repo.GetHomeProducts(ctx, 12)
+	if pErr == nil {
 		feed.Latest = responses.ToHomeProducts(products)
-		feed.Stories = responses.ToHomeStories(products)
 	} else {
 		feed.Latest = &responses.HomeProducts{}
+	}
+
+	// story strip: real managed stories (active + inside their window), unless
+	// the global «نمایش استوری‌ها» switch is off. Each circle shows only the
+	// product image; clicking opens the story-mode viewer (video + a draggable
+	// product rail). When none are configured the strip is empty and the frozen
+	// home template hides it. Falls back to the product-derived strip only when
+	// no story service is wired (unit tests).
+	if h.storySrv != nil && (h.settingSrv == nil || h.settingSrv.StoriesEnabled(ctx)) {
+		if stories, sErr := h.storySrv.Active(ctx); sErr == nil {
+			feed.Stories = h.buildHomeStories(stories)
+		} else {
+			feed.Stories = &responses.HomeStories{}
+		}
+	} else if h.storySrv == nil {
+		feed.Stories = responses.ToHomeStories(products)
+	} else {
 		feed.Stories = &responses.HomeStories{}
 	}
 
@@ -476,4 +499,41 @@ func (h *HomeService) GetHomeFeed(ctx context.Context) (*HomeFeed, domain_err.Cu
 	}
 
 	return feed, domain_err.CustomError{}
+}
+
+// buildHomeStories projects managed stories into the storefront strip. Each
+// circle carries only the cover image (title is not rendered under it); the
+// bottom rail of the story-mode viewer shows exactly the product the admin
+// attached to that story.
+func (h *HomeService) buildHomeStories(stories []*entities.Story) *responses.HomeStories {
+	out := &responses.HomeStories{Data: make([]responses.HomeStory, 0, len(stories))}
+
+	for _, s := range stories {
+		if s == nil || len(s.Products) == 0 || s.Products[0] == nil || s.Products[0].Product.ID == 0 {
+			continue
+		}
+		view := responses.ToHomeProduct(&s.Products[0].Product)
+		embedKind, embedURL := responses.EmbedInfo(s.VideoURL)
+
+		// draggable bottom rail = exactly the products attached to this story
+		rail := make([]responses.HomeProduct, 0, len(s.Products))
+		for _, sp := range s.Products {
+			if sp == nil || sp.Product.ID == 0 {
+				continue
+			}
+			rail = append(rail, responses.ToHomeProduct(&sp.Product))
+		}
+
+		out.Data = append(out.Data, responses.HomeStory{
+			ID:        s.ID,
+			Title:     s.EffectiveTitle(),
+			Image:     view.Image,
+			Href:      view.ProductURL(),
+			VideoURL:  s.VideoURL,
+			EmbedKind: embedKind,
+			EmbedURL:  embedURL,
+			Products:  responses.HomeProducts{Data: rail},
+		})
+	}
+	return out
 }

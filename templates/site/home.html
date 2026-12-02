@@ -185,7 +185,8 @@
                 <div class="swiper-wrapper">
                     {{range .FEED.Stories.Data}}
                     <div class="swiper-slide storiesList-slide">
-                        <div class="stories-Swiper-item d-flex flex-column align-items-center">
+                        <div class="stories-Swiper-item story-circle d-flex flex-column align-items-center"
+                             data-story-id="{{.ID}}" style="cursor:pointer">
                             <div
                                 class="stories-Swiper-item-imgContainer position-relative  d-flex justify-content-center align-items-center radius-circle ">
                                 <div class="bg-white  overflow-hidden  radius-circle d-flex">
@@ -194,7 +195,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <span class="mt-2 text-subtitle color-gray-800 text-truncate-2"><a href="{{.Href}}">{{.Title}}</a></span>
                         </div>
                     </div>
                     {{end}}
@@ -485,6 +485,159 @@
         initSwiperNav('.amazing-carousel-swiper', { slidesPerView: 'auto', spaceBetween: 2, freeMode: true });
         initSwiperNav('.popularBrands-swiper', { slidesPerView: 'auto', spaceBetween: 2, freeMode: true });
         initSwiperNav('.bestSelling-swiper', { slidesPerView: 'auto', spaceBetween: 20, freeMode: true });
+    </script>
+
+    <!-- ===== Story-mode viewer (استوری) ===== -->
+    <style>
+        .story-viewer{position:fixed;inset:0;background:#000;z-index:9999;display:none;align-items:center;justify-content:center}
+        .story-viewer.open{display:flex}
+        .story-viewer-inner{position:relative;width:100%;height:100%;max-width:520px;margin:0 auto;background:#111;
+            display:flex;flex-direction:column;overflow:hidden}
+        .story-progress{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:6}
+        .story-progress-bar{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px}
+        .story-progress-bar.done{background:#fff}
+        .story-close{position:absolute;top:20px;right:12px;z-index:7;background:none;border:0;color:#fff;
+            font-size:30px;line-height:1;cursor:pointer}
+        .story-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+        .story-media iframe,.story-media video{width:100%;height:100%;border:0;object-fit:contain;background:#000}
+        .story-products{position:absolute;bottom:0;left:0;right:0;padding:14px 12px 18px;z-index:5;
+            background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))}
+        .story-product-card{display:block;width:112px;background:#fff;border-radius:12px;overflow:hidden;
+            text-decoration:none;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+        .story-product-card img{width:112px;height:112px;object-fit:cover;display:block}
+        .story-product-title{display:block;font-size:12px;padding:6px;text-align:center;white-space:nowrap;
+            overflow:hidden;text-overflow:ellipsis}
+        .story-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;background:rgba(255,255,255,.16);
+            border:0;color:#fff;font-size:30px;width:42px;height:42px;border-radius:50%;cursor:pointer}
+        .story-prev{left:8px}.story-next{right:8px}
+        .story-link{color:#fff;background:rgba(255,255,255,.2);padding:10px 18px;border-radius:10px;text-decoration:none}
+        body.story-lock{overflow:hidden}
+    </style>
+    <div class="story-viewer" id="storyViewer">
+        <div class="story-viewer-inner">
+            <div class="story-progress" id="storyProgress"></div>
+            <button class="story-close" id="storyClose" aria-label="بستن">&times;</button>
+            <div class="story-media" id="storyMedia"></div>
+            <button class="story-nav story-prev" id="storyPrev" aria-label="قبلی">&#8249;</button>
+            <button class="story-nav story-next" id="storyNext" aria-label="بعدی">&#8250;</button>
+            <div class="story-products" id="storyProducts">
+                <div class="swiper storyProductsSwiper">
+                    <div class="swiper-wrapper" id="storyProductsWrap"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var STORIES = {{.STORIES_JSON}};
+            var MEDIA = '{{$.MEDIA_PATH}}';
+            if (!STORIES || !STORIES.length) return;
+
+            var viewer = document.getElementById('storyViewer');
+            var media = document.getElementById('storyMedia');
+            var progress = document.getElementById('storyProgress');
+            var productsWrap = document.getElementById('storyProductsWrap');
+            var current = 0;
+            var productSwiper = null;
+
+            function productURL(p) { return '/product/' + p.Sku + '/' + p.Slug; }
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+                });
+            }
+
+            function renderProgress() {
+                progress.innerHTML = '';
+                STORIES.forEach(function (s, i) {
+                    var bar = document.createElement('div');
+                    bar.className = 'story-progress-bar' + (i < current ? ' done' : '');
+                    progress.appendChild(bar);
+                });
+            }
+
+            function renderMedia(story) {
+                media.innerHTML = '';
+                if (story.EmbedKind === 'aparat' || story.EmbedKind === 'youtube') {
+                    var iframe = document.createElement('iframe');
+                    iframe.src = story.EmbedURL;
+                    iframe.setAttribute('allow', 'autoplay; fullscreen');
+                    iframe.setAttribute('allowfullscreen', 'true');
+                    media.appendChild(iframe);
+                } else if (story.EmbedKind === 'file') {
+                    var v = document.createElement('video');
+                    v.src = story.EmbedURL; v.controls = true; v.autoplay = true; v.playsInline = true;
+                    v.addEventListener('ended', function () { next(); });
+                    media.appendChild(v);
+                } else {
+                    var a = document.createElement('a');
+                    a.href = story.VideoURL; a.target = '_blank';
+                    a.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+                        'gap:14px;width:100%;height:100%;text-decoration:none;color:#fff;background:#000 ' +
+                        'url(' + MEDIA + (story.Image || '') + ') center/cover no-repeat;';
+                    a.innerHTML = '<span style="font-size:54px;text-shadow:0 2px 8px rgba(0,0,0,.6)">&#9654;</span>' +
+                        '<span style="background:rgba(0,0,0,.55);padding:8px 16px;border-radius:10px">پخش ویدیو در اپارات</span>';
+                    media.appendChild(a);
+                }
+            }
+
+            function renderProducts(story) {
+                productsWrap.innerHTML = '';
+                var list = (story.Products && story.Products.Data) || [];
+                list.forEach(function (p) {
+                    var slide = document.createElement('div');
+                    slide.className = 'swiper-slide';
+                    var img = p.Image ? '<img src="' + MEDIA + esc(p.Image) + '" alt="">' : '';
+                    slide.innerHTML = '<a href="' + productURL(p) + '" class="story-product-card">' + img +
+                        '<span class="story-product-title">' + esc(p.Title) + '</span></a>';
+                    productsWrap.appendChild(slide);
+                });
+                if (productSwiper) { productSwiper.destroy(true, true); productSwiper = null; }
+                if (list.length && window.Swiper) {
+                    productSwiper = new Swiper('.storyProductsSwiper', {
+                        slidesPerView: 'auto', spaceBetween: 12, freeMode: true
+                    });
+                }
+            }
+
+            function show(i) {
+                if (i < 0) i = 0;
+                if (i >= STORIES.length) i = STORIES.length - 1;
+                current = i;
+                var story = STORIES[current];
+                renderProgress();
+                renderMedia(story);
+                renderProducts(story);
+                viewer.classList.add('open');
+                document.body.classList.add('story-lock');
+            }
+            function next() { if (current < STORIES.length - 1) { show(current + 1); } else { close(); } }
+            function prev() { if (current > 0) { show(current - 1); } }
+            function close() {
+                viewer.classList.remove('open');
+                document.body.classList.remove('story-lock');
+                media.innerHTML = '';
+                if (productSwiper) { productSwiper.destroy(true, true); productSwiper = null; }
+            }
+
+            document.querySelectorAll('.story-circle').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    var id = Number(el.getAttribute('data-story-id'));
+                    var idx = 0;
+                    for (var i = 0; i < STORIES.length; i++) { if (STORIES[i].ID === id) { idx = i; break; } }
+                    show(idx);
+                });
+            });
+            document.getElementById('storyClose').addEventListener('click', close);
+            document.getElementById('storyNext').addEventListener('click', next);
+            document.getElementById('storyPrev').addEventListener('click', prev);
+            document.addEventListener('keydown', function (e) {
+                if (!viewer.classList.contains('open')) return;
+                if (e.key === 'Escape') close();
+                else if (e.key === 'ArrowRight') next();
+                else if (e.key === 'ArrowLeft') prev();
+            });
+        })();
     </script>
 </body>
 

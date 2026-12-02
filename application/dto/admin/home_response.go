@@ -157,12 +157,18 @@ func DefaultHomeServices() *HomeServices {
 	}}
 }
 
-// HomeStory is one circle in the «استوری‌ها» strip. Stories have no backing
-// table yet, so the strip is built from the newest products (title + image).
+// HomeStory is one circle in the «استوری‌ها» strip. The circle shows only the
+// cover image (no title underneath); clicking it opens the story-mode viewer
+// (video + a draggable product rail). Image/Title come from the linked product.
 type HomeStory struct {
-	Title string
-	Image string
-	Href  string
+	ID        uint
+	Title     string
+	Image     string
+	Href      string // product permalink (fallback / non-JS)
+	VideoURL  string
+	EmbedKind string // "aparat" | "youtube" | "file" | "link"
+	EmbedURL  string
+	Products  HomeProducts // bottom rail of the viewer (linked product + latest)
 }
 
 // HomeStories is the list wrapper.

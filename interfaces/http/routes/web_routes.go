@@ -6,7 +6,9 @@ import (
 	feeUseCase "shop/application/usecases/fee"
 	"shop/application/usecases/home"
 	sliderUseCase "shop/application/usecases/product_slider"
+	"shop/application/usecases/setting"
 	siteBannerUseCase "shop/application/usecases/site_banner"
+	"shop/application/usecases/story"
 	"shop/bootstrap"
 	"shop/infrastructure/database/postgres"
 	"shop/infrastructure/events"
@@ -16,7 +18,9 @@ import (
 	mysqlRepo "shop/infrastructure/repositories/home"
 	sliderRepository "shop/infrastructure/repositories/product_slider"
 	searchQueryRepository "shop/infrastructure/repositories/search_query"
+	settingRepository "shop/infrastructure/repositories/setting"
 	siteBannerRepository "shop/infrastructure/repositories/site_banner"
+	storyRepository "shop/infrastructure/repositories/story"
 	PublicHandler "shop/interfaces/http/handlers/web"
 	"shop/interfaces/http/middleware"
 	"time"
@@ -31,7 +35,9 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 	accountSrv := accountUseCase.NewAccountService(accountRepository.NewAccountRepository(postgres.Get()))
 
 	//home service
-	homeSrv := home.NewHomeService(dep, repo, accountSrv, eventManager)
+	storySrv := story.NewStoryService(storyRepository.NewStoryRepository(postgres.Get()))
+	settingSrv := setting.NewSettingService(settingRepository.NewSettingRepository(postgres.Get()))
+	homeSrv := home.NewHomeService(dep, repo, accountSrv, eventManager, storySrv, settingSrv)
 
 	//--- [Global Middleware]
 	publicLimiter := middleware.NewRateLimiter(rate.Every(time.Minute), 60)
@@ -50,10 +56,11 @@ func SetPublic(r *gin.Engine, dep *bootstrap.Dependencies, eventManager *events.
 
 	searchQueryRepo := searchQueryRepository.NewSearchQueryRepository(postgres.Get())
 
-	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, accountSrv, searchQueryRepo, dep)
+	publicHdl := PublicHandler.NewPublicHandler(homeSrv, bannerSrv, siteBannerSrv, sliderSrv, feeSrv, accountSrv, searchQueryRepo, storySrv, dep)
 
 	r.GET("/", publicHdl.HomePage)
 	r.GET("/home2", publicHdl.HomePage2)
+	r.GET("/story/:id", publicHdl.ShowStory)                              // standalone story viewer (video + product)
 	r.GET("/product/:product_sku/:product_slug", publicHdl.SingleProduct) //show single product
 	r.GET("/search", publicHdl.SearchProducts)                            //free-text results: /search?q=... (paginated list)
 	r.GET("/search/:category_slug", publicHdl.ShowProductsByCategory)     //show products by category

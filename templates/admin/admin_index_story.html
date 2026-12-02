@@ -1,0 +1,193 @@
+{{define "admin_index_story"}}
+    {{template "head" .}}
+    <!-- navbar -->
+    {{template "navbar" .}}
+    <!-- Main Sidebar Container -->
+    {{template "sidebar" .}}
+
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <!-- Content Header (Page header) -->
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1 class="m-0 text-dark">{{.TITLE}}</h1>
+                        <br>
+                        <span class="text-success">{{if .MESSAGE}}{{.MESSAGE}}{{end}}</span>
+                    </div><!-- /.col -->
+                </div><!-- /.row -->
+            </div><!-- /.container-fluid -->
+        </div>
+        <!-- /.content-header -->
+
+        <!-- Main content -->
+        <div class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-lg-12">
+
+                        <a href="/admins/stories/create" class="btn btn-info float-right">
+                            <i class="fa fa-plus"></i> استوری جدید
+                        </a>
+                        <form action="/admins/stories/settings" method="post" class="float-right mr-2">
+                            <input type="hidden" name="enabled" value="{{if .STORIES_ENABLED}}0{{else}}1{{end}}">
+                            <button type="submit"
+                                    class="btn btn-sm {{if .STORIES_ENABLED}}btn-success{{else}}btn-secondary{{end}}">
+                                <i class="fa fa-eye"></i>
+                                نمایش استوری‌ها در سایت:
+                                {{if .STORIES_ENABLED}}فعال{{else}}غیرفعال{{end}}
+                            </button>
+                        </form>
+                        <div class="clearfix"></div>
+                        <br>
+
+                        <!-- search + status filter -->
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <form method="get" action="/admins/stories" class="form-row align-items-center">
+                                    <div class="col-md-6 mb-2">
+                                        <input type="text" class="form-control" name="q" value="{{.Q}}"
+                                               placeholder="جستجو بر اساس عنوان، لینک ویدیو یا نام محصول...">
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <select class="form-control" name="status">
+                                            <option value="" {{if eq .STATUS ""}}selected{{end}}>همه وضعیت‌ها</option>
+                                            <option value="active" {{if eq .STATUS "active"}}selected{{end}}>فعال</option>
+                                            <option value="inactive" {{if eq .STATUS "inactive"}}selected{{end}}>غیرفعال</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button type="submit" class="btn btn-primary">جستجو</button>
+                                        <a href="/admins/stories" class="btn btn-secondary">بازنشانی</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        {{if .STORY_PAGE.Rows}}
+                            {{if .STORY_PAGE.Rows.Data}}
+                                <div class="card">
+                                    <div class="card-body table-responsive p-0">
+                                        <table class="table table-hover text-nowrap mb-0">
+                                            <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>تصویر</th>
+                                                <th>عنوان</th>
+                                                <th>محصول</th>
+                                                <th>ویدیو</th>
+                                                <th>بازه نمایش</th>
+                                                <th>وضعیت</th>
+                                                <th>ترتیب</th>
+                                                <th>عملیات</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {{range .STORY_PAGE.Rows.Data}}
+                                                <tr>
+                                                    <td>{{.ID}}</td>
+                                                    <td>
+                                                        {{if .Products}}
+                                                            {{with index .Products 0}}
+                                                                {{if .Image}}
+                                                                    <img src="{{$.MEDIA_PATH}}{{.Image}}" alt="story" height="40">
+                                                                {{else}}—{{end}}
+                                                            {{end}}
+                                                            {{if gt .ProductCount 1}}
+                                                                <span class="badge badge-info">{{.ProductCount}} محصول</span>
+                                                            {{end}}
+                                                        {{else}}—{{end}}
+                                                    </td>
+                                                    <td><b>{{.Title}}</b></td>
+                                                    <td>
+                                                        {{if .Products}}
+                                                            {{with index .Products 0}}
+                                                                <a href="/product/{{.Sku}}/{{.Slug}}" target="_blank">{{.Title}}</a>
+                                                            {{end}}
+                                                        {{else}}—{{end}}
+                                                    </td>
+                                                    <td>
+                                                        {{if eq .EmbedKind "aparat"}}<span class="badge badge-danger">اپارات</span>
+                                                        {{else if eq .EmbedKind "youtube"}}<span class="badge badge-danger">یوتیوب</span>
+                                                        {{else if eq .EmbedKind "file"}}<span class="badge badge-info">فایل</span>
+                                                        {{else}}<span class="badge badge-secondary">لینک</span>{{end}}
+                                                    </td>
+                                                    <td>{{.Schedule}}</td>
+                                                    <td>
+                                                        {{if .Status}}
+                                                            <span class="badge badge-success">{{.StatusText}}</span>
+                                                        {{else}}
+                                                            <span class="badge badge-secondary">{{.StatusText}}</span>
+                                                        {{end}}
+                                                    </td>
+                                                    <td>{{.SortOrder}}</td>
+                                                    <td>
+                                                        <a href="/story/{{.ID}}" target="_blank"
+                                                           class="btn btn-sm btn-outline-info">پیش‌نمایش</a>
+                                                        <a href="/admins/stories/{{.ID}}/edit"
+                                                           class="btn btn-sm btn-outline-primary">ویرایش</a>
+                                                        <form action="/admins/stories/{{.ID}}/status" method="post"
+                                                              style="display:inline">
+                                                            <input type="hidden" name="status" value="{{if .Status}}0{{else}}1{{end}}">
+                                                            <button type="submit"
+                                                                    class="btn btn-sm btn-outline-secondary">
+                                                                {{if .Status}}غیرفعال{{else}}فعال{{end}}
+                                                            </button>
+                                                        </form>
+                                                        <form action="/admins/stories/{{.ID}}/delete" method="post"
+                                                              style="display:inline"
+                                                              onsubmit="return confirm('این استوری حذف شود؟')">
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            {{end}}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- pagination -->
+                                {{if .STORY_PAGE.TotalPages}}
+                                    <nav class="mt-2">
+                                        <ul class="pagination pagination-sm mb-0">
+                                            {{if .STORY_PAGE.PrevLink}}
+                                                <li class="page-item"><a href="{{.STORY_PAGE.PrevLink}}" class="page-link">« قبلی</a></li>
+                                            {{end}}
+                                            {{range $item := .STORY_PAGE.TotalPagesArr}}
+                                                <li class="page-item {{if eq $item $.STORY_PAGE.Page}}active{{end}}">
+                                                    <a href="{{$.STORY_PAGE.CurrentLink}}{{.}}" class="page-link">{{.}}</a>
+                                                </li>
+                                            {{end}}
+                                            {{if .STORY_PAGE.NextLink}}
+                                                <li class="page-item"><a href="{{.STORY_PAGE.NextLink}}" class="page-link">بعدی »</a></li>
+                                            {{end}}
+                                        </ul>
+                                    </nav>
+                                {{end}}
+                            {{else}}
+                                <div class="text-center text-muted p-5 bg-white border rounded">
+                                    استوری‌ای ثبت نشده است.
+                                </div>
+                            {{end}}
+                        {{else}}
+                            <div class="text-center text-muted p-5 bg-white border rounded">
+                                استوری‌ای یافت نشد.
+                            </div>
+                        {{end}}
+
+                    </div>
+                </div>
+                <!-- /.row -->
+            </div><!-- /.container-fluid -->
+        </div>
+        <!-- /.content -->
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Main Footer -->
+    {{template "footer" .}}
+
+{{end}}
