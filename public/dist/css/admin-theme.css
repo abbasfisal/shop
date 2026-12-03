@@ -170,11 +170,23 @@ body {
 }
 .main-sidebar .nav-treeview .nav-link.active .nav-icon { color: #a5b4fc; }
 
+/* RTL treeview arrow: the base AdminLTE rule pins it to right:1rem/top:12px,
+   which in RTL overlaps the icon chip (icon is on the right/start). Anchor the
+   arrow to the nav-link and pin it to the end side (left in RTL), vertically
+   centered, so icon · text · arrow line up on every parent menu. */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link {
+    position: relative;
+}
 .main-sidebar .nav-sidebar .nav-link > p > .right {
+    position: absolute;
+    left: 1rem;
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
     transition: transform .2s ease;
 }
-.main-sidebar .menu-open > .nav-link > p > .right {
-    transform: rotate(-90deg);
+.main-sidebar .nav-sidebar .menu-open > .nav-link > p > .right {
+    transform: translateY(-50%) rotate(-90deg);
 }
 
 /* =========================================================================

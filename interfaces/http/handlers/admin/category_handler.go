@@ -120,7 +120,7 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 
 		//upload image and store on disk
 		newImageName := util.GenerateFilename(imageFile.Filename)
-		pathToUpload := viper.GetString("Upload.Categories") + newImageName
+		pathToUpload = viper.GetString("Upload.Categories") + newImageName
 		uploadErr := c.SaveUploadedFile(imageFile, pathToUpload)
 		if uploadErr != nil {
 			fmt.Println("upload error:", uploadErr)

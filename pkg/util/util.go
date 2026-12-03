@@ -259,12 +259,23 @@ func GetProductStoragePath() string {
 	return storageURL("STORAGE_PRODUCT_PATH", "/uploads/media/products/")
 }
 
-// GetSiteBannerStoragePath is the site-banner image URL prefix. Falls back to
-// the banners prefix when STORAGE_SITE_BANNER_PATH is not configured, so a
-// deploy that only sets the banner path keeps working.
+// GetSiteBannerStoragePath is the site-banner image URL prefix. The local mount
+// must match Upload.site_banners (public/uploads/media/site-banners/) — the
+// folder the handler actually writes to. The banners prefix is only an S3
+// fallback for a deploy that set STORAGE_BANNER_PATH but not the site path.
 func GetSiteBannerStoragePath() string {
-	if os.Getenv("STORAGE_SITE_BANNER_PATH") != "" {
-		return storageURL("STORAGE_SITE_BANNER_PATH", "/uploads/media/site-banners/")
+	const local = "/uploads/media/site-banners/"
+	if os.Getenv("STORAGE_STATUS") == "active" {
+		if base := storagePublicBase(); base != "" {
+			dir := strings.Trim(strings.TrimSpace(os.Getenv("STORAGE_SITE_BANNER_PATH")), "/")
+			if dir == "" {
+				dir = strings.Trim(strings.TrimSpace(os.Getenv("STORAGE_BANNER_PATH")), "/")
+			}
+			if dir == "" {
+				dir = "media/site-banners"
+			}
+			return base + "/" + dir + "/"
+		}
 	}
-	return storageURL("STORAGE_BANNER_PATH", "/uploads/media/banners/")
+	return local
 }

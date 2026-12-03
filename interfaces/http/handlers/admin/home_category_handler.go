@@ -80,15 +80,15 @@ type homeSection struct {
 // section as a card with a «مدیریت» button that jumps to its admin page.
 func (a *AdminHandler) IndexHomeSections(c *gin.Context) {
 	sections := []homeSection{
-		{Title: "استوری", Desc: "دایره‌های استوری بالای صفحه", Manage: "/admins/stories", Status: "قابل مدیریت", Icon: "fa-circle-nodes"},
-		{Title: "اسلایدر اصلی (تصاویر)", Desc: "بنر تصویری تمام‌عرض بالای صفحه", Manage: "", Status: "تصاویر طراحی", Icon: "fa-image"},
-		{Title: "کارت محصولات اسلایدر اصلی", Desc: "کارت «پیشنهاد ویژه» زیر بنر", Manage: "/admins/sliders?position=main", Status: "اسلایدرها", Icon: "fa-layer-group"},
-		{Title: "خرید بر اساس دسته‌بندی", Desc: "دایره‌های تصاویر دسته‌بندی", Manage: "/admins/home-categories", Status: "قابل مدیریت", Icon: "fa-grip"},
-		{Title: "بنرهای پروموشن (۲ و ۴)", Desc: "بنرهای میانی صفحه", Manage: "/admins/banners", Status: "بنرها", Icon: "fa-images"},
+		{Title: "استوری", Desc: "دایره‌های استوری بالای صفحه", Manage: "/admins/stories", Status: "قابل مدیریت", Icon: "fa-circle-o"},
+		{Title: "اسلایدر اصلی (تصاویر)", Desc: "بنر تصویری تمام‌عرض بالای صفحه", Manage: "/admins/site-banners?placement=main", Status: "بنر سایت", Icon: "fa-image"},
+		{Title: "کارت محصولات اسلایدر اصلی", Desc: "کارت «پیشنهاد ویژه» زیر بنر", Manage: "/admins/sliders?position=main", Status: "اسلایدرها", Icon: "fa-th-large"},
+		{Title: "خرید بر اساس دسته‌بندی", Desc: "دایره‌های تصاویر دسته‌بندی", Manage: "/admins/home-categories", Status: "قابل مدیریت", Icon: "fa-th"},
+		{Title: "بنرهای پروموشن (۲ و ۴)", Desc: "بنرهای میانی صفحه", Manage: "/admins/banners", Status: "بنرها", Icon: "fa-image"},
 		{Title: "پرفروش‌ترین کالاها", Desc: "محصولات پرفروش", Manage: "", Status: "خودکار", Icon: "fa-fire"},
 		{Title: "محبوب‌ترین برندها", Desc: "برندهای محبوب", Manage: "/admins/brands", Status: "برندها", Icon: "fa-star"},
 		{Title: "اسلایدرهای میانی / قبل فوتر", Desc: "اسلایدرهای محصولات", Manage: "/admins/sliders", Status: "اسلایدرها", Icon: "fa-sliders"},
-		{Title: "بنر هدر", Desc: "بنر بالای صفحه (هدر)", Manage: "/admins/site-banners?placement=header", Status: "بنر سایت", Icon: "fa-heading"},
+		{Title: "بنر هدر", Desc: "بنر بالای صفحه (هدر)", Manage: "/admins/site-banners?placement=header", Status: "بنر سایت", Icon: "fa-header"},
 	}
 
 	response.Render(c, http.StatusOK, "admin_index_home_sections", gin.H{

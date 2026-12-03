@@ -200,7 +200,10 @@ func (a *AdminHandler) UpdateBrand(c *gin.Context) {
 		}
 	}
 
-	_ = os.Remove(oldImagePath)
+	// drop the replaced file only when a new upload actually replaced it
+	if imageErr == nil && newImageName != "" && oldImagePath != "" {
+		_ = os.Remove(viper.GetString("Upload.Brands") + oldImagePath)
+	}
 
 	sessions.Set(c, "message", "با موفقیت ویرایش گردید")
 	c.Redirect(http.StatusFound, url)

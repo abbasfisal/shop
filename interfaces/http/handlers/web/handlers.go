@@ -217,11 +217,15 @@ func (p PublicHandler) HomePage(c *gin.Context) {
 	}
 	feed.SlidersByPosition = slidersByPosition
 
-	// hero image banners for the redesigned home: always the bundled design
-	// set (all 14 images, native 2880x600) so the slides keep the exact
-	// dimensions the design was built for. (The admin-managed site_banners
-	// with placement=main still drive the legacy /home2 hero.)
+	// hero image banners for the redesigned home: the admin-managed
+	// site_banners with placement=main (the «بنر اسلایدر اصلی») drive the
+	// full-width hero. When the admin has not created any, fall back to the
+	// bundled design set (all 14 images, native 2880x600) so the hero never
+	// renders empty.
 	feed.HeroBanners = defaultHeroBanners()
+	if active, sErr := p.siteBannerSrv.Active(c, entities.SiteBannerPlacementMain); sErr == nil && len(active) > 0 {
+		feed.HeroBanners = responses.ToSiteBanners(active).Data
+	}
 
 	// promotion banners split by their layout (2-up / 4-up)
 	if active, bErr := p.bannerSrv.Active(c); bErr == nil {
