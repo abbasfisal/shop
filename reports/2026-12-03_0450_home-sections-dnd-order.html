@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش: اسکچ صفحهٔ اصلی + درگ‌اندراپ چیدمان بخش‌های میانی</title>
+<style>
+  :root{--bg:#0f172a;--card:#111c33;--ink:#e6edf7;--muted:#9fb0c9;--brand:#f7858d;--ok:#37d67a;--warn:#ffb020;--err:#ff5c5c;--line:#22304d}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 80px}
+  header.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(247,133,141,.25),transparent),linear-gradient(180deg,#16233f,#111c33);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:22px}
+  header.hero h1{margin:0 0 8px;font-size:23px}
+  header.hero p{margin:0;color:var(--muted)}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#0d1830;color:var(--muted)}
+  .badge.ok{color:var(--ok);border-color:rgba(55,214,122,.4)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  h3{font-size:16px;margin:16px 0 6px;color:#cdd9ee}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted)}
+  blockquote{margin:10px 0;padding:12px 16px;background:#0d1830;border-right:4px solid var(--brand);border-radius:10px;color:#dfe8f7}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  th{background:#0d1830;color:#cdd9ee}
+  code{background:#0a1326;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#ffd9a0;font-size:13px}
+  pre{background:#0a1326;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.6}
+  pre code{background:none;border:none;padding:0;color:#cfe3ff}
+  .ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+  footer{color:var(--muted);text-align:center;margin-top:26px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>اسکچ (wireframe) صفحهٔ اصلی در پنل ادمین + درگ‌اندراپ چیدمان بخش‌های میانی</h1>
+  <p>در صفحهٔ «نمای کلی بخش‌ها» یک اسکچ بصری از صفحهٔ اصلی اضافه شد که ترتیب واقعی بخش‌ها را نشان می‌دهد و برای هر بخش، موارد تنظیم‌شده (مثلاً دسته‌بندی‌های صفحهٔ اصلی) و دکمهٔ «مدیریت» را نمایش می‌دهد. سپس قابلیت درگ‌اندراپ برای جابه‌جایی بخش‌های میانی (موارد داده‌محور) پیاده‌سازی شد؛ ترتیب در تنظیمات ذخیره می‌شود و قالب فروشگاه صفحهٔ اصلی بر اساس همان ترتیب رندر می‌شود. هدر/هیرو/فوتر ثابت ماندند (طبق انتخاب کاربر: «فقط بخش‌های میانی»).</p>
+  <div class="badges">
+    <span class="badge ok">go build ✅</span>
+    <span class="badge ok">go vet ✅</span>
+    <span class="badge ok">go test ./... ✅</span>
+    <span class="badge ok">template parse ✅</span>
+  </div>
+</header>
+
+<section>
+  <h2>۱) عنوان و خلاصهٔ اجرایی</h2>
+  <p>دو کار انجام شد: (۱) ساخت یک «اسکچ» از صفحهٔ اصلی داخل پنل ادمین که محل قرارگیری هر بخش را مطابق ترتیب واقعی قالب فروشگاه نشان می‌دهد و موارد تنظیم‌شدهٔ هر بخش (مثل دسته‌بندی‌های صفحهٔ اصلی و بنرهای اسلایدر) را درج می‌کند؛ (۲) افزودن درگ‌اندراپ برای بخش‌های میانیِ داده‌محور تا مدیر بتواند ترتیب آن‌ها را عوض کند. ترتیب در جدول <code>settings</code> (کلید <code>home_section_order</code>) ذخیره می‌شود و صفحهٔ اصلی فروشگاه (قالب <code>home.html</code>) بر همان اساس رندر می‌شود. بخش‌های ثابت (هدر، اسلایدر اصلی، کارت ویژه، خدمات، فوتر) طبق درخواست کاربر ثابت نگه داشته شدند.</p>
+</section>
+
+<section>
+  <h2>۲) درخواست اصلی</h2>
+  <blockquote>حالا میخام یه sketch از صفه اصلی سایت در پنل ادمین داشته باشیم و توی اون نمایش بدهیم محل قرارگیری مواردی که تنظیم کردیم مثلا تنظیم کردیم که زیر اسلایدر عکس اصلی ویتامین ها و مواد معدنی قرار بگیره بعدش پیشنهاد شگفت انگیز و همین جور تا انتها - هدف این هست که بفهمیم این تنظیمات نمای کلی کجاها قرار هست تاثیر بذاره</blockquote>
+  <blockquote>بعد از اون ببین برات مقدور هست که برای چیدمان تمام این عناصر قابلیت درگ اند دراپ رو قرار بدی؟ ... تسک سنگینی هست ولی خیلی جذابه در واقع برای تمام عناصر صفحه اصلی مواردی که از بک اند دیتا میاد</blockquote>
+  <p>تصمیم کاربر در پاسخ به سوال دامنه: <b>«فقط بخش‌های میانی»</b> — یعنی هدر/هیرو/فوتر ثابت بمانند و فقط بلوک‌های میانیِ داده‌محور جابه‌جا شوند.</p>
+</section>
+
+<section>
+  <h2>۳) زمینه و کشف</h2>
+  <p>برای یافتن ترتیب واقعی بخش‌ها، <code>templates/site/home.html</code> بدنهٔ صفحه (خطوط ۱۷۶ تا ۴۶۸) خوانده شد. ترتیب فعلی (هاردکد) چنین بود:</p>
+  <ol>
+    <li>هدر سایت + بنر هدر (<code>site_header</code>)</li>
+    <li>استوری‌ها</li>
+    <li>اسلایدر اصلی تصویری تمام‌عرض (<code>MAIN_SLIDER_BANNERS</code>)</li>
+    <li>کارت محصولات اسلایدر اصلی (<code>MAIN_SLIDER</code>)</li>
+    <li>خدمات فروشگاه (<code>FEED.Services</code>)</li>
+    <li>پیشنهاد شگفت‌انگیز (<code>FEED.Amazing</code>)</li>
+    <li>بنرهای پروموشن ۲تایی (<code>BANNERS_TWO</code>)</li>
+    <li>خرید بر اساس دسته‌بندی (<code>FEED.Categories</code>)</li>
+    <li>بنرهای پروموشن ۴تایی (<code>BANNERS_FOUR</code>)</li>
+    <li>پرفروش‌ترین کالاها (<code>FEED.BestSelling</code>)</li>
+    <li>محبوب‌ترین برندها (<code>FEED.Brands</code>)</li>
+    <li>منتخب محصولات تخفیف و حراج (<code>FEED.Discounted</code>)</li>
+    <li>اسلایدرهای میانی (<code>SLIDERS</code>: after_slider / mid_content / after_categories)</li>
+    <li>جدیدترین محصولات (<code>FEED.Latest</code>)</li>
+    <li>اسلایدرهای قبل از فوتر (<code>SLIDERS.before_footer</code>)</li>
+    <li>فوتر سایت</li>
+  </ol>
+  <p>همچنین بررسی شد که <code>SettingService</code> یک ذخیره‌گاه کلید/مقدار عمومی دارد (<code>Get/Set</code> روی جدول <code>settings</code>) که برای persist کردن ترتیب مناسب است.</p>
+</section>
+
+<section>
+  <h2>۴) تصمیم‌ها و چرایی (ADR-style)</h2>
+
+  <h3>۴-۱) دامنهٔ درگ‌اندراپ = فقط بخش‌های میانی</h3>
+  <p><b>گزینه‌ها:</b> (الف) کل بخش‌ها؛ (ب) فقط میانی؛ (ج) فقط ادمین.</p>
+  <p><b>انتخاب کاربر:</b> (ب). <b>دلیل:</b> کمترین ریسک روی قالب frozen و پاسخ به نیاز «موارد داده‌محور». <b>هزینه:</b> هدر/هیرو/فوتر قابل جابه‌جایی نیستند.</p>
+
+  <h3>۴-۲) ذخیرهٔ ترتیب در settings (JSON)</h3>
+  <p><b>گزینه‌ها:</b> (الف) جدول جدید؛ (ب) کلید <code>home_section_order</code> در <code>settings</code>.</p>
+  <p><b>انتخاب:</b> (ب). <b>دلیل:</b> زیرساخت KV از قبل موجود است؛ بدون migration. <b>ریسک:</b> نیاز به normalize برای نسخه‌های آینده (کلیدهای جدید).</p>
+
+  <h3>۴-۳) نرمال‌سازی ترتیب (Normalize)</h3>
+  <p>ترتیب ذخیره‌شده validate می‌شود: کلیدهای ناشناس حذف، تکراری‌ها dedupe، و کلیدهای جاافتاده به ترتیب پیش‌فرض اضافه می‌شوند تا بخش جدید هرگز ناپدید نشود.</p>
+
+  <h3>۴-۴) بازنویسی قالب فروشگاه به حالت ترتیب‌محور</h3>
+  <p>بلوک‌های میانی داخل <code>{{range .SECTION_ORDER}}</code> + <code>{{if eq . "key"}}</code> قرار گرفتند و ارجاعات ریشه با <code>$</code> کوالیفای شدند. <b>دلیل:</b> کمترین تغییر با حفظ کامل مارک‌آپ هر بخش. <b>ریسک:</b> چون بدون تست بصری است، ممکن است جزئیات ظاهری (فاصله‌ها) تغییر کند؛ مارک‌آپ عیناً حفظ شد.</p>
+</section>
+
+<section>
+  <h2>۵) مراحل انجام کار</h2>
+  <ol>
+    <li>خواندن بدنهٔ <code>home.html</code> و استخراج ترتیب واقعی بخش‌ها.</li>
+    <li>افزودن <code>Get/Set</code> عمومی به <code>SettingService</code>.</li>
+    <li>ساخت ماژول <code>application/usecases/home/sections.go</code> (کلیدها، ترتیب پیش‌فرض، Normalize).</li>
+    <li>افزودن فیلد <code>SectionOrder</code> به <code>HomeFeed</code> و پرکردن آن در <code>GetHomeFeed</code>.</li>
+    <li> پاس‌دادن <code>SECTION_ORDER</code> به قالب در <code>HomePage</code>.</li>
+    <li>بازنویسی بلوک‌های میانی <code>home.html</code> به حالت range/if.</li>
+    <li>افزودن <code>Key/Reorder</code> به <code>homeSketchItem</code>، مرتب‌سازی اسکچ بر اساس ترتیب ذخیره‌شده، و متد <code>StoreHomeSectionsOrder</code>.</li>
+    <li>افزودن روت <code>POST /admins/home-sections/order</code>.</li>
+    <li>افزودن DnD (draggable + JS) و فرم ذخیره به قالب ادمین.</li>
+    <li>اعتبارسنجی: build/vet/test + parse قالب‌ها.</li>
+  </ol>
+  <pre><code>go build ./...        # BUILD_OK
+go vet ./...          # VET_OK
+go test ./...         # all ok
+go run ./tmp_parsecheck  # ALL TEMPLATES PARSE OK  (then removed)</code></pre>
+</section>
+
+<section>
+  <h2>۶) تغییرات فایل‌ها</h2>
+  <table>
+    <tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>application/usecases/home/sections.go</code></td><td>add</td><td>کلیدهای بخش میانی، ترتیب پیش‌فرض، <code>NormalizeHomeSectionOrder</code>، و <code>sectionOrder(ctx)</code>.</td></tr>
+    <tr><td><code>application/usecases/setting/setting_service.go</code></td><td>edit</td><td>افزودن <code>Get</code>/<code>Set</code> عمومی.</td></tr>
+    <tr><td><code>application/usecases/home/home_service.go</code></td><td>edit</td><td>فیلد <code>SectionOrder</code> در <code>HomeFeed</code> + پرکردن در <code>GetHomeFeed</code>.</td></tr>
+    <tr><td><code>interfaces/http/handlers/web/handlers.go</code></td><td>edit</td><td>پاس‌دادن <code>SECTION_ORDER</code> به قالب <code>home</code>.</td></tr>
+    <tr><td><code>templates/site/home.html</code></td><td>edit</td><td>بلوک‌های میانی داخل <code>{{range .SECTION_ORDER}}</code> + <code>{{if eq}}</code>.</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/home_category_handler.go</code></td><td>edit</td><td>اسکچ + <code>Key/Reorder</code> + مرتب‌سازی + <code>StoreHomeSectionsOrder</code>.</td></tr>
+    <tr><td><code>interfaces/http/routes/admin_routes.go</code></td><td>edit</td><td>روت <code>POST /admins/home-sections/order</code>.</td></tr>
+    <tr><td><code>templates/admin/admin_index_home_sections.html</code></td><td>edit</td><td>اسکچ wireframe + draggable + فرم ذخیره + JS.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>۷) باگ‌ها و مشکلات برخوردشده</h2>
+  <h3>۷-۱) ابزار edit با کلیدهای snake_case</h3>
+  <p>ابزار ویرایش، کلیدهای <code>oldString/newString</code> را می‌خواهد نه <code>old_string</code>. خطا: <code>oldString: Missing key</code>. با اصلاح نام کلیدها رفع شد.</p>
+  <h3>۷-۲) ریسک ارجاع <code>.FEED</code> داخل range</h3>
+  <p>داخل <code>{{range .SECTION_ORDER}}</code> نقطه به رشته تبدیل می‌شود؛ اگر <code>.FEED</code> بدون <code>$</code> می‌ماند در زمان اجرا خطا می‌داد. با grep بررسی و تبدیل همه به <code>$.FEED</code> و ... رفع شد (parse + grep تأیید کرد).</p>
+</section>
+
+<section>
+  <h2>۸) تست و اعتبارسنجی</h2>
+  <pre><code>$ go build ./...   → BUILD_OK
+$ go vet ./...     → VET_OK
+$ go test ./...    → ok (handlers/web, pkg/util, home, product, ... )
+$ parse templates  → ALL TEMPLATES PARSE OK</code></pre>
+  <p>همچنین با <code>awk/grep</code> بررسی شد که هیچ ارجاع ریشه بدون <code>$</code> در بازهٔ range نمانده باشد. تست یکپارچگی DB اجرا نشد (نیاز به <code>TEST_DATABASE_URL</code>).</p>
+</section>
+
+<section>
+  <h2>۹) نکات آموزشی</h2>
+  <ul>
+    <li><b>قالب ترتیب‌محور:</b> برای پویا کردن ترتیب، هر بلوک را با <code>{{if eq . "key"}}</code> داخل یک <code>{{range .SECTION_ORDER}}</code> بگذار و ارجاعات ریشه را با <code>$</code> بنویس.</li>
+    <li><b>ذخیرهٔ KV بدون migration:</b> یک جدول <code>settings</code> کلید/مقدار می‌تواند بدون schema جدید، تنظیمات جدید را نگه دارد.</li>
+    <li><b>Normalize همیشه:</b> هنگام خواندن/نوشتن ترتیب، کلیدهای ناشناس را حذف و جاافتاده‌ها را اضافه کن تا بخش جدید ناپدید نشود.</li>
+    <li><b>HTML5 DnD:</b> <code>draggable="true"</code> + <code>dragstart/dragover/drop</code>؛ برای reorder زنده، در <code>dragover</code> عنصر را با <code>insertBefore</code> جابه‌جا کن و <code>preventDefault</code> بده.</li>
+    <li><b>قالب frozen:</b> تغییر قالب فروشگاه ریسک ظاهری دارد؛ مارک‌آپ را دست‌نخورده نگه دار و فقط منطق ترتیب را اضافه کن.</li>
+    <li><b>تست ضمنی template:</b> <code>ParseGlob</code> خطای نحوی را می‌گیرد ولی خطای فیلد روی رشته را نه؛ grep روی ارجاعات <code>$</code> لازم است.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>۱۰) کارهای باقی‌مانده / ریسک‌ها</h2>
+  <ul>
+    <li>تست بصری صفحهٔ اصلی و صفحهٔ ادمین انجام نشد؛ پیشنهاد می‌شود پس از اجرا، ترتیب جابه‌جا و ذخیره و سپس صفحهٔ اصلی بررسی شود.</li>
+    <li>صفحهٔ <code>/home2</code> (نسخهٔ قدیمی) هنوز ترتیب ثابت دارد؛ در صورت نیاز، مشابه home.html باید تغییر کند.</li>
+    <li>اگر کاربر بخواهد هدر/هیرو/فوتر هم جابه‌جا شوند، باید دامنه به «کل بخش‌ها» گسترش یابد (ریسک بیشتر).</li>
+    <li>کش قالب: در حالت production، تغییر قالب نیاز به ری‌استارت/refresh قالب دارد.</li>
+  </ul>
+</section>
+
+<footer>گزارش تولیدشده توسط عامل — ۲۰۲۶-۱۲-۰۳</footer>
+
+</div>
+</body>
+</html>

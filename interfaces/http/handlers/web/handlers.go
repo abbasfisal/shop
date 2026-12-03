@@ -296,6 +296,7 @@ func (p PublicHandler) HomePage(c *gin.Context) {
 		"BANNER_PATH":         util.GetBannerStoragePath(),
 		"SITE_BANNER_PATH":    util.GetSiteBannerStoragePath(),
 		"MEDIA_PATH":          util.GetProductStoragePath(),
+		"SECTION_ORDER":       feed.SectionOrder,
 	})
 }
 

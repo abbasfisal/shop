@@ -262,6 +262,7 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 
 		// homepage overview (mockup) + curated category circles
 		authGrp.GET("/admins/home-sections", adminHlr.IndexHomeSections)
+		authGrp.POST("/admins/home-sections/order", adminHlr.StoreHomeSectionsOrder)
 		authGrp.GET("/admins/home-categories", adminHlr.IndexHomeCategories)
 		authGrp.POST("/admins/home-categories", adminHlr.StoreHomeCategories)
 

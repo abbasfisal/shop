@@ -228,14 +228,17 @@
                     {{end}}
                 </div>
 
+                {{/* ===== reorderable middle sections (order from admin) ===== */}}
+                {{range .SECTION_ORDER}}
+                {{if eq . "amazing"}}
                 <!-- amazing carousel -->
-                {{if .FEED.Amazing}}
+                {{if $.FEED.Amazing}}
                 <div class="amazing-carousel py-3 py-lg-5 mt-5 radius-lg-large">
                     <div class="swiper amazing-carousel-swiper h-p-100">
                         <div class="swiper-wrapper">
                             <div class="swiper-slide ">
                                 <a class="amazing-carousel-first-item h-p-100 me-5 d-flex flex-column align-items-center justify-content-center"
-                                    href="{{if .FEED.AmazingURL}}{{.FEED.AmazingURL}}{{else}}/search{{end}}">
+                                    href="{{if $.FEED.AmazingURL}}{{$.FEED.AmazingURL}}{{else}}/search{{end}}">
                                     <img src="/assets/images/amazingCarousel/Amazings.svg" />
                                     <img class="amazing-carousel-first-item-imgBox object-fit-contain"
                                         src="/assets/images/amazingCarousel/box.png" />
@@ -247,7 +250,7 @@
                                 </a>
                             </div>
 
-                            {{range .FEED.Amazing}}
+                            {{range $.FEED.Amazing}}
                             <div class="swiper-slide">
                                 <a class="amazing-carousel-item h-p-100 py-3 px-4 bg-white d-flex flex-column"
                                     href="{{.ProductURL}}">
@@ -289,7 +292,7 @@
 
                             <div class="swiper-slide">
                                 <a class="amazing-carousel-last-item d-flex flex-column align-items-center justify-content-center h-p-100 bg-white"
-                                    href="{{if .FEED.AmazingURL}}{{.FEED.AmazingURL}}{{else}}/search{{end}}">
+                                    href="{{if $.FEED.AmazingURL}}{{$.FEED.AmazingURL}}{{else}}/search{{end}}">
                                     <div class="amazing-carousel-last-item-icon radius-circle p-3">
                                         <i class="icon-arrowLeft icon-fs-large color-secondary-500"></i>
                                     </div>
@@ -304,26 +307,30 @@
                     </div>
                 </div>
                 {{end}}
+                {{end}}
 
+                {{if eq . "banners2"}}
                 <!-- بنرهای پروموشن -->
-                {{if .BANNERS_TWO.Data}}
+                {{if $.BANNERS_TWO.Data}}
                 <div class="banner d-flex flex-wrap mt-6 mx-5 mx-lg-0 gap-3 flex-lg-nowrap justify-content-between"
                     data-count="2">
-                    {{range .BANNERS_TWO.Data}}
+                    {{range $.BANNERS_TWO.Data}}
                     <a {{if .Link}}href="{{.Link}}"{{end}}>
                         <img loading="lazy" class="w-p-100 radius-large" src="{{$.BANNER_PATH}}{{.Image}}" alt="{{.Title}}" />
                     </a>
                     {{end}}
                 </div>
                 {{end}}
+                {{end}}
 
+                {{if eq . "categories"}}
                 <!-- خرید بر اساس دسته‌بندی -->
-                {{if .FEED.Categories.Data}}
+                {{if $.FEED.Categories.Data}}
                 <div class="banner-category px-4 mt-6 pb-10">
                     <p class="mb-9 h3 d-flex justify-content-center">خرید بر اساس دسته‌بندی</p>
 
                     <div class="d-flex justify-content-center flex-wrap row-gap-8 column-gap-12">
-                        {{range .FEED.Categories.Data}}
+                        {{range $.FEED.Categories.Data}}
                         <a class="d-flex flex-column align-items-center gap-2" href="/search/{{.Slug}}">
                             <div class="radius-circle overflow-hidden d-flex bg-gray-100" style="width: 96px; height: 96px;">
                                 {{if .Image}}<img loading="lazy" class="w-p-100 object-fit-cover" src="{{.Image}}" />{{else}}<span class="d-flex align-items-center justify-content-center w-p-100 text-strong color-gray-500">{{.Title}}</span>{{end}}
@@ -334,20 +341,24 @@
                     </div>
                 </div>
                 {{end}}
+                {{end}}
 
-                {{if .BANNERS_FOUR.Data}}
+                {{if eq . "banners4"}}
+                {{if $.BANNERS_FOUR.Data}}
                 <div class="banner d-flex flex-wrap mt-6 mx-5 mx-lg-0 gap-3 flex-lg-nowrap justify-content-between"
                     data-count="4">
-                    {{range .BANNERS_FOUR.Data}}
+                    {{range $.BANNERS_FOUR.Data}}
                     <a {{if .Link}}href="{{.Link}}"{{end}}>
                         <img loading="lazy" class="w-p-100 radius-large" src="{{$.BANNER_PATH}}{{.Image}}" alt="{{.Title}}" />
                     </a>
                     {{end}}
                 </div>
                 {{end}}
+                {{end}}
 
+                {{if eq . "bestselling"}}
                 <!-- پیشنهاد فروشگاه (پرفروش‌ترین محصولات) -->
-                {{if .FEED.BestSelling.Data}}
+                {{if $.FEED.BestSelling.Data}}
                 <div class="mt-6 mx-5 mx-lg-0">
                     <div class="d-flex align-items-center gap-2 justify-content-center">
                         <i class="icon-searchTrend color-rating-0-2"></i>
@@ -356,7 +367,7 @@
 
                     <div class="swiper popularBrands-swiper mt-3">
                         <div class="swiper-wrapper">
-                            {{range .FEED.BestSelling.Data}}
+                            {{range $.FEED.BestSelling.Data}}
                             <div class="swiper-slide px-4 py-1">
                                 <a class="d-flex flex-column" href="{{.ProductURL}}">
                                     {{if .Image}}<img class="w-p-100 object-fit-contain" loading="lazy"
@@ -373,9 +384,11 @@
                     </div>
                 </div>
                 {{end}}
+                {{end}}
 
+                {{if eq . "brands"}}
                 <!-- محبوب‌ترین برندها -->
-                {{if .FEED.Brands.Data}}
+                {{if $.FEED.Brands.Data}}
                 <div class="popularBrands mt-6 py-6 radius-large border-lg-gray-200">
                     <div class="d-flex align-items-center gap-2 justify-content-center">
                         <i class="icon-star-2 color-rating-0-2"></i>
@@ -384,7 +397,7 @@
 
                     <div class="swiper popularBrands-swiper mt-3">
                         <div class="swiper-wrapper">
-                            {{range .FEED.Brands.Data}}
+                            {{range $.FEED.Brands.Data}}
                             <div class="swiper-slide px-4 py-1">
                                 <a class="d-flex" href="/search?q={{.Title}}">
                                     {{if .Image}}<img class="w-p-100 object-fit-contain" loading="lazy"
@@ -399,9 +412,11 @@
                     </div>
                 </div>
                 {{end}}
+                {{end}}
 
+                {{if eq . "discounted"}}
                 <!-- منتخب محصولات تخفیف و حراج -->
-                {{if .FEED.Discounted.Data}}
+                {{if $.FEED.Discounted.Data}}
                 <div class="bestDiscount-widget mt-6 px-3 border-lg-gray-200 radius-large">
                     <div class="d-flex justify-content-center align-items-center pt-4 pb-6">
                         <i class="icon-discount color-primary-500"></i>
@@ -409,7 +424,7 @@
                     </div>
 
                     <div class="bestDiscount-widget-products grid gap-0">
-                        {{range .FEED.Discounted.Data}}
+                        {{range $.FEED.Discounted.Data}}
                         <a class="bestDiscount-widget-item py-3 px-2 d-flex flex-column" href="{{.ProductURL}}">
                             {{if .Image}}<img loading="lazy" class="bestDiscount-widget-item-img mb-2 align-self-center"
                                 src="{{$.MEDIA_PATH}}{{.Image}}" alt="{{.Title}}" />{{end}}
@@ -437,19 +452,23 @@
                     </div>
                 </div>
                 {{end}}
+                {{end}}
 
+                {{if eq . "sliders_mid"}}
                 <!-- اسلایدرهای میانی / قبل از فوتر -->
-                {{range index .SLIDERS "after_slider"}}{{template "home_slider_section" .}}{{end}}
-                {{range index .SLIDERS "mid_content"}}{{template "home_slider_section" .}}{{end}}
-                {{range index .SLIDERS "after_categories"}}{{template "home_slider_section" .}}{{end}}
+                {{range index $.SLIDERS "after_slider"}}{{template "home_slider_section" .}}{{end}}
+                {{range index $.SLIDERS "mid_content"}}{{template "home_slider_section" .}}{{end}}
+                {{range index $.SLIDERS "after_categories"}}{{template "home_slider_section" .}}{{end}}
+                {{end}}
 
+                {{if eq . "latest"}}
                 <!-- جدیدترین محصولات -->
-                {{if .FEED.Latest.Data}}
+                {{if $.FEED.Latest.Data}}
                 <div class="mt-6 mx-5 mx-lg-0">
                     <p class="mb-9 h3 d-flex justify-content-center">جدیدترین محصولات</p>
 
                     <div class="bestDiscount-widget-products grid gap-0">
-                        {{range .FEED.Latest.Data}}
+                        {{range $.FEED.Latest.Data}}
                         <a class="bestDiscount-widget-item py-3 px-2 d-flex flex-column" href="{{.ProductURL}}">
                             {{if .Image}}<img loading="lazy" class="bestDiscount-widget-item-img mb-2 align-self-center"
                                 src="{{$.MEDIA_PATH}}{{.Image}}" alt="{{.Title}}" />{{end}}
@@ -462,8 +481,12 @@
                     </div>
                 </div>
                 {{end}}
+                {{end}}
 
-                {{range index .SLIDERS "before_footer"}}{{template "home_slider_section" .}}{{end}}
+                {{if eq . "sliders_before_footer"}}
+                {{range index $.SLIDERS "before_footer"}}{{template "home_slider_section" .}}{{end}}
+                {{end}}
+                {{end}}
             </div>
     </div>
 

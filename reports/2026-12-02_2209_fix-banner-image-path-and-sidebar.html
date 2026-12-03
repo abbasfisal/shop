@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش: رفع باگ مسیر تصویر بنر/بنر سایت + تراز ساید‌بار + مدیریت اسلایدر اصلی</title>
+<style>
+  :root{--bg:#0f172a;--card:#111c33;--ink:#e6edf7;--muted:#9fb0c9;--brand:#f7858d;--ok:#37d67a;--warn:#ffb020;--err:#ff5c5c;--line:#22304d}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.9;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 80px}
+  header.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(247,133,141,.25),transparent),linear-gradient(180deg,#16233f,#111c33);border:1px solid var(--line);border-radius:18px;padding:26px 24px;margin-bottom:22px}
+  header.hero h1{margin:0 0 8px;font-size:23px}
+  header.hero p{margin:0;color:var(--muted)}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#0d1830;color:var(--muted)}
+  .badge.ok{color:var(--ok);border-color:rgba(55,214,122,.4)}
+  .badge.err{color:var(--err);border-color:rgba(255,92,92,.4)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  h3{font-size:16px;margin:16px 0 6px;color:#cdd9ee}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted)}
+  blockquote{margin:10px 0;padding:12px 16px;background:#0d1830;border-right:4px solid var(--brand);border-radius:10px;color:#dfe8f7}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  th{background:#0d1830;color:#cdd9ee}
+  code{background:#0a1326;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#ffd9a0;font-size:13px}
+  pre{background:#0a1326;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.6}
+  pre code{background:none;border:none;padding:0;color:#cfe3ff}
+  .ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+  footer{color:var(--muted);text-align:center;margin-top:26px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>رفع باگ مسیر تصویر «بنر سایت / اسلایدر اصلی» + تراز ساید‌بار + مدیریت بخش «اسلایدر اصلی»</h1>
+  <p>تصویر بنر سایت آپلود و در <code>public/uploads/media/site-banners/</code> ذخیره می‌شد، اما لینک نمایش به <code>/uploads/media/banners/</code> اشاره می‌کرد → تصویر ۴۰۴ می‌شد. علت: تابع <code>GetSiteBannerStoragePath()</code> در حالت محلی به پوشهٔ بنرهای پروموشن fallback می‌کرد. همچنین بنرهای «اسلایدر اصلی» در صفحهٔ اصلی (home) نمایش داده نمی‌شدند چون هیرو همیشه از تصاویر بستهٔ پیش‌فرض استفاده می‌کرد. به‌علاوه آیکون «صفحه اصلی» ساید‌بار (<code>fa-house</code>) در FontAwesome 4.7 وجود ندارد و فلش منوهای دارای زیرمنو در RTL روی آیکون می‌افتاد.</p>
+  <div class="badges">
+    <span class="badge ok">go build ✅</span>
+    <span class="badge ok">go vet ✅</span>
+    <span class="badge ok">go test ./... ✅</span>
+  </div>
+</header>
+
+<section>
+  <h2>۱) عنوان و خلاصهٔ اجرایی</h2>
+  <p>در این تسک ابتدا جریان «آپلود → ذخیره → نمایش» تصویر در بنر پروموشن و بنر سایت بررسی شد. مشخص شد مسیر ذخیره و مسیر نمایش برای <b>بنر سایت</b> یکی نیست: فایل در <code>public/uploads/media/site-banners/</code> (مقدار <code>Upload.site_banners</code>) ذخیره می‌شود ولی تابع <code>GetSiteBannerStoragePath()</code> وقتی هیچ متغیر <code>STORAGE_*</code> در <code>.env</code> تنظیم نشده باشد، مسیر محلی <code>/uploads/media/banners/</code> را برمی‌گرداند؛ پس تصویر در پوشهٔ اشتباه جست‌وجو و ۴۰۴ می‌شد. این دقیقاً همان «مسیر درست نیست» بود که کاربر دیده بود. سپس اتصال «بنر اسلایدر اصلی» (site_banners با <code>placement=main</code>) به هیروی صفحهٔ اصلی اصلاح شد، بخش «اسلایدر اصلی (تصاویر)» در صفحهٔ home-sections به صفحهٔ مدیریت لینک شد، آیکون‌های FontAwesome 5/6 (که در نسخهٔ ۴.۷ نمایش داده نمی‌شوند) به نام‌های معادل ۴.۷ تغییر کردند و تراز فلش/آیکون/متن در منوهای دارای زیرمنو (RTL) اصلاح شد. در پایان چند باگ مرتبط با حذف/پاک‌سازی فایل تصویر در دسته‌بندی و برند نیز رفع شد.</p>
+</section>
+
+<section>
+  <h2>۲) درخواست اصلی</h2>
+  <blockquote>این موارد رو چک کن - بحث ایجاد بنر های سایت : وقتی تصویر اپلود می کنیم بعد از ذخیره ظاهرا مسیر درست نیست و باگ داره تو در همه جای پنل ادمین که ما چیزی ایجاد می کنیم که در نهایت باید یک تصویر اپلود کنیم چک کن که ایا تصویر اپلود و ذخیره میشه یا نه و همچنین موقع نمایش هم باید چک کنی که درست نمایش بدهد</blockquote>
+  <blockquote>http://127.0.0.1:8010/admins/home-sections در این صفحه ما یک بخش داریم تحت عنوان اسلایدر اصلی (تصاویر) که مدیریت نداره ... من فکر میکنم که اسلایدر اصلی باید تصاویر درون اسلایدر بزرگ سایت که تمام عرض هست باید قرار بگیره و همچنین بنر هدر هم همون بنری هست که بالاترین جا قرار گرفته این رو هم چک کن - و بعد در منوی نمای کلی بخش ها اگر گزینشو نیاز بود قرار بده - همچنین باگ بعدی ساید منو یک منو به اسم صفحه اصلی داره که تراز نیست در واقع تمام منو هایی که ساب منو دارند تراز نیستند با ایکن و متن و فلش برای صفحه اصلی که در ساید منو قرار داره ایکن قرار بده الان چیزی که گذاشتی نمایش نمیدهد</blockquote>
+  <blockquote>و بعدش همه فانکشنالیتی های سمت ادمین و بعد کاربر رو چک کن و اصلاح کن اگر نیاز داشت</blockquote>
+</section>
+
+<section>
+  <h2>۳) زمینه و کشف (چطور پیدا شد)</h2>
+  <p>از گراف دانش موجود استفاده شد:</p>
+  <pre><code>graphify query "image upload save path banner admin"</code></pre>
+  <p>این کوئری گره‌های <code>.saveBannerImage()</code>، <code>StoreBanner</code>، <code>ToBanner</code>، <code>ImageProduct</code> و قرارداد مسیر <code>/uploads/media/...</code> را نشان داد. سپس فایل‌های زیر به‌صورت مستقیم خوانده شدند:</p>
+  <ul>
+    <li><code>interfaces/http/handlers/admin/banner_handler.go</code> و <code>site_banner_handler.go</code> — منطق ذخیره و حذف فایل</li>
+    <li><code>pkg/util/util.go</code> — توابع <code>GetBannerStoragePath / GetProductStoragePath / GetSiteBannerStoragePath / storageURL</code></li>
+    <li><code>config/config.yml</code> و <code>.env</code> — نگاشت <code>Upload.*</code> و نبودن متغیرهای <code>STORAGE_*</code></li>
+    <li><code>cmd/serve.go</code> — مانت استاتیک <code>r.Static("/uploads", public/uploads)</code></li>
+    <li><code>interfaces/http/handlers/web/handlers.go</code> — <code>HomePage</code> و <code>HomePage2</code> و <code>defaultHeroBanners()</code></li>
+    <li><code>templates/site/site_header.html</code>، <code>home2_hero_slider.html</code>، <code>home.html</code> — نمایش بنر هدر و اسلایدر</li>
+    <li><code>templates/layouts/sidebar.html</code>، <code>head.html</code>، <code>public/dist/css/adminlte.css</code>، <code>admin-theme.css</code> — ساید‌بار و نسخهٔ FontAwesome (۴.۷)</li>
+  </ul>
+  <p><b>یافتهٔ کلیدی:</b> در <code>.env</code> هیچ کلید <code>STORAGE_*</code> وجود ندارد (حالت محلی). بنابراین <code>GetSiteBannerStoragePath()</code> به <code>/uploads/media/banners/</code> برمی‌گشت، در حالی که Handler فایل را در <code>public/uploads/media/site-banners/</code> ذخیره می‌کرد → عدم‌تطابق پوشه و تصویر ۴۰۴.</p>
+</section>
+
+<section>
+  <h2>۴) تصمیم‌ها و چرایی (ADR-style)</h2>
+
+  <h3>۴-۱) اصلاح تابع GetSiteBannerStoragePath</h3>
+  <p><b>گزینه‌های بررسی‌شده:</b></p>
+  <ul>
+    <li>(الف) تغییر مقدار <code>Upload.site_banners</code> در <code>config.yml</code> به <code>banners</code> تا با fallback یکی شود.</li>
+    <li>(ب) اصلاح تابع تا fallback محلی به پوشهٔ <code>site-banners</code> اشاره کند و fallback به بنرهای پروموشن فقط برای حالت S3 بماند.</li>
+  </ul>
+  <p><b>گزینهٔ انتخاب‌شده:</b> (ب). <b>دلیل:</b> فایل‌ها واقعاً در پوشهٔ site-banners ذخیره می‌شوند؛ تغییر config فقط مشکل را جابه‌جا می‌کند و پوشه‌ها را قاطی می‌کند. <b>رد (الف):</b> ناسازگاری با نام پوشه و داده‌های seed. <b>هزینه/ریسک:</b> در حالت S3 که فقط <code>STORAGE_BANNER_PATH</code> تنظیم شده، همچنان fallback به همان مسیر انجام می‌شود (رفتار قبلی حفظ شد).</p>
+
+  <h3>۴-۲) نمایش بنر اسلایدر اصلی در صفحهٔ اصلی</h3>
+  <p><b>گزینه‌ها:</b> (الف) همیشه تصاویر پیش‌فرض بسته؛ (ب) استفاده از site_banners با <code>placement=main</code> و در نبودِ آن، fallback به تصاویر پیش‌فرض.</p>
+  <p><b>انتخاب:</b> (ب). <b>دلیل:</b> خواستهٔ کاربر این است که «بنر اسلایدر اصلی» همان تصاویر اسلایدر تمام‌عرض بالای سایت باشد؛ fallback تضمین می‌کند صفحه خالی نشود. <b>ریسک:</b> اگر ادمین بنری نسازد، همان ۱۴ تصویر پیش‌فرض نمایش داده می‌شود (بدون تغییر ظاهر).</p>
+
+  <h3>۴-۳) اصلاح آیکون‌ها و تراز ساید‌بار</h3>
+  <p><b>ریشه:</b> قالب از FontAwesome 4.7 استفاده می‌کند (<code>fa</code>)؛ نام‌های <code>fa-house</code>، <code>fa-circle-nodes</code>، <code>fa-layer-group</code>، <code>fa-grip</code>، <code>fa-images</code>، <code>fa-heading</code> مربوط به FA5/6 هستند و خالی نمایش داده می‌شوند. همچنین قاعدهٔ پایهٔ AdminLTE فلش را با <code>right:1rem; top:12px</code>位置 می‌دهد که در RTL روی آیکون (سمت شروع) می‌افتد.</p>
+  <p><b>انتخاب:</b> تغییر نام آیکون‌ها به معادل ۴.۷ (<code>fa-home</code>، <code>fa-circle-o</code>، <code>fa-th-large</code>، <code>fa-th</code>، <code>fa-image</code>، <code>fa-header</code>) و بازنویسی قاعدهٔ فلش در <code>admin-theme.css</code> (لینک به <code>left:1rem</code> = سمت پایان در RTL، وسط‌چین عمودی). <b>دلیل:</b> <code>admin-theme.css</code> آخرین CSS لود‌شده است و تغییرش امن است؛ <code>adminlte.css</code> و قالب‌های frozen دست‌نخورده ماندند (به‌جز آیکون ساید‌بار که کاربر صریحاً خواست).</p>
+
+  <h3>۴-۴) باگ‌های پاک‌سازی فایل (دسته‌بندی/برند)</h3>
+  <p><b>دسته‌بندی (ایجاد):</b> <code>pathToUpload := ...</code> داخل بلوک، متغیر بیرونی را shadow می‌کرد و <code>os.Remove("")</code> بی‌اثر بود → فایل یتیم می‌ماند. اصلاح به <code>=</code>.</p>
+  <p><b>برند (ویرایش):</b> <code>os.Remove(oldImagePath)</code> با نامِ خام (بدون پیشوند <code>Upload.Brands</code>) و بدون شرط → هم مسیر اشتباه بود و هم اگر تصویر جدیدی آپلود نمی‌شد، تصویر فعلی را حذف می‌کرد. اصلاح: فقط وقتی تصویر جدید جایگزین شده، فایل قدیمی با پیشوند صحیح حذف شود.</p>
+</section>
+
+<section>
+  <h2>۵) مراحل انجام کار</h2>
+  <ol>
+    <li>اجرای <code>graphify query "image upload save path banner admin"</code> و یافتن گره‌های مسیر تصویر.</li>
+    <li>خواندن هندلرهای بنر/بنر سایت/دسته‌بندی/برند و توابع مسیر در <code>pkg/util/util.go</code>.</li>
+    <li>بررسی <code>.env</code>، <code>.env.development</code>، <code>config.yml</code> و مانت استاتیک در <code>cmd/serve.go</code>.</li>
+    <li>تأیید عدم‌تطابق مسیر نمایش بنر سایت با پوشهٔ ذخیره.</li>
+    <li>بررسی <code>HomePage</code>/<code>HomePage2</code> و قالب هیرو؛ تأیید اینکه صفحهٔ اصلی همیشه از تصاویر پیش‌فرض استفاده می‌کند.</li>
+    <li>بررسی نسخهٔ FontAwesome در <code>head.html</code> (۴.۷) و نام‌های آیکون نامعتبر.</li>
+    <li>اعمال تغییرات (شامل <code>go build</code> و <code>go vet</code> و <code>go test ./...</code>).</li>
+  </ol>
+  <pre><code>go build ./...   # BUILD_OK
+go vet ./...     # VET_OK
+go test ./...    # all ok (integration skipped without TEST_DATABASE_URL)</code></pre>
+</section>
+
+<section>
+  <h2>۶) تغییرات فایل‌ها</h2>
+  <table>
+    <tr><th>مسیر</th><th>نوع</th><th>خلاصه</th></tr>
+    <tr><td><code>pkg/util/util.go</code></td><td>edit</td><td>اصلاح <code>GetSiteBannerStoragePath()</code> تا fallback محلی به <code>/uploads/media/site-banners/</code> باشد (matching با <code>Upload.site_banners</code>)؛ fallback به بنرهای پروموشن فقط برای S3.</td></tr>
+    <tr><td><code>interfaces/http/handlers/web/handlers.go</code></td><td>edit</td><td>در <code>HomePage</code>، هیرو از site_banners با <code>placement=main</code> استفاده می‌کند و در نبودش به تصاویر پیش‌فرض fallback می‌کند.</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/home_category_handler.go</code></td><td>edit</td><td>لینک مدیریت «اسلایدر اصلی (تصاویر)» به <code>/admins/site-banners?placement=main</code>؛ اصلاح نام آیکون‌ها به FA4.7.</td></tr>
+    <tr><td><code>templates/layouts/sidebar.html</code></td><td>edit</td><td><code>fa-house</code> → <code>fa-home</code> و <code>fa-circle-nodes</code> → <code>fa-circle-o</code> (نمایش آیکون).</td></tr>
+    <tr><td><code>public/dist/css/admin-theme.css</code></td><td>edit</td><td>بازنویسی قاعدهٔ فلش منوهای دارای زیرمنو برای RTL: <code>left:1rem</code>، وسط‌چین عمودی، چرخش درست در حالت menu-open.</td></tr>
+    <tr><td><code>templates/admin/admin_index_home_sections.html</code></td><td>edit</td><td>آیکون تیتر <code>fa-house</code> → <code>fa-home</code>.</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/category_handler.go</code></td><td>edit</td><td>رفع shadowing متغیر <code>pathToUpload</code> در ایجاد دسته‌بندی (پاک‌سازی درست فایل).</td></tr>
+    <tr><td><code>interfaces/http/handlers/admin/brand_handler.go</code></td><td>edit</td><td>حذف فایل قدیمی برند فقط با پیشوند صحیح و فقط وقتی تصویر جدید جایگزین شده است.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>۷) باگ‌ها و مشکلات برخوردشده</h2>
+  <h3>باگ ۱ — مسیر نمایش بنر سایت اشتباه (۴۰۴ تصویر)</h3>
+  <p><b>متن خطا/نشانه:</b> تصویر بنر سایت بعد از ذخیره نمایش داده نمی‌شد (تصویر شکسته/۴۰۴).</p>
+  <p><b>ریشه:</b> <code>GetSiteBannerStoragePath()</code> در حالت محلی (بدون <code>STORAGE_*</code>) به <code>/uploads/media/banners/</code> برمی‌گشت، ولی فایل در <code>public/uploads/media/site-banners/</code> ذخیره شده بود.</p>
+  <p><b>رفع:</b> fallback محلی به <code>/uploads/media/site-banners/</code> تغییر کرد. <b>اعتبارسنجی:</b> با config فعلی، مسیر نمایش با پوشهٔ ذخیره یکسان شد؛ build/vet/test سبز.</p>
+
+  <h3>باگ ۲ — بنر اسلایدر اصلی در صفحهٔ اصلی نمایش داده نمی‌شد</h3>
+  <p><b>ریشه:</b> <code>HomePage</code> همیشه <code>defaultHeroBanners()</code> را می‌گذاشت و site_banners با <code>placement=main</code> را نادیده می‌گرفت.</p>
+  <p><b>رفع:</b> در صورت وجود بنر فعال main، همان‌ها استفاده می‌شوند؛ قالب <code>home2_hero_slider</code> از قبل هم مسیرهای نسبی و <code>/assets/</code> را تفکیک می‌کند.</p>
+
+  <h3>باگ ۳ — آیکون «صفحه اصلی» و چند آیکون دیگر نمایش داده نمی‌شد</h3>
+  <p><b>ریشه:</b> نام‌های FA5/6 در FontAwesome 4.7. <b>رفع:</b> تغییر به نام‌های ۴.۷.</p>
+
+  <h3>باگ ۴ — تراز نبودن منوهای دارای زیرمنو (RTL)</h3>
+  <p><b>ریشه:</b> قاعدهٔ پایه <code>.nav-sidebar .nav-link &gt; p &gt; .right { right:1rem; top:12px }</code> در RTL فلش را روی آیکون می‌انداخت. <b>رفع:</b> لنگرگرفتن به خودِ <code>.nav-link</code> (<code>position:relative</code>) و قرار دادن فلش در <code>left:1rem</code> با <code>top:50%</code>.</p>
+
+  <h3>باگ ۵ و ۶ — پاک‌سازی نادرست فایل در دسته‌بندی/برند</h3>
+  <p>shadowing متغیر و حذف با مسیر خام/بی‌قید. رفع شد.</p>
+</section>
+
+<section>
+  <h2>۸) تست و اعتبارسنجی</h2>
+  <pre><code>$ go build ./...
+BUILD_OK
+
+$ go vet ./...
+VET_OK
+
+$ go test ./...
+ok  shop/interfaces/http/handlers/web
+ok  shop/pkg/util
+ok  shop/infrastructure/repositories/home
+ok  shop/infrastructure/repositories/product
+... (integration tests skip without TEST_DATABASE_URL)</code></pre>
+  <p>تأیید دستی منطق مسیر: <code>Upload.site_banners = public/uploads/media/site-banners/</code> و URL نمایش اکنون <code>/uploads/media/site-banners/</code> است که با مانت <code>/uploads → public/uploads</code> دقیقاً به همان فایل اشاره می‌کند. برای بنر پروموشن و محصولات هم مسیرها از قبل یکسان بودند.</p>
+</section>
+
+<section>
+  <h2>۹) نکات آموزشی</h2>
+  <ul>
+    <li><b>قرارداد مسیر = ذخیره + نمایش:</b> همیشه مسیر ذخیره (config) و پیشوند URL باید با هم هم‌تراز باشند؛ یک fallback اشتباه می‌تواند تصاویر را ۴۰۴ کند.</li>
+    <li><b>FontAwesome 4.7 فقط نام‌های <code>fa-*</code> قدیمی دارد:</b> <code>fa-house</code> وجود ندارد؛ معادلش <code>fa-home</code> است. قبل از استفاده، نام آیکون را با نسخهٔ CSS بررسی کن.</li>
+    <li><b>RTL با CSS لزوماً درست کار نمی‌کند:</b> <code>right/left</code> فیزیکی‌اند؛ قاعدهٔ <code>right:1rem</code> در RTL به سمت شروع (آیکون) می‌رود. برای پایان باید <code>left</code> استفاده شود.</li>
+    <li><b>Go: <code>:=</code> در بلوک داخلی shadow می‌کند:</b> اگر متغیر بیرونی را برای پاک‌سازی (defer/Remove) لازم داری، از <code>=</code> استفاده کن.</li>
+    <li><b>حذف فایل قدیمی را مشروط کن:</b> فقط وقتی واقعاً جایگزین شده حذف کن، نه همیشه؛ وگرنه تصویر فعلی پاک می‌شود.</li>
+    <li><b>صفحهٔ اصلی و /home2 می‌توانند دادهٔ متفاوت داشته باشند:</b> هنگام تغییر یک صفحه، fallback صفحهٔ دیگر را هم در نظر بگیر.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>۱۰) کارهای باقی‌مانده / ریسک‌ها</h2>
+  <ul>
+    <li>بررسی «همهٔ فانکشنالیتی ادمین/کاربر» بسیار گسترده است؛ در این تسک روی مسیر تصویر (بنر/بنر سایت/محصول/برند/دسته) و باگ‌های مرتبط تمرکز شد. پیشنهاد: بازبینی تدریجی ماژول‌های دیگر (سفارش، کوپن، پروفایل) در تسک‌های جدا.</li>
+    <li>در حالت S3 (فعلاً در <code>.env</code> غیرفعال) مسیرها باید با <code>STORAGE_*_PATH</code> تنظیم شوند؛ تست واقعی S3 انجام نشد.</li>
+    <li>قالب‌های frozen عمداً زیاد تغییر نکردند؛ فقط آیکون ساید‌بار و تیتر home-sections (که کاربر صریحاً خواست) تغییر کردند. اگر قرارداد frozen اجازه نمی‌دهد، این دو تغییر را می‌توان به CSS منتقل کرد.</li>
+    <li>تست یکپارچگی DB اجرا نشد (نیاز به <code>TEST_DATABASE_URL</code> و schema migrated).</li>
+  </ul>
+</section>
+
+<footer>گزارش تولیدشده توسط عامل — ۲۰۲۶-۱۲-۰۲</footer>
+
+</div>
+</body>
+</html>

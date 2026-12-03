@@ -32,3 +32,13 @@ func (s *SettingService) SetStoriesEnabled(ctx context.Context, enabled bool) er
 	}
 	return s.repo.Set(ctx, "stories_enabled", val)
 }
+
+// Get returns the raw stored value for key (gorm.ErrRecordNotFound when missing).
+func (s *SettingService) Get(ctx context.Context, key string) (string, error) {
+	return s.repo.Get(ctx, key)
+}
+
+// Set upserts a raw setting value.
+func (s *SettingService) Set(ctx context.Context, key, value string) error {
+	return s.repo.Set(ctx, key, value)
+}

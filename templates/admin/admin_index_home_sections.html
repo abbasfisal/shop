@@ -3,6 +3,41 @@
     {{template "navbar" .}}
     {{template "sidebar" .}}
 
+    <style>
+        /* ===== Home page sketch (wireframe) — scoped with hs- prefix ===== */
+        .hs-sketch{margin:8px 0 26px}
+        .hs-frame{border:1px solid #d7dee9;border-radius:14px;overflow:hidden;background:#eef2f7;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+        .hs-bar{display:flex;align-items:center;gap:8px;background:#0f172a;color:#cbd5e1;padding:9px 14px;font-size:12px}
+        .hs-bar .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+        .hs-bar .dot.r{background:#ff5f57}.hs-bar .dot.y{background:#febc2e}.hs-bar .dot.g{background:#28c840}
+        .hs-bar .url{margin-inline-start:10px;background:#1e293b;border-radius:6px;padding:2px 10px;color:#93a4bd;direction:ltr}
+        .hs-page{background:#f8fafc;padding:16px 14px;display:flex;flex-direction:column;gap:12px;max-height:640px;overflow:auto}
+        .hs-block{position:relative;background:#ffffff;border:1px dashed #c3cddb;border-radius:10px;padding:10px 12px}
+        .hs-block.span-full{margin-inline:-14px;border-radius:0;border-inline:none;background:#f1f5f9}
+        .hs-block[data-kind="header"]{background:#e0e7ff;border-color:#a5b4fc}
+        .hs-block[data-kind="hero"]{background:#dbeafe;border-color:#93c5fd}
+        .hs-block[data-kind="footer"]{background:#e2e8f0;border-color:#94a3b8}
+        .hs-block[data-kind="categories"]{background:#dcfce7;border-color:#86efac}
+        .hs-block[data-kind="amazing"]{background:#fee2e2;border-color:#fca5a5}
+        .hs-block[data-kind="banners"]{background:#fef3c7;border-color:#fcd34d}
+        .hs-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .hs-ic{width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;background:#0f172a;color:#fff;font-size:13px;flex:0 0 auto}
+        .hs-title{font-weight:700;color:#0f172a;font-size:14px}
+        .hs-badge{font-size:11px;padding:1px 9px;border-radius:999px;background:#0f172a;color:#e2e8f0}
+        .hs-note{color:#64748b;font-size:12px;margin-top:4px}
+        .hs-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+        .hs-chip{font-size:11px;background:#0f172a0d;border:1px solid #0f172a1a;color:#334155;border-radius:999px;padding:1px 9px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .hs-manage{position:absolute;left:10px;top:10px;font-size:11px;text-decoration:none;background:#4f46e5;color:#fff;border-radius:7px;padding:3px 10px}
+        .hs-manage:hover{background:#4338ca;color:#fff}
+        .hs-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#475569;margin:2px 0 12px}
+        .hs-legend b{color:#0f172a}
+        .hs-block.hs-drag{cursor:move;transition:box-shadow .15s ease,transform .15s ease}
+        .hs-block.hs-drag:hover{box-shadow:0 6px 16px rgba(15,23,42,.14)}
+        .hs-block.dragging{opacity:.45}
+        .hs-handle{color:#94a3b8;font-size:12px;margin-inline-end:2px}
+        .hs-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+    </style>
+
     <div class="content-wrapper">
         <div class="content-header">
             <div class="container-fluid">
@@ -19,6 +54,46 @@
                 {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
                 <p class="text-muted">نمای کلی بخش‌های صفحه اصلی؛ روی «مدیریت» هر بخش بزنید تا به صفحه مربوطه بروید.</p>
 
+                <form id="hsOrderForm" method="post" action="/admins/home-sections/order">
+                    <input type="hidden" id="hsOrder" name="order" value="">
+                    <div class="hs-sketch">
+                        <div class="hs-legend">
+                            <span><b>اسکچ صفحهٔ اصلی</b> — ترتیب واقعی بخش‌ها؛ بلوک‌های دارای دستگیره را می‌توانید بکشید و جابه‌جا کنید.</span>
+                            <span>رنگ هر بلوک = نوع بخش؛ «مدیریت» = صفحهٔ تنظیمات همان بخش.</span>
+                        </div>
+                        <div class="hs-frame">
+                            <div class="hs-bar">
+                                <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                                <span class="url">فروشگاه / صفحهٔ اصلی</span>
+                            </div>
+                            <div class="hs-page" id="hsPage">
+                                {{range .SKETCH}}
+                                <div class="hs-block span-{{.Span}} {{if .Reorder}}hs-drag{{end}}" data-kind="{{.Kind}}"{{if .Reorder}} draggable="true" data-key="{{.Key}}"{{end}}>
+                                    <div class="hs-head">
+                                        {{if .Reorder}}<span class="hs-handle" title="برای جابه‌جایی بکشید"><i class="fa fa-arrows"></i></span>{{end}}
+                                        <span class="hs-ic"><i class="fa {{.Icon}}"></i></span>
+                                        <span class="hs-title">{{.Title}}</span>
+                                        {{if .Status}}<span class="hs-badge">{{.Status}}</span>{{end}}
+                                    </div>
+                                    {{if .Note}}<div class="hs-note">{{.Note}}</div>{{end}}
+                                    {{if .Items}}
+                                    <div class="hs-items">
+                                        {{range .Items}}<span class="hs-chip">{{.}}</span>{{end}}
+                                    </div>
+                                    {{end}}
+                                    {{if .Manage}}<a class="hs-manage" href="{{.Manage}}"><i class="fa fa-edit ml-1"></i> مدیریت</a>{{end}}
+                                </div>
+                                {{end}}
+                            </div>
+                        </div>
+                        <div class="hs-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fa fa-save ml-1"></i> ذخیره چیدمان</button>
+                            <span class="text-muted small">با کشیدن هر بلوک، ترتیب را عوض کنید؛ سپس «ذخیره چیدمان» را بزنید.</span>
+                        </div>
+                    </div>
+                </form>
+
+                <h2 class="h5 mb-3">فهرست بخش‌ها</h2>
                 <div class="row">
                     {{range .SECTIONS}}
                     <div class="col-12 col-md-6 col-lg-4 mb-3">
@@ -44,6 +119,43 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            var page = document.getElementById('hsPage');
+            var form = document.getElementById('hsOrderForm');
+            var input = document.getElementById('hsOrder');
+            if (!page || !form) return;
+            var dragEl = null;
+
+            page.addEventListener('dragstart', function (e) {
+                var t = e.target.closest ? e.target.closest('.hs-drag') : null;
+                if (!t) return;
+                dragEl = t;
+                t.classList.add('dragging');
+                try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); } catch (_) {}
+            });
+            page.addEventListener('dragend', function () {
+                if (dragEl) { dragEl.classList.remove('dragging'); dragEl = null; }
+            });
+            page.addEventListener('dragover', function (e) {
+                var t = e.target.closest ? e.target.closest('.hs-drag') : null;
+                if (!t || !dragEl || t === dragEl) return;
+                e.preventDefault();
+                var r = t.getBoundingClientRect();
+                var after = (e.clientY - r.top) > (r.height / 2);
+                if (after) { t.parentNode.insertBefore(dragEl, t.nextSibling); }
+                else { t.parentNode.insertBefore(dragEl, t); }
+            });
+
+            form.addEventListener('submit', function () {
+                var keys = [];
+                var nodes = page.querySelectorAll('.hs-drag[data-key]');
+                for (var i = 0; i < nodes.length; i++) { keys.push(nodes[i].getAttribute('data-key')); }
+                input.value = JSON.stringify(keys);
+            });
+        })();
+    </script>
 
     {{template "footer" .}}
 {{end}}

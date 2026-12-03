@@ -439,6 +439,9 @@ type HomeFeed struct {
 	MediaPath      string
 	BannerPath     string
 	SiteBannerPath string
+	// SectionOrder is the admin-configured order of the reorderable middle
+	// blocks (see application/usecases/home/sections.go).
+	SectionOrder []string
 }
 
 // GetHomeFeed loads every block the new home needs. Each block is defensive:
@@ -448,6 +451,7 @@ func (h *HomeService) GetHomeFeed(ctx context.Context) (*HomeFeed, domain_err.Cu
 		Services:  responses.DefaultHomeServices(),
 		MediaPath: util.GetProductStoragePath(),
 	}
+	feed.SectionOrder = h.sectionOrder(ctx)
 
 	products, pErr := h.repo.GetHomeProducts(ctx, 12)
 	if pErr == nil {
