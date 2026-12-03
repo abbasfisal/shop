@@ -11,13 +11,21 @@
         <!-- Content Header (Page header) -->
         <div class="content-header">
             <div class="container-fluid">
-                <div class="row mb-2">
+                <div class="row mb-2 align-items-center">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">{{.TITLE}}</h1>
-                        {{.MESSAGE}}
-                    </div><!-- /.col -->
-                </div><!-- /.row -->
-            </div><!-- /.container-fluid -->
+                        <h1 class="m-0 text-dark">
+                            <i class="fa fa-shopping-bag text-primary ml-2"></i>
+                            {{.TITLE}}
+                            <span class="badge badge-info ml-2" dir="ltr">#{{.Data.OrderNumber}}</span>
+                        </h1>
+                        <br>
+                        {{if .MESSAGE}}<span class="text-success">{{.MESSAGE}}</span>{{end}}
+                    </div>
+                    <div class="col-sm-6 text-right">
+                        <a href="/admins/orders" class="btn btn-secondary"><i class="fa fa-arrow-right ml-1"></i> بازگشت به لیست</a>
+                    </div>
+                </div>
+            </div>
         </div>
         <!-- /.content-header -->
 
@@ -25,205 +33,152 @@
         <div class="content">
             <div class="container-fluid">
                 <div class="row">
-                    <div class="col-lg-12 align-content-center">
-                        <div class="col-lg-8  bg-light p-3  card">
-                            <b>تغییر وضعیت سفارش</b>
-                            <form action="/admins/orders/{{.Data.ID}}/update-status" method="post" class="pt-3">
-                                <select class="form-control" name="status">
-                                    <option value="-1">انتخاب کنید</option>
-                                    <option value="0" {{if eq .Data.OrderStatus 0}}selected{{end}}>در حال پرداخت
-                                    </option>
-                                    <option value="1" {{if eq .Data.OrderStatus 1}}selected{{end}}>پرداخت شده</option>
-                                    <option value="2" {{if eq .Data.OrderStatus 2}}selected{{end}}>لغو شده</option>
-                                    <option value="3" {{if eq .Data.OrderStatus 3}}selected{{end}}>در حال آماده سازی
-                                    </option>
-                                    <option value="4" {{if eq .Data.OrderStatus 4}}selected{{end}}>آماده برای ارسال
-                                    </option>
-                                    <option value="5" {{if eq .Data.OrderStatus 5}}selected{{end}}>ارسال شده</option>
-                                    <option value="6" {{if eq .Data.OrderStatus 6}}selected{{end}}>در مسیر ارسال
-                                    </option>
-                                    <option value="7" {{if eq .Data.OrderStatus 7}}selected{{end}}>تحویل داده شده
-                                    </option>
-                                    <option value="8" {{if eq .Data.OrderStatus 8}}selected{{end}}>مرجوع شده</option>
-                                    <option value="9" {{if eq .Data.OrderStatus 9}}selected{{end}}>تکمیل شده</option>
-                                    <option value="10" {{if eq .Data.OrderStatus 10}}selected{{end}}>اختلاف یا مشکل
-                                    </option>
-                                    <option value="11" {{if eq .Data.OrderStatus 11}}selected{{end}}>نامعلوم</option>
-                                </select>
 
-                                <textarea class="form-control mt-4" name="note" placeholder="یادداشت" cols="30"
-                                          rows="5">{{with .Data.OrderNote}}{{.}}{{end}}</textarea>
-
-                                <input class="btn text-center btn-success" type="submit" value="بروزرسانی">
-
-                            </form>
+                    <!-- change status -->
+                    <div class="col-lg-5 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><b>تغییر وضعیت سفارش</b></div>
+                            <div class="card-body">
+                                <form action="/admins/orders/{{.Data.ID}}/update-status" method="post">
+                                    <div class="form-group">
+                                        <label>وضعیت فعلی: <span class="badge badge-info">{{.Data.OrderStatusText}}</span></label>
+                                        <select class="form-control" name="status">
+                                            <option value="-1">انتخاب کنید</option>
+                                            <option value="0" {{if eq .Data.OrderStatus 0}}selected{{end}}>در حال پرداخت</option>
+                                            <option value="1" {{if eq .Data.OrderStatus 1}}selected{{end}}>پرداخت شده</option>
+                                            <option value="2" {{if eq .Data.OrderStatus 2}}selected{{end}}>لغو شده</option>
+                                            <option value="3" {{if eq .Data.OrderStatus 3}}selected{{end}}>در حال آماده‌سازی</option>
+                                            <option value="4" {{if eq .Data.OrderStatus 4}}selected{{end}}>آماده برای ارسال</option>
+                                            <option value="5" {{if eq .Data.OrderStatus 5}}selected{{end}}>ارسال شده</option>
+                                            <option value="6" {{if eq .Data.OrderStatus 6}}selected{{end}}>در مسیر ارسال</option>
+                                            <option value="7" {{if eq .Data.OrderStatus 7}}selected{{end}}>تحویل داده شده</option>
+                                            <option value="8" {{if eq .Data.OrderStatus 8}}selected{{end}}>مرجوع شده</option>
+                                            <option value="9" {{if eq .Data.OrderStatus 9}}selected{{end}}>تکمیل شده</option>
+                                            <option value="10" {{if eq .Data.OrderStatus 10}}selected{{end}}>اختلاف یا مشکل</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>یادداشت</label>
+                                        <textarea class="form-control" name="note" rows="3" placeholder="یادداشت">{{with .Data.OrderNote}}{{.}}{{end}}</textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-block">بروزرسانی</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
 
-
-                    <div class="col-lg-10">
-                        <hr>
-                        <br>
-                        <b>جزییات پرداخت</b>
-
-                        {{if .Data.Payment}}
-                        <table class="table-info table table-hover">
-                            <tr>
-                                <td>ID</td>
-                                <td>{{.Data.Payment.ID}}</td>
-                            </tr>
-                            <tr>
-                                <td>تاریخ پرداخت</td>
-                                <td>{{.Data.Payment.CreatedAt}}</td>
-                            </tr>
-                            <tr>
-                                <td>Authority</td>
-                                <td>{{.Data.Payment.Authority}}</td>
-                            </tr>
-                            <tr>
-                                <td>توضیحات</td>
-                                <td>{{.Data.Payment.Description}}</td>
-                            </tr>
-                            <tr>
-                                <td>آدرس درگاه پرداخت</td>
-                                <td>{{.Data.Payment.PaymentURL}}</td>
-                            </tr>
-                            <tr>
-                                <td>کد وضعیت</td>
-                                <td>{{.Data.Payment.StatusCode}}</td>
-                            </tr>
-                            <tr>
-                                <td>مبلغ</td>
-                                <td>{{.Data.Payment.Amount}} تومان</td>
-                            </tr>
-
-                            <tr>
-                                <td>RefID شناسه پرداخت</td>
-                                <td>{{.Data.Payment.RefID}}</td>
-                            </tr>
-                            <tr>
-                                <td>وضعیت پرداخت</td>
-                                <td>{{.Data.Payment.Status}}</td>
-                            </tr>
-
-                        </table>
-                        {{end}}
-                        <b>جزییات سفارش دهنده</b>
-                        <table class="table table-info table-hover">
-                            <tr>
-                                <td>نام و نام خانوادگی مشتری</td>
-                                <td>{{.Customer.FirstName}} {{.Customer.LastName}}</td>
-                            </tr>
-                            <tr>
-                                <td>شماره موبایل</td>
-                                <td>{{.Customer.Mobile}}</td>
-                            </tr>
-                            <tr>
-                                <td>آدرس</td>
-                                <td>
-                                    <b>نام تحویل گیرنده:</b>
-                                    {{.Data.Address.ReceiverName}}
-                                    <br>
-                                    <b>موبایل تحویل گیرنده:</b>
-                                    {{.Data.Address.ReceiverMobile}}
-                                    <br>
-                                    <b>آدرس تحویل گیرنده:</b>
-                                    {{.Data.Address.ReceiverAddress}}
-                                    <br>
-                                    <b>کد پستی تحویل گیرنده:</b>
-                                    {{.Data.Address.ReceiverPostalCode}}
-                                    <br>
-                                </td>
-                            </tr>
-                        </table>
-                        <hr>
-                        <b>جزییات سفارش</b>
-                        <table class="table table-info table-hover">
-                            <tr>
-                                <td>ID سفارش</td>
-                                <td>{{.Data.ID}}</td>
-                            </tr>
-                            <tr>
-                                <td>شماره سفارش</td>
-                                <td>{{.Data.OrderNumber}}</td>
-                            </tr>
-                            <tr>
-                                <td>تاریخ ایجاد سفارش</td>
-                                <td>{{.Data.CreatedAt}}</td>
-                            </tr>
-                            <tr>
-                                <td>جمع کل سفارش(بدون در نظرگرفتن تخفیف)</td>
-                                <td>{{.Data.TotalOriginalPrice}}</td>
-                            </tr>
-                            <tr>
-                                <td>جمع اقلام سفارش</td>
-                                <td>{{.Data.TotalSalePrice}}</td>
-                            </tr>
-                            <tr>
-                                <td>هزینه ارسال</td>
-                                <td>{{if .Data.ShippingFree}}رایگان{{else}}{{.Data.ShippingFee}}{{end}}</td>
-                            </tr>
-                            {{if gt .Data.PackagingFee 0}}
-                                <tr>
-                                    <td>هزینه بسته‌بندی</td>
-                                    <td>{{.Data.PackagingFee}}</td>
-                                </tr>
-                            {{end}}
-                            <tr>
-                                <td><b>جمع کل قابل پرداخت</b></td>
-                                <td><b>{{.Data.GrandTotal}}</b></td>
-                            </tr>
-                            <tr>
-                                <td>تخفیف سفارش</td>
-                                <td>
-                                    {{.Data.Discount}}
-                                    {{if .Data.CouponCode}} <span class="badge badge-success" dir="ltr">{{.Data.CouponCode}}</span>{{end}}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>وضعیت سفارش</td>
-                                <td>{{.Data.OrderStatusText}}</td>
-                            </tr>
-                        </table>
-                        <hr>
-
-                        <b>آیتم های سفارش</b>
-                        <table class="table table-info table-hover">
-
-                            {{range .Data.OrderItems.Data}}
-                                <tr>
-                                    <td>نام محصول</td>
-                                    <td>{{.ProductTitle}}</td>
-                                </tr>
-                                <tr>
-                                    <td>شناسه محصول</td>
-                                    <td>{{.ProductSku}}</td>
-                                </tr>
-                                <tr>
-                                    <td>قیمت اصلی محصول</td>
-                                    <td>{{.ProductOriginalPrice}} تومان</td>
-                                </tr>
-                                <tr>
-                                    <td>قیمت فروش محصول</td>
-                                    <td>{{.ProductSalePrice}} تومان</td>
-                                </tr>
-                                <tr>
-                                    <td>تعداد سفارش</td>
-                                    <td>{{.Quantity}} عدد</td>
-                                </tr>
-
-                                {{range .OrderItemAttributes.Data}}
-                                    <tr>
-                                        <td><b>{{.Title}}</b></td>
-                                        <td><b>{{.Value}}</b></td>
-                                    </tr>
-                                {{end}}
-                            {{end}}
-
-
-                        </table>
+                    <!-- summary -->
+                    <div class="col-lg-7 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><b>خلاصهٔ سفارش</b></div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6 mb-3">
+                                        <div class="text-muted small">تاریخ ثبت</div>
+                                        <div class="h5 fanumber">{{jalaliDate .Data.CreatedAt}}</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-muted small">تعداد اقلام</div>
+                                        <div class="h5 fanumber">{{if .Data.OrderItems}}{{len .Data.OrderItems.Data}}{{else}}0{{end}}</div>
+                                    </div>
+                                </div>
+                                <table class="table table-sm mb-0">
+                                    <tr><td>جمع اقلام (بدون تخفیف)</td><td class="text-left fanumber">{{.Data.TotalOriginalPrice}} تومان</td></tr>
+                                    <tr><td>جمع فروش اقلام</td><td class="text-left fanumber">{{.Data.TotalSalePrice}} تومان</td></tr>
+                                    <tr><td>هزینه ارسال</td><td class="text-left fanumber">{{if .Data.ShippingFree}}رایگان{{else}}{{.Data.ShippingFee}} تومان{{end}}</td></tr>
+                                    {{if gt .Data.PackagingFee 0}}<tr><td>هزینه بسته‌بندی</td><td class="text-left fanumber">{{.Data.PackagingFee}} تومان</td></tr>{{end}}
+                                    <tr><td>تخفیف</td><td class="text-left fanumber">{{.Data.Discount}} تومان</td></tr>
+                                    <tr class="table-success"><td><b>جمع کل قابل پرداخت</b></td><td class="text-left fanumber"><b>{{.Data.GrandTotal}} تومان</b></td></tr>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <!-- /.col-md-6 -->
+
+                    <!-- customer + address -->
+                    <div class="col-lg-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><b>مشتری و تحویل‌گیرنده</b></div>
+                            <div class="card-body">
+                                <table class="table table-sm mb-0">
+                                    <tr><td class="text-muted">نام مشتری</td><td>{{if .Customer}}{{.Customer.FirstName}} {{.Customer.LastName}}{{else}}—{{end}}</td></tr>
+                                    <tr><td class="text-muted">موبایل مشتری</td><td dir="ltr" class="fanumber">{{if .Customer}}{{.Customer.Mobile}}{{end}}</td></tr>
+                                    {{if .Data.Address}}
+                                    <tr><td class="text-muted">تحویل‌گیرنده</td><td>{{.Data.Address.ReceiverName}}</td></tr>
+                                    <tr><td class="text-muted">موبایل تحویل‌گیرنده</td><td dir="ltr" class="fanumber">{{.Data.Address.ReceiverMobile}}</td></tr>
+                                    <tr><td class="text-muted">آدرس</td><td>{{.Data.Address.ReceiverAddress}}</td></tr>
+                                    <tr><td class="text-muted">کد پستی</td><td dir="ltr" class="fanumber">{{.Data.Address.ReceiverPostalCode}}</td></tr>
+                                    {{else}}
+                                    <tr><td class="text-muted">آدرس</td><td>—</td></tr>
+                                    {{end}}
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- payment -->
+                    <div class="col-lg-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header"><b>جزییات پرداخت</b></div>
+                            <div class="card-body">
+                                {{if .Data.Payment}}
+                                <table class="table table-sm mb-0">
+                                    <tr><td class="text-muted">مبلغ</td><td dir="ltr" class="fanumber">{{.Data.Payment.Amount}} تومان</td></tr>
+                                    <tr><td class="text-muted">تاریخ پرداخت</td><td class="fanumber">{{jalaliDate .Data.Payment.CreatedAt}}</td></tr>
+                                    <tr><td class="text-muted">کد وضعیت</td><td dir="ltr" class="fanumber">{{.Data.Payment.StatusCode}}</td></tr>
+                                    <tr><td class="text-muted">RefID</td><td dir="ltr">{{.Data.Payment.RefID}}</td></tr>
+                                    <tr><td class="text-muted">Authority</td><td dir="ltr" style="word-break:break-all">{{.Data.Payment.Authority}}</td></tr>
+                                    <tr><td class="text-muted">وضعیت پرداخت</td><td>{{.Data.Payment.PaymentStatusText}}</td></tr>
+                                </table>
+                                {{else}}
+                                <div class="text-center text-muted p-4">پرداختی ثبت نشده است.</div>
+                                {{end}}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- items -->
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header"><b>آیتم‌های سفارش</b></div>
+                            <div class="card-body table-responsive p-0">
+                                <table class="table table-hover text-nowrap mb-0">
+                                    <thead>
+                                    <tr>
+                                        <th>تصویر</th>
+                                        <th>محصول</th>
+                                        <th>SKU</th>
+                                        <th>ویژگی‌ها</th>
+                                        <th>قیمت</th>
+                                        <th>تعداد</th>
+                                        <th>جمع</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {{if .Data.OrderItems}}
+                                        {{range .Data.OrderItems.Data}}
+                                        <tr>
+                                            <td>
+                                                {{if .ProductImage}}<img src="{{.ProductImage}}" width="56" height="56" class="rounded" style="object-fit:cover">{{else}}—{{end}}
+                                            </td>
+                                            <td><b>{{.ProductTitle}}</b></td>
+                                            <td dir="ltr">{{.ProductSku}}</td>
+                                            <td>
+                                                {{range .OrderItemAttributes.Data}}<span class="badge badge-light">{{.Title}}: {{.Value}}</span> {{end}}
+                                            </td>
+                                            <td class="fanumber">{{.ProductSalePrice}} تومان</td>
+                                            <td class="fanumber">{{.Quantity}}</td>
+                                            <td class="fanumber">{{.TotalSalePrice}} تومان</td>
+                                        </tr>
+                                        {{end}}
+                                    {{else}}
+                                        <tr><td colspan="7" class="text-center text-muted p-4">آیتمی وجود ندارد.</td></tr>
+                                    {{end}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
                 <!-- /.row -->
             </div><!-- /.container-fluid -->
@@ -236,4 +191,3 @@
     {{template "footer" .}}
 
 {{end}}
-

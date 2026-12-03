@@ -195,6 +195,11 @@ func SyncReadModel(c context.Context, db *gorm.DB, productID uint) error {
 		if product.Brand != nil {
 			brandTitle = product.Brand.Title
 		}
+		// first product image (relative path) so realtime search can show a thumbnail
+		imagePath := ""
+		if len(product.ProductImages) > 0 && product.ProductImages[0] != nil {
+			imagePath = product.ProductImages[0].Path
+		}
 		util.UpsertInTypesenceAsync(c, util.UpsertTypesenceProduct{
 			ID:          idStr,
 			Title:       product.Title,
@@ -203,6 +208,7 @@ func SyncReadModel(c context.Context, db *gorm.DB, productID uint) error {
 			Description: product.Description,
 			Category:    categoryTitle,
 			Brand:       brandTitle,
+			Image:       imagePath,
 			// Typesense crossed-out base = sale base (admin cost excluded)
 			OriginalPrice: int64(product.SalePrice),
 			SalePrice:     int64(salePrice),

@@ -3,6 +3,7 @@ package responses
 import (
 	"encoding/json"
 	"shop/domain/entities"
+	"shop/pkg/util"
 	"time"
 )
 
@@ -109,6 +110,7 @@ type AdminOrderItem struct {
 	ProductOriginalPrice uint
 	ProductSalePrice     uint
 	ProductSku           string
+	ProductImage         string
 	OrderItemAttributes  OrderItemAttributes
 }
 
@@ -117,6 +119,10 @@ type AdminOrderItems struct {
 }
 
 func ToAdminOrderItem(oItem *entities.OrderItem) *AdminOrderItem {
+	image := ""
+	if oItem.Product.ProductImages != nil && len(oItem.Product.ProductImages) > 0 && oItem.Product.ProductImages[0] != nil {
+		image = util.GetProductStoragePath() + oItem.Product.ProductImages[0].Path
+	}
 	return &AdminOrderItem{
 		CustomerID:         oItem.CustomerID,
 		OrderID:            oItem.OrderID,
@@ -132,6 +138,7 @@ func ToAdminOrderItem(oItem *entities.OrderItem) *AdminOrderItem {
 		ProductOriginalPrice: oItem.OriginalPrice,
 		ProductSalePrice:     oItem.SalePrice,
 		ProductSku:           oItem.Product.Sku,
+		ProductImage:         image,
 
 		OrderItemAttributes: *ToOrderItemAttributes(oItem.Product.VariantAttributeValues),
 	}

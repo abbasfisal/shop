@@ -18,18 +18,26 @@
         window.location.href = "/search?q=" + encodeURIComponent(q);
     }
 
+    // 349000 → «۳۴۹٬۰۰۰ تومان» (Persian digits, grouped).
+    function formatPrice(n) {
+        n = Number(n || 0);
+        if (!n) return "";
+        var s;
+        try {
+            s = n.toLocaleString("fa-IR");
+        } catch (e) {
+            s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
+        }
+        return s + " تومان";
+    }
+
     function setActive(idx) {
         activeIndex = idx;
         if (!resultsList) return;
         var items = resultsList.querySelectorAll("li");
         items.forEach(function (li, i) {
-            if (i === idx) {
-                li.classList.add("active");
-                li.style.backgroundColor = "#f0f0f0";
-            } else {
-                li.classList.remove("active");
-                li.style.backgroundColor = "";
-            }
+            if (i === idx) li.classList.add("active");
+            else li.classList.remove("active");
         });
     }
 
@@ -46,16 +54,45 @@
                 var highlighted = String(result.title).replace(rx, function (m) {
                     return '<span class="highlight_search">' + m + "</span>";
                 });
+
                 var li = document.createElement("li");
+                li.className = "tsr-item";
+
                 var a = document.createElement("a");
                 a.href = result.link;
-                a.innerHTML = highlighted;
+                a.className = "tsr-link";
+
+                var html = "";
+                if (result.image) {
+                    html += '<span class="tsr-thumb"><img src="' + result.image + '" alt="" loading="lazy"></span>';
+                } else {
+                    html += '<span class="tsr-thumb tsr-thumb-empty"><i class="icon-search"></i></span>';
+                }
+
+                html += '<span class="tsr-body">';
+                html += '<span class="tsr-title">' + highlighted + "</span>";
+
+                var prices = "";
+                if (result.discount && result.original_price) {
+                    prices += '<span class="tsr-discount">' + result.discount + "٪</span>";
+                }
+                if (result.price) {
+                    prices += '<span class="tsr-price">' + formatPrice(result.price) + "</span>";
+                }
+                if (result.discount && result.original_price) {
+                    prices += '<span class="tsr-original">' + formatPrice(result.original_price) + "</span>";
+                }
+                if (prices) html += '<span class="tsr-prices">' + prices + "</span>";
+
+                html += "</span>";
+
+                a.innerHTML = html;
                 a.addEventListener("mouseenter", function () { setActive(idx); });
                 li.appendChild(a);
                 resultsList.appendChild(li);
             });
         } else if ((query || "").trim().length > 0) {
-            resultsList.innerHTML = "<li>نتیجه‌ای یافت نشد. برای دیدن همه نتایج اینتر را بزنید.</li>";
+            resultsList.innerHTML = '<li class="tsr-empty">نتیجه‌ای یافت نشد. برای دیدن همه نتایج اینتر را بزنید.</li>';
         }
     }
 

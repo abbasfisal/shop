@@ -43,27 +43,80 @@ func (oRepo *OrderRepository) GetOrders(c *gin.Context) (pagination.Pagination, 
 		Page:  page,
 	}
 
-	var orders []*entities.Order
-	//condition := fmt.Sprintf("customer_id=%d", customer.ID)
-	condition := ""
+	// ---- filters (all optional) ----
+	var conds []string
 	// sidebar: سفارشات امروز → /admins/orders?today=1
 	if c.Query("today") == "1" {
-		condition = "created_at >= CURRENT_DATE"
+		conds = append(conds, "created_at >= CURRENT_DATE")
 	}
+	if v := strings.TrimSpace(c.Query("order_number")); v != "" {
+		conds = append(conds, "order_number = '"+escapeOrderSQL(v)+"'")
+	}
+	if v := strings.TrimSpace(c.Query("status")); v != "" {
+		if n, sErr := strconv.Atoi(v); sErr == nil && n >= 0 {
+			conds = append(conds, "order_status = "+strconv.Itoa(n))
+		}
+	}
+	if v := strings.TrimSpace(c.Query("from")); v != "" {
+		conds = append(conds, "created_at >= '"+escapeOrderSQL(v)+"'")
+	}
+	if v := strings.TrimSpace(c.Query("to")); v != "" {
+		conds = append(conds, "created_at <= '"+escapeOrderSQL(v)+" 23:59:59'")
+	}
+	if q := strings.TrimSpace(c.Query("q")); q != "" {
+		like := "%" + escapeOrderLike(q) + "%"
+		conds = append(conds, "customer_id IN (SELECT id FROM customers WHERE deleted_at IS NULL AND (first_name ILIKE '"+
+			like+"' OR last_name ILIKE '"+like+"' OR mobile ILIKE '"+like+"'))")
+	}
+	condition := strings.Join(conds, " AND ")
 
+	var orders []*entities.Order
 	paginateQuery, exist := pagination.Paginate(c, condition, &orders, &pg, oRepo.db)
 
 	if !exist {
 		return pg, gorm.ErrRecordNotFound
 	}
 
-	//if pErr := paginateQuery(h.db).Preload("OrderItems").Where("customer_id=?", customer.ID).Find(&orders).Error; pErr != nil {
-	if pErr := paginateQuery(oRepo.db).Find(&orders).Error; pErr != nil {
+	if pErr := paginateQuery(oRepo.db).Preload("OrderItems").Find(&orders).Error; pErr != nil {
 		return pg, pErr
 	}
 
 	pg.Rows = responses.ToOrders(orders)
+
+	// enrich rows with the customer name / mobile (orders has no Customer relation)
+	if pageData, ok := pg.Rows.(*responses.Orders); ok && len(pageData.Data) > 0 {
+		ids := make([]uint, 0, len(pageData.Data))
+		for _, o := range pageData.Data {
+			ids = append(ids, o.CustomerID)
+		}
+		var customers []entities.Customer
+		oRepo.db.WithContext(c).Where("id IN ? AND deleted_at IS NULL", ids).Find(&customers)
+		nameByID := make(map[uint]entities.Customer, len(customers))
+		for _, cust := range customers {
+			nameByID[cust.ID] = cust
+		}
+		for i := range pageData.Data {
+			if cust, found := nameByID[pageData.Data[i].CustomerID]; found {
+				pageData.Data[i].CustomerName = strings.TrimSpace(cust.FirstName + " " + cust.LastName)
+				pageData.Data[i].CustomerMobile = cust.Mobile
+			}
+		}
+	}
+
 	return pg, nil
+}
+
+// escapeOrderSQL neutralizes single quotes for the raw condition string.
+func escapeOrderSQL(s string) string {
+	return strings.ReplaceAll(s, "'", "''")
+}
+
+// escapeOrderLike escapes LIKE wildcards so a literal % / _ / \ is matched.
+func escapeOrderLike(s string) string {
+	s = strings.ReplaceAll(s, "\\", "\\\\")
+	s = strings.ReplaceAll(s, "%", "\\%")
+	s = strings.ReplaceAll(s, "_", "\\_")
+	return s
 }
 
 func (oRepo *OrderRepository) FindOrderBy(c *gin.Context, orderID int) (*entities.Order, *entities.Customer, error) {
@@ -102,6 +155,7 @@ func (oRepo *OrderRepository) FindOrderBy(c *gin.Context, orderID int) (*entitie
 			productIDs, inventoryIDs,
 		).
 		Preload("OrderItems.Product.VariantAttributeValues.AttributeValue").
+		Preload("OrderItems.Product.ProductImages").
 		Preload("Payment").
 		First(&order, orderID).Error; err != nil {
 		return nil, nil, err

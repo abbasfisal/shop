@@ -20,6 +20,15 @@ func (a *AdminHandler) IndexOrders(c *gin.Context) {
 		title = "سفارشات امروز"
 	}
 
+	filter := gin.H{
+		"Q":           c.Query("q"),
+		"OrderNumber": c.Query("order_number"),
+		"Status":      c.Query("status"),
+		"From":        c.Query("from"),
+		"To":          c.Query("to"),
+		"Today":       c.Query("today") == "1",
+	}
+
 	orderPaginate, err := a.orderSrv.GetOrderPaginate(c)
 
 	if err != nil {
@@ -29,6 +38,7 @@ func (a *AdminHandler) IndexOrders(c *gin.Context) {
 				"PRIMARY_MESSAGE": "سفارشی موجود نیست",
 				"PAGINATION":      nil,
 				"TODAY":           c.Query("today") == "1",
+				"FILTER":          filter,
 			})
 			return
 		}
@@ -42,6 +52,7 @@ func (a *AdminHandler) IndexOrders(c *gin.Context) {
 		"TITLE":      title,
 		"PAGINATION": orderPaginate,
 		"TODAY":      c.Query("today") == "1",
+		"FILTER":     filter,
 	})
 	return
 }

@@ -17,7 +17,6 @@
                         <br>
                         {{if .PRIMARY_MESSAGE}}<span class="badge-info p-2">{{.PRIMARY_MESSAGE}}</span>{{end}}
                     </div><!-- /.col -->
-
                 </div><!-- /.row -->
             </div><!-- /.container-fluid -->
         </div>
@@ -29,10 +28,63 @@
                 <div class="row">
                     <div class="col-lg-12">
 
-                        <br>
                         {{if .MESSAGE}} <span class="text-info p-5">{{.MESSAGE}}</span> {{end}}
-                        <br>
-                        <br>
+
+                        <!-- Filter bar -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <form method="GET" action="/admins/orders" class="form-row align-items-end">
+                                    <div class="col-md-2 form-group">
+                                        <label>شماره سفارش</label>
+                                        <input type="text" name="order_number" class="form-control" dir="ltr"
+                                               value="{{index .FILTER "OrderNumber"}}" placeholder="مثلاً 1732882">
+                                    </div>
+                                    <div class="col-md-3 form-group">
+                                        <label>مشتری (نام یا موبایل)</label>
+                                        <input type="text" name="q" class="form-control"
+                                               value="{{index .FILTER "Q"}}" placeholder="نام یا شماره موبایل">
+                                    </div>
+                                    <div class="col-md-2 form-group">
+                                        <label>وضعیت</label>
+                                        <select name="status" class="form-control">
+                                            <option value="">همه</option>
+                                            <option value="0" {{if eq (index .FILTER "Status") "0"}}selected{{end}}>در حال پرداخت</option>
+                                            <option value="1" {{if eq (index .FILTER "Status") "1"}}selected{{end}}>پرداخت شده</option>
+                                            <option value="2" {{if eq (index .FILTER "Status") "2"}}selected{{end}}>لغو شده</option>
+                                            <option value="3" {{if eq (index .FILTER "Status") "3"}}selected{{end}}>در حال آماده‌سازی</option>
+                                            <option value="4" {{if eq (index .FILTER "Status") "4"}}selected{{end}}>آماده برای ارسال</option>
+                                            <option value="5" {{if eq (index .FILTER "Status") "5"}}selected{{end}}>ارسال شده</option>
+                                            <option value="6" {{if eq (index .FILTER "Status") "6"}}selected{{end}}>در مسیر ارسال</option>
+                                            <option value="7" {{if eq (index .FILTER "Status") "7"}}selected{{end}}>تحویل داده شده</option>
+                                            <option value="8" {{if eq (index .FILTER "Status") "8"}}selected{{end}}>مرجوع شده</option>
+                                            <option value="9" {{if eq (index .FILTER "Status") "9"}}selected{{end}}>تکمیل شده</option>
+                                            <option value="10" {{if eq (index .FILTER "Status") "10"}}selected{{end}}>اختلاف یا مشکل</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 form-group">
+                                        <label>از تاریخ</label>
+                                        <input type="text" name="from" class="form-control jalali-date" autocomplete="off"
+                                               value="{{index .FILTER "From"}}" placeholder="۱۴۰۳/۰۹/۰۱">
+                                    </div>
+                                    <div class="col-md-2 form-group">
+                                        <label>تا تاریخ</label>
+                                        <input type="text" name="to" class="form-control jalali-date" autocomplete="off"
+                                               value="{{index .FILTER "To"}}" placeholder="۱۴۰۳/۰۹/۳۰">
+                                    </div>
+                                    <div class="col-md-1 form-group">
+                                        <div class="custom-control custom-checkbox mt-4">
+                                            <input type="checkbox" class="custom-control-input" id="todayFilter" name="today" value="1" {{if .FILTER.Today}}checked{{end}}>
+                                            <label class="custom-control-label" for="todayFilter">امروز</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 form-group mt-2">
+                                        <button type="submit" class="btn btn-primary"><i class="fa fa-filter ml-1"></i> اعمال فیلتر</button>
+                                        <a href="/admins/orders" class="btn btn-secondary">پاک کردن</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
                         {{if not .PAGINATION}}
                             <div class="text-center text-muted p-5 bg-white border rounded">
                                 {{if .PRIMARY_MESSAGE}}{{.PRIMARY_MESSAGE}}{{else}}سفارشی موجود نیست{{end}}
@@ -40,51 +92,58 @@
                         {{end}}
                         {{if .PAGINATION}}
                         <div class="card" style="position: relative; left: 0px; top: 0px;">
-                            <div class="card-body">
-                                <table class="table table-hover">
+                            <div class="card-body table-responsive p-0">
+                                <table class="table table-hover text-nowrap mb-0">
                                     <thead>
                                     <tr>
                                         <th>#</th>
                                         <th>شماره سفارش</th>
+                                        <th>مشتری</th>
                                         <th>تاریخ سفارش</th>
-                                        <th>وضعیت سفارش</th>
-                                        <th>مبلغ پرداخت شده</th>
+                                        <th>وضعیت</th>
+                                        <th>تعداد اقلام</th>
+                                        <th>مبلغ قابل پرداخت</th>
                                         <th>عملیات</th>
                                     </tr>
                                     </thead>
-                                    {{range .PAGINATION.Rows.Data}}
+                                    <tbody>
+                                    {{range $i, $o := .PAGINATION.Rows.Data}}
                                         <tr>
-                                            <td>#</td>
-                                            <td>{{.OrderNumber}}</td>
-                                            <td>{{.CreatedAt}}</td>
-                                            <td>{{.OrderStatusText}}</td>
-                                            <td>{{.TotalSalePrice}}</td>
+                                            <td>{{add $i 1}}</td>
+                                            <td dir="ltr"><b>{{$o.OrderNumber}}</b></td>
                                             <td>
-                                                <a href="/admins/orders/{{.OrderID}}/details">مشاهده</a>
+                                                <div class="text-strong">{{if $o.CustomerName}}{{$o.CustomerName}}{{else}}—{{end}}</div>
+                                                <div class="text-muted small fanumber" dir="ltr">{{if $o.CustomerMobile}}{{$o.CustomerMobile}}{{end}}</div>
+                                            </td>
+                                            <td class="fanumber">{{jalaliDate $o.CreatedAt}}</td>
+                                            <td><span class="badge badge-info">{{$o.OrderStatusText}}</span></td>
+                                            <td class="fanumber">{{$o.ItemsCount}}</td>
+                                            <td class="fanumber">{{$o.GrandTotal}} تومان</td>
+                                            <td>
+                                                <a href="/admins/orders/{{$o.OrderID}}/details" class="btn btn-sm btn-outline-primary">مشاهده</a>
                                             </td>
                                         </tr>
                                     {{end}}
+                                    </tbody>
                                 </table>
                             </div>
                             <!-- /.card-body -->
-                            <div class="">
-                                <div class="card-tools">
-                                    <ul class="pagination pagination-sm">
-                                        {{if .PAGINATION.PrevLink}}
-                                            <li class="page-item"><a href="{{.PAGINATION.PrevLink}}" class="page-link">« قبلی</a></li>
-                                        {{end}}
+                            <div class="card-tools p-3">
+                                <ul class="pagination pagination-sm mb-0">
+                                    {{if .PAGINATION.PrevLink}}
+                                        <li class="page-item"><a href="{{.PAGINATION.PrevLink}}" class="page-link">« قبلی</a></li>
+                                    {{end}}
 
-                                        {{range $item:=.PAGINATION.TotalPagesArr}}
-                                            <li class="page-item">
-                                                <a href="{{$.PAGINATION.CurrentLink}}{{.}}"
-                                                   class="page-link {{if eq $item $.PAGINATION.Page}}badge-info{{end}}">{{.}}</a>
-                                            </li>
-                                        {{end}}
-                                        {{if .PAGINATION.NextLink}}
-                                            <li class="page-item"><a href="{{.PAGINATION.NextLink}}" class="page-link">بعدی »</a></li>
-                                        {{end}}
-                                    </ul>
-                                </div>
+                                    {{range $item:=.PAGINATION.TotalPagesArr}}
+                                        <li class="page-item {{if eq $item $.PAGINATION.Page}}active{{end}}">
+                                            <a href="{{$.PAGINATION.CurrentLink}}{{.}}"
+                                               class="page-link">{{.}}</a>
+                                        </li>
+                                    {{end}}
+                                    {{if .PAGINATION.NextLink}}
+                                        <li class="page-item"><a href="{{.PAGINATION.NextLink}}" class="page-link">بعدی »</a></li>
+                                    {{end}}
+                                </ul>
                             </div>
                         </div>
                         {{end}}

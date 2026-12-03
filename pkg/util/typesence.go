@@ -53,6 +53,7 @@ type UpsertTypesenceProduct struct {
 	Description   string
 	Category      string
 	Brand         string
+	Image         string
 	OriginalPrice int64
 	SalePrice     int64
 	Discount      int64
@@ -71,6 +72,7 @@ func UpsertInTypesence(c context.Context, product UpsertTypesenceProduct) {
 		Description   string `json:"description"`
 		Category      string `json:"category"`
 		Brand         string `json:"brand"`
+		Image         string `json:"image"`
 		OriginalPrice int64  `json:"original_price"`
 		SalePrice     int64  `json:"sale_price"`
 		Discount      int64  `json:"discount"`
@@ -85,6 +87,7 @@ func UpsertInTypesence(c context.Context, product UpsertTypesenceProduct) {
 		Description:   product.Description,
 		Category:      product.Category,
 		Brand:         product.Brand,
+		Image:         product.Image,
 		OriginalPrice: product.OriginalPrice,
 		SalePrice:     product.SalePrice,
 		Discount:      product.Discount,

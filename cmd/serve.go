@@ -25,6 +25,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	ptime "github.com/yaa110/go-persian-calendar"
 )
 
 func RunServe() {
@@ -108,6 +109,23 @@ func RunHttpServer(ctx context.Context, dependencies *bootstrap.Dependencies, em
 			default:
 				return ""
 			}
+		},
+		// jalaliDate formats a Gregorian time.Time / *time.Time as a Jalali
+		// (Shamsi) date string, e.g. 1403/09/12.
+		"jalaliDate": func(v interface{}) string {
+			var t time.Time
+			switch x := v.(type) {
+			case time.Time:
+				t = x
+			case *time.Time:
+				if x == nil {
+					return ""
+				}
+				t = *x
+			default:
+				return ""
+			}
+			return ptime.New(t).Format("yyyy/MM/dd")
 		},
 	})
 	setupSessions(r)

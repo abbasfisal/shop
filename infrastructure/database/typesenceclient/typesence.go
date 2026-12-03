@@ -66,6 +66,7 @@ func CreateSchema(client *typesense.Client) error {
 			{Name: "description", Type: "string"},
 			{Name: "category", Type: "string", Facet: facet},
 			{Name: "brand", Type: "string", Facet: facet},
+			{Name: "image", Type: "string"},
 			{Name: "original_price", Type: "int32"},
 			{Name: "sale_price", Type: "int32"},
 			{Name: "discount", Type: "int32"},

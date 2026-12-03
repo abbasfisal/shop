@@ -25,6 +25,11 @@ type Order struct {
 	CreatedAt    time.Time
 	OrderItems   *OrderItems
 	Payment      *Payment
+
+	// enriched for the admin list (not stored on the order row)
+	CustomerName   string
+	CustomerMobile string
+	ItemsCount     int
 }
 
 type Orders struct {
@@ -69,6 +74,7 @@ func ToOrder(o *entities.Order) *Order {
 
 	if o.OrderItems != nil {
 		orderResponse.OrderItems = ToOrderItems(o.OrderItems)
+		orderResponse.ItemsCount = len(o.OrderItems)
 	}
 
 	if o.Payment != nil {
