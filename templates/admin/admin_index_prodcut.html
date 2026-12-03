@@ -33,13 +33,11 @@
                                 <b>فیلترها</b>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-secondary ml-auto filter-collapse-toggle"
-                                        data-toggle="collapse" data-target="#productFilterBody"
-                                        aria-expanded="true" aria-controls="productFilterBody"
-                                        title="باز/بستن پنل فیلترها">
+                                        title="بستن پنل فیلترها">
                                     <i class="fa fa-chevron-up"></i>
                                 </button>
                             </div>
-                            <div class="card-body collapse show" id="productFilterBody">
+                            <div class="card-body" id="productFilterBody">
                                 <form method="GET" action="/admins/products" id="filterForm">
                                     <div class="form-group">
                                         <label>جستجو</label>
@@ -123,6 +121,9 @@
                         <div class="card">
                             <div class="card-header">
                                 <a href="/admins/products/create" class="btn btn-info float-left">محصول جدید</a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary ml-2" id="filterShowBtn" style="display:none">
+                                    <i class="fa fa-filter"></i> فیلترها
+                                </button>
                                 <b>محصولات</b>
                             </div>
                             <div class="card-body table-responsive p-0">
@@ -206,25 +207,29 @@
     <!-- /.content-wrapper -->
 
     <script>
-        // Collapse/expand the filter sidebar; when hidden the results table
-        // takes the full width (col-md-3/9 -> col-md-12).
+        // Collapse/expand the filter sidebar like the navbar pushmenu: when
+        // hidden the whole filter column slides away and the results table
+        // takes the full width; a «فیلترها» button in the results header
+        // brings it back.
         $(function () {
             var $filterCol = $('#filterCol');
             var $resultsCol = $('#resultsCol');
-            var $body = $('#productFilterBody');
+            var $showBtn = $('#filterShowBtn');
 
-            function setWide(wide) {
-                if (wide) {
-                    $filterCol.removeClass('col-md-3').addClass('col-md-12');
-                    $resultsCol.removeClass('col-md-9').addClass('col-md-12');
-                } else {
-                    $filterCol.removeClass('col-md-12').addClass('col-md-3');
+            function showFilter(show) {
+                if (show) {
+                    $filterCol.show();
                     $resultsCol.removeClass('col-md-12').addClass('col-md-9');
+                    $showBtn.hide();
+                } else {
+                    $filterCol.hide();
+                    $resultsCol.removeClass('col-md-9').addClass('col-md-12');
+                    $showBtn.show();
                 }
             }
 
-            $body.on('hidden.bs.collapse', function () { setWide(true); });
-            $body.on('shown.bs.collapse', function () { setWide(false); });
+            $('.filter-collapse-toggle').on('click', function () { showFilter(false); });
+            $showBtn.on('click', function () { showFilter(true); });
         });
     </script>
 

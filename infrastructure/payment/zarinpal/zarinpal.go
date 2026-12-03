@@ -10,6 +10,9 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
+
+	"github.com/google/uuid"
 )
 
 // Zarinpal is the base struct for zarinpal payment
@@ -21,6 +24,11 @@ type Zarinpal struct {
 	Sandbox         bool
 	APIEndpoint     string
 	PaymentEndpoint string
+	// Mock enables a local, offline gateway used in demo/development so the
+	// full order flow can be completed without a real bank. It never makes an
+	// HTTP call: NewPaymentRequest returns a URL that immediately redirects
+	// back to the callback, and PaymentVerification always succeeds.
+	Mock bool
 }
 
 type paymentRequestReqBody struct {
@@ -100,6 +108,17 @@ func NewZarinpal(merchantID string, sandbox bool) (*Zarinpal, error) {
 	}, nil
 }
 
+// NewMock returns an offline gateway for demo/development. The returned
+// payment URL points straight back at the callback (as a fake bank would), and
+// verification always succeeds, so a full order can be placed end-to-end
+// without any network call to Zarinpal.
+func NewMock() *Zarinpal {
+	return &Zarinpal{
+		MerchantID: "mock",
+		Mock:       true,
+	}
+}
+
 // NewPaymentRequest gets a payment url from Zarinpal.
 // amount is in Tomans (not Rials) format.
 // email and mobile are optional.
@@ -111,6 +130,19 @@ func NewZarinpal(merchantID string, sandbox bool) (*Zarinpal, error) {
 // based on their documentation placed in
 // https://github.com/ZarinPal-Lab/Documentation-PaymentGateway/archive/master.zip
 func (zarinpal *Zarinpal) NewPaymentRequest(TomanAmount int, callbackURL, description, email, mobile string) (paymentURL, authority string, statusCode int, err error) {
+	if zarinpal.Mock {
+		authority = "MOCK" + strings.ReplaceAll(uuid.New().String(), "-", "")
+		callback := callbackURL
+		if callback == "" {
+			callback = "/checkout/payment/verify"
+		}
+		sep := "?"
+		if strings.Contains(callback, "?") {
+			sep = "&"
+		}
+		paymentURL = callback + sep + "Authority=" + authority + "&Status=OK"
+		return paymentURL, authority, 100, nil
+	}
 	if TomanAmount < 1 {
 		err = errors.New("amount must be a positive number")
 		return
@@ -156,6 +188,9 @@ func (zarinpal *Zarinpal) NewPaymentRequest(TomanAmount int, callbackURL, descri
 // based on their documentation placed in
 // https://github.com/ZarinPal-Lab/Documentation-PaymentGateway/archive/master.zip
 func (zarinpal *Zarinpal) PaymentVerification(TomanAmount int, authority string) (verified bool, refID string, statusCode int, err error) {
+	if zarinpal.Mock {
+		return true, "MOCKREF" + authority, 100, nil
+	}
 	if TomanAmount <= 0 {
 		err = errors.New("amount must be a positive number")
 		return

@@ -13,7 +13,6 @@ import (
 	"shop/pkg/errors"
 	"shop/pkg/helpers"
 	"shop/pkg/sessions"
-	"shop/pkg/util"
 
 	"github.com/gin-gonic/gin"
 )
@@ -102,12 +101,11 @@ func (p PublicHandler) ShowWishlist(c *gin.Context) {
 	if err.Code != 0 {
 		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
 	}
-	response.CustomerRender(c, http.StatusOK, "wishlist", gin.H{
-		"TITLE":      "علاقه‌مندی‌ها",
-		"PRODUCTS":   products,
-		"ACTIVE":     "wishlist",
-		"MEDIA_PATH": util.GetProductStoragePath(),
-	})
+	data := p.profileShellData(c)
+	data["TITLE"] = "علاقه‌مندی‌ها"
+	data["ACTIVE"] = "wishlist"
+	data["PRODUCTS"] = products
+	response.CustomerRender(c, http.StatusOK, "profile_page", data)
 }
 
 // ---------------- reviews ----------------

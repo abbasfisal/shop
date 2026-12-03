@@ -153,12 +153,6 @@
                                             <button type="submit" class="btn btn-danger">لغو سفارش</button>
                                         </form>
                                     {{end}}
-                                    {{if or (eq .DATA.OrderStatus 7) (eq .DATA.OrderStatus 9)}}
-                                        <form action="/orders/return" method="post" onsubmit="return confirm('درخواست مرجوعی ثبت شود؟')">
-                                            <input type="hidden" name="order_id" value="{{.DATA.ID}}">
-                                            <button type="submit" class="btn btn-warning">درخواست مرجوعی</button>
-                                        </form>
-                                    {{end}}
                                 </div>
                             {{else}}
                                 <div class="col-12">

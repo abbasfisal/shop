@@ -31,7 +31,7 @@ func (p PublicHandler) ShowProfile(c *gin.Context) {
 	}
 	summary = safeSummary(summary)
 
-	response.CustomerRender(c, http.StatusFound, "customer_profile", gin.H{
+	response.CustomerRender(c, http.StatusOK, "profile_page", gin.H{
 		"TITLE":        "مدیریت پروفایل",
 		"ACTIVE":       "profile",
 		"SUMMARY":      summary,
@@ -163,19 +163,21 @@ func (p PublicHandler) ShowProfileAddresses(c *gin.Context) {
 
 // ShowProfileGiftCards renders the gift-card placeholder page (کارت‌های هدیه).
 func (p PublicHandler) ShowProfileGiftCards(c *gin.Context) {
-	response.CustomerRender(c, http.StatusOK, "customer_profile_giftcards", gin.H{
+	response.CustomerRender(c, http.StatusOK, "profile_page", gin.H{
 		"TITLE":        "کارت‌های هدیه",
 		"ACTIVE":       "giftcards",
 		"PROFILE_MENU": summaryMenu(nil),
+		"MEDIA_PATH":   util.GetProductStoragePath(),
 	})
 }
 
 // ShowProfileNotifications renders the notification placeholder page (پیغام‌ها).
 func (p PublicHandler) ShowProfileNotifications(c *gin.Context) {
-	response.CustomerRender(c, http.StatusOK, "customer_profile_notifications", gin.H{
+	response.CustomerRender(c, http.StatusOK, "profile_page", gin.H{
 		"TITLE":        "پیغام‌ها",
 		"ACTIVE":       "notifications",
 		"PROFILE_MENU": summaryMenu(nil),
+		"MEDIA_PATH":   util.GetProductStoragePath(),
 	})
 }
 
@@ -188,7 +190,7 @@ func (p PublicHandler) ShowProfileHistory(c *gin.Context) {
 	}
 	summary, _ := p.accountSrv.ProfileSummary(c, cid)
 
-	response.CustomerRender(c, http.StatusOK, "customer_profile_history", gin.H{
+	response.CustomerRender(c, http.StatusOK, "profile_page", gin.H{
 		"TITLE":        "بازدیدهای اخیر",
 		"ACTIVE":       "history",
 		"RECENT":       summaryRecent(summary),
@@ -199,12 +201,13 @@ func (p PublicHandler) ShowProfileHistory(c *gin.Context) {
 
 func (p PublicHandler) EditProfile(c *gin.Context) {
 	cid, _ := currentCustomerID(c)
-	response.CustomerRender(c, http.StatusFound, "customer_edit_profile",
+	response.CustomerRender(c, http.StatusOK, "profile_page",
 		gin.H{
 			"TITLE":        "ویرایش پروفایل",
 			"ACTIVE":       "edit_profile",
 			"PROFILE_MENU": summaryMenu(nil),
 			"ORDERSTAT":    summaryOrderStats(profileSummaryOrNil(p, c, cid)),
+			"MEDIA_PATH":   util.GetProductStoragePath(),
 		},
 	)
 	return

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/assets/css/video-js.css" />
     <link rel="stylesheet" href="/assets/css/nouislider.min.css" />
     <link rel="stylesheet" href="/assets/css/style.css" />
+    <link rel="stylesheet" href="/assets/css/jalali-datepicker.css" />
     <title>{{.TITLE}}</title>
     {{template "seo_head" .}}
 </head>
@@ -35,6 +36,7 @@
     <script src="/assets/js/theia-sticky-sidebar.min.js"></script>
     <script src="/assets/js/swiper-bundle.min.js"></script>
     <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/jalali-datepicker.js"></script>
     <script src="/assets/shop/js/tseaerch/tsearch.js"></script>
     <script>
         productSlider();
@@ -276,6 +278,178 @@
         <div class="d-flex flex-column align-items-center py-10">
             <img src="/assets/images/empty-gift-card.webp" />
             <span class="text-medium color-gray-400 mt-3">کارت هدیه‌ای برای شما ثبت نشده است.</span>
+        </div>
+    </div>
+
+    {{else if eq .ACTIVE "profile"}}
+    <div class="radius-medium border-lg-gray-200 px-6 pb-6 mb-4 mt-4 mt-lg-0">
+        <div class="d-flex flex-column flex-lg-row">
+            <div class="ps-lg-4 border-b-gray-100 d-flex justify-content-between py-3 align-items-center w-p-lg-50 border-l-lg-gray-100">
+                <div>
+                    <p class="text-medium-2 color-gray-500">نام و نام خانوادگی</p>
+                    <p class="profile-personalInfo-value text-strong-3 color-gray-700">{{if .AUTH.FirstName}}{{.AUTH.FirstName}} {{.AUTH.LastName}}{{else}}{{.AUTH.Mobile}}{{end}}</p>
+                </div>
+                <a href="/profile/edit" class="d-none d-lg-flex"><i class="icon-edit color-gray-700"></i></a>
+                <a href="/profile/edit" class="d-lg-none"><i class="icon-chevronLeft color-gray-400"></i></a>
+            </div>
+            <div class="pe-lg-4 border-b-gray-100 d-flex justify-content-between py-3 align-items-center w-p-lg-50">
+                <div>
+                    <div class="d-flex align-items-center">
+                        <p class="text-medium-2 color-gray-500">شماره موبایل</p>
+                        <div class="radius-u bg-success-100 px-2 text-subtitle-strong me-1 color-white">تایید شده</div>
+                    </div>
+                    <p class="profile-personalInfo-value text-strong-3 color-gray-700 fanumber" dir="ltr">{{.AUTH.Mobile}}</p>
+                </div>
+                <a href="/profile/edit" class="d-none d-lg-flex"><i class="icon-edit color-gray-700"></i></a>
+            </div>
+        </div>
+        <div class="d-flex flex-column flex-lg-row">
+            <div class="ps-lg-4 d-flex border-b-gray-100 justify-content-between py-3 align-items-center w-p-lg-50 border-l-lg-gray-100">
+                <div>
+                    <p class="text-medium-2 color-gray-500">تاریخ تولد</p>
+                    <p class="profile-personalInfo-value text-strong-3 color-gray-700">{{if .AUTH.BirthDate}}{{.AUTH.BirthDate}}{{else}}—{{end}}</p>
+                </div>
+                <a href="/profile/edit" class="d-none d-lg-flex"><i class="icon-edit color-gray-700"></i></a>
+            </div>
+            <div class="pe-lg-4 d-flex justify-content-between py-3 align-items-center w-p-lg-50">
+                <div>
+                    <p class="text-medium-2 color-gray-500">جنسیت</p>
+                    <p class="profile-personalInfo-value text-strong-3 color-gray-700">{{if .AUTH.Gender}}{{.AUTH.Gender}}{{else}}—{{end}}</p>
+                </div>
+                <a href="/profile/edit" class="d-none d-lg-flex"><i class="icon-edit color-gray-700"></i></a>
+            </div>
+        </div>
+    </div>
+
+    {{else if eq .ACTIVE "orders"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-6">
+            <div class="py-3">
+                <p class="h5 color-gray-900">همه سفارش‌ها</p>
+                <div class="title-underline mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+        {{if .PAGINATION}}{{if .PAGINATION.Rows}}
+        <div class="px-5 px-lg-6 pb-5">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="text-medium-2 color-gray-500">
+                            <th>#</th>
+                            <th>شماره سفارش</th>
+                            <th>تاریخ ثبت</th>
+                            <th>مبلغ قابل پرداخت</th>
+                            <th>وضعیت</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range $i, $o := .PAGINATION.Rows.Data}}
+                        <tr class="border-b-gray-100">
+                            <td class="fanumber">{{add $i 1}}</td>
+                            <td dir="ltr" class="fanumber">{{$o.OrderNumber}}</td>
+                            <td class="fanumber">{{dateValue $o.CreatedAt}}</td>
+                            <td class="fanumber">{{$o.GrandTotal}} تومان</td>
+                            <td><span class="badge badge-info">{{$o.OrderStatusText}}</span></td>
+                            <td><a href="/orders/detail/{{$o.OrderNumber}}" class="icon-chevronLeft color-gray-400"></a></td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-center mt-4">
+                {{if .PAGINATION.PrevLink}}<a class="btn btn-light mx-1" href="{{.PAGINATION.PrevLink}}">قبلی</a>{{end}}
+                {{range .PAGINATION.TotalPagesArr}}
+                <a class="btn mx-1 {{if eq . $.PAGINATION.Page}}btn-primary{{else}}btn-light{{end}}" href="{{$.PAGINATION.CurrentLink}}{{.}}">{{.}}</a>
+                {{end}}
+                {{if .PAGINATION.NextLink}}<a class="btn btn-light mx-1" href="{{.PAGINATION.NextLink}}">بعدی</a>{{end}}
+            </div>
+        </div>
+        {{else}}
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/svg/profile/order-empty.svg" />
+            <span class="text-medium color-gray-400 mt-3">سفارشی یافت نشد.</span>
+        </div>
+        {{end}}{{end}}
+    </div>
+
+    {{else if eq .ACTIVE "wishlist"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-6">
+            <div class="py-3">
+                <p class="h5 color-gray-900">علاقه‌مندی‌ها</p>
+                <div class="title-underline mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+        {{if .PRODUCTS}}
+        <div class="px-5 px-lg-6 pb-5 d-flex flex-column gap-3">
+            {{range .PRODUCTS}}
+            <div class="d-flex align-items-center gap-3 border-b-gray-100 pb-3">
+                <a href="/product/{{.Sku}}/{{.Slug}}">
+                    {{if .ProductImages}}{{with index .ProductImages 0}}<img src="{{$.MEDIA_PATH}}{{.Path}}" width="80" height="80" class="radius-medium object-fit-cover" />{{end}}{{end}}
+                </a>
+                <div class="flex-grow-1">
+                    <a href="/product/{{.Sku}}/{{.Slug}}" class="text-strong-2">{{.Title}}</a>
+                    <div class="text-medium color-gray-700 mt-1 fanumber">{{if .SalePrice}}{{.SalePrice}} تومان{{else}}—{{end}}</div>
+                </div>
+                <form action="/wishlist/remove" method="post">
+                    <input type="hidden" name="product_id" value="{{.ID}}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف"><i class="icon-delete"></i></button>
+                </form>
+            </div>
+            {{end}}
+        </div>
+        {{else}}
+        <div class="d-flex flex-column align-items-center py-10">
+            <img src="/assets/images/svg/profile/wish-list.svg" />
+            <span class="text-medium color-gray-400 mt-3">لیست علاقه‌مندی‌های شما خالی است.</span>
+        </div>
+        {{end}}
+    </div>
+
+    {{else if eq .ACTIVE "edit_profile"}}
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-6">
+            <div class="py-3">
+                <p class="h5 color-gray-900">اطلاعات شخصی</p>
+                <div class="title-underline mt-2 bg-primary-700"></div>
+            </div>
+        </div>
+        {{if .MESSAGE}}<div class="alert alert-info mx-5">{{.MESSAGE}}</div>{{end}}
+        <div class="px-5 px-lg-6 pb-5">
+            <form class="d-flex flex-column gap-3" action="/profile/edit" method="post">
+                <div>
+                    <p class="text-medium-2 color-gray-700 mb-2">نام</p>
+                    <input name="first_name" class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4 py-2"
+                           value="{{if .OLDS.first_name}}{{range .OLDS.first_name}}{{.}}{{end}}{{else}}{{.AUTH.FirstName}}{{end}}" placeholder="نام خود را وارد نمایید" />
+                    {{if .ERRORS.firstname}}<span class="text-danger text-medium-2">{{.ERRORS.firstname}}</span>{{end}}
+                </div>
+                <div>
+                    <p class="text-medium-2 color-gray-700 mb-2">نام خانوادگی</p>
+                    <input name="last_name" class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4 py-2"
+                           value="{{if .OLDS.last_name}}{{range .OLDS.last_name}}{{.}}{{end}}{{else}}{{.AUTH.LastName}}{{end}}" placeholder="نام خانوادگی خود را وارد نمایید" />
+                    {{if .ERRORS.lastname}}<span class="text-danger text-medium-2">{{.ERRORS.lastname}}</span>{{end}}
+                </div>
+                <div>
+                    <p class="text-medium-2 color-gray-700 mb-2">شماره موبایل</p>
+                    <input dir="ltr" class="w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4 py-2" value="{{.AUTH.Mobile}}" readonly />
+                </div>
+                <div>
+                    <p class="text-medium-2 color-gray-700 mb-2">تاریخ تولد</p>
+                    <input name="birth_date" dir="ltr" autocomplete="off" class="jalali-date input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4 py-2"
+                           value="{{if .OLDS.birth_date}}{{range .OLDS.birth_date}}{{.}}{{end}}{{else if .AUTH.BirthDate}}{{dateValue .AUTH.BirthDate}}{{end}}" placeholder="۱۳۷۰/۰۱/۰۱" />
+                    <span class="text-medium-2 color-gray-400">تاریخ شمسی را از تقویم انتخاب کنید</span>
+                </div>
+                <div>
+                    <p class="text-medium-2 color-gray-700 mb-2">جنسیت</p>
+                    <select name="gender" class="input-focus-changeborder w-p-100 text-medium-3 border-lg-gray-200 radius-medium px-4 py-2">
+                        <option value="">انتخاب کنید</option>
+                        <option value="male" {{if eq .AUTH.Gender "male"}}selected{{end}}>مرد</option>
+                        <option value="female" {{if eq .AUTH.Gender "female"}}selected{{end}}>زن</option>
+                    </select>
+                </div>
+                <div><button type="submit" class="bg-primary-500 color-white radius-medium px-6 py-3">ذخیره تغییرات</button></div>
+            </form>
         </div>
     </div>
 

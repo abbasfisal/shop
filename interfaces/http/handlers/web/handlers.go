@@ -745,11 +745,11 @@ func (p PublicHandler) ShowOrderList(c *gin.Context) {
 	data["PAGINATION"] = orderPaginations
 	if err != nil || orderPaginations.Rows == nil {
 		data["PAGINATION"] = nil
-		response.CustomerRender(c, http.StatusNotFound, "profile_orders", data)
+		response.CustomerRender(c, http.StatusOK, "profile_page", data)
 		return
 	}
 
-	response.CustomerRender(c, http.StatusFound, "profile_orders", data)
+	response.CustomerRender(c, http.StatusOK, "profile_page", data)
 	return
 }
 

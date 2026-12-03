@@ -18,6 +18,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// newPaymentGateway returns the configured payment gateway. In demo mode
+// (PAYMENT_MOCK=true or ZARINPAL_MERCHANTID=mock) it returns an offline mock so
+// the full order flow completes end-to-end without a real bank.
+func newPaymentGateway() (*zarinpal.Zarinpal, error) {
+	if os.Getenv("PAYMENT_MOCK") == "true" || os.Getenv("ZARINPAL_MERCHANTID") == "mock" {
+		return zarinpal.NewMock(), nil
+	}
+	return zarinpal.NewZarinpal(os.Getenv("ZARINPAL_MERCHANTID"), false)
+}
+
 func (p PublicHandler) Payment(c *gin.Context) {
 	customer, ok := helpers.GetAuthUser(c)
 	if !ok || customer.ID == 0 {
@@ -47,7 +57,7 @@ func (p PublicHandler) Payment(c *gin.Context) {
 	// remember the choice so a retry keeps the same address
 	sessions.Set(c, "selected_address_id", strconv.FormatUint(uint64(address.ID), 10))
 
-	zarin, err := zarinpal.NewZarinpal(os.Getenv("ZARINPAL_MERCHANTID"), false)
+	zarin, err := newPaymentGateway()
 	if err != nil {
 		log.Println("[zarinpal err]:", err)
 		sessions.Set(c, "message", domain_err.InternalServerError)
@@ -100,7 +110,7 @@ func (p PublicHandler) VerifyPayment(c *gin.Context) {
 		return
 	}
 
-	zarin, err := zarinpal.NewZarinpal(os.Getenv("ZARINPAL_MERCHANTID"), false)
+	zarin, err := newPaymentGateway()
 	if err != nil {
 		log.Println("[zarinpal err]:", err)
 		response.CustomerRender(c, http.StatusInternalServerError, "500", gin.H{})

@@ -333,7 +333,7 @@
                         {{range $.FEED.Categories.Data}}
                         <a class="d-flex flex-column align-items-center gap-2" href="/search/{{.Slug}}">
                             <div class="radius-circle overflow-hidden d-flex bg-gray-100" style="width: 96px; height: 96px;">
-                                {{if .Image}}<img loading="lazy" class="w-p-100 object-fit-cover" src="{{.Image}}" />{{else}}<span class="d-flex align-items-center justify-content-center w-p-100 text-strong color-gray-500">{{.Title}}</span>{{end}}
+                                {{if .Image}}<img loading="lazy" class="w-p-100 object-fit-cover" src="/uploads/media/categories/{{.Image}}" />{{else}}<span class="d-flex align-items-center justify-content-center w-p-100 text-strong color-gray-500">{{.Title}}</span>{{end}}
                             </div>
                             <span class="text-strong">{{.Title}}</span>
                         </a>
