@@ -1280,6 +1280,17 @@ func (h *HomeRepository) GetPaginatedOrders(c *gin.Context) (pagination.Paginati
 
 	var orders []*entities.Order
 	condition := fmt.Sprintf("customer_id=%d", customer.ID)
+	// tabs: current (default) / delivered / returned / all
+	switch strings.TrimSpace(c.Query("tab")) {
+	case "delivered":
+		condition += " AND order_status = 7"
+	case "returned":
+		condition += " AND order_status = 8"
+	case "all":
+		// no extra filter
+	default: // "current"
+		condition += " AND order_status NOT IN (2, 7, 8, 9)"
+	}
 
 	paginateQuery, exist := pagination.Paginate(c, condition, &orders, &pg, h.dep.DB)
 
@@ -1287,11 +1298,16 @@ func (h *HomeRepository) GetPaginatedOrders(c *gin.Context) (pagination.Paginati
 		return pg, gorm.ErrRecordNotFound
 	}
 
-	if pErr := paginateQuery(h.dep.DB).Preload("OrderItems").Where("customer_id=?", customer.ID).Find(&orders).Error; pErr != nil {
+	if pErr := paginateQuery(h.dep.DB).
+		Where(condition).
+		Preload("OrderItems").
+		Preload("OrderItems.Product.ProductImages").
+		Where("customer_id=?", customer.ID).
+		Find(&orders).Error; pErr != nil {
 		return pg, pErr
 	}
 
-	pg.Rows = AdminUserResponse.ToOrders(orders)
+	pg.Rows = responses.ToCustomerOrders(orders)
 
 	return pg, nil
 }
@@ -1337,6 +1353,7 @@ func (h *HomeRepository) GetOrder(c *gin.Context, orderNumber string) (*entities
 			productIDs, inventoryIDs,
 		).
 		Preload("OrderItems.Product.VariantAttributeValues.AttributeValue").
+		Preload("OrderItems.Product.ProductImages").
 		Preload("Payment").
 		Where("order_number=? AND customer_id = ?", orderNumber, customer.ID).
 		First(&order).Error; err != nil {

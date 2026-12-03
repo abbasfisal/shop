@@ -743,6 +743,11 @@ func (p PublicHandler) ShowOrderList(c *gin.Context) {
 	data := p.profileShellData(c)
 	data["TITLE"] = "لیست سفارشات"
 	data["PAGINATION"] = orderPaginations
+	tab := strings.TrimSpace(c.Query("tab"))
+	if tab == "" {
+		tab = "current"
+	}
+	data["TAB"] = tab
 	if err != nil || orderPaginations.Rows == nil {
 		data["PAGINATION"] = nil
 		response.CustomerRender(c, http.StatusOK, "profile_page", data)
@@ -766,8 +771,9 @@ func (p PublicHandler) ShowOrderDetails(c *gin.Context) {
 
 	data := p.profileShellData(c)
 	data["TITLE"] = "جزییات سفارش"
+	data["ACTIVE"] = "order_detail"
 	data["DATA"] = order
-	response.CustomerRender(c, http.StatusFound, "customer_order_details", data)
+	response.CustomerRender(c, http.StatusOK, "profile_page", data)
 	return
 }
 

@@ -77,7 +77,7 @@ func (oRepo *OrderRepository) GetOrders(c *gin.Context) (pagination.Pagination, 
 		return pg, gorm.ErrRecordNotFound
 	}
 
-	if pErr := paginateQuery(oRepo.db).Preload("OrderItems").Find(&orders).Error; pErr != nil {
+	if pErr := paginateQuery(oRepo.db).Where(condition).Preload("OrderItems").Find(&orders).Error; pErr != nil {
 		return pg, pErr
 	}
 

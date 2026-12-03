@@ -118,6 +118,7 @@ type CustomerOrderItem struct {
 	ProductSalePrice     uint
 	ProductSku           string
 	ProductSlug          string
+	ProductImage         string
 	OrderItemAttributes  *OrderItemAttributes
 }
 
@@ -126,6 +127,10 @@ type CustomerOrderItems struct {
 }
 
 func ToCustomerOrderItem(oItem *entities.OrderItem) *CustomerOrderItem {
+	image := ""
+	if oItem.Product.ProductImages != nil && len(oItem.Product.ProductImages) > 0 && oItem.Product.ProductImages[0] != nil {
+		image = util.GetProductStoragePath() + oItem.Product.ProductImages[0].Path
+	}
 	return &CustomerOrderItem{
 		CustomerID:         oItem.CustomerID,
 		OrderID:            oItem.OrderID,
@@ -142,6 +147,7 @@ func ToCustomerOrderItem(oItem *entities.OrderItem) *CustomerOrderItem {
 		ProductSalePrice:     oItem.SalePrice,
 		ProductSku:           oItem.Product.Sku,
 		ProductSlug:          oItem.Product.Slug,
+		ProductImage:         image,
 
 		OrderItemAttributes: ToOrderItemAttributes(oItem.Product.VariantAttributeValues),
 	}

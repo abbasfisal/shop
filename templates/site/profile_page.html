@@ -41,6 +41,14 @@
     <script>
         productSlider();
         $('.theiaStickySidebar').theiaStickySidebar({ additionalMarginTop: 110 });
+
+        // make the whole order card clickable to open its details
+        document.addEventListener('click', function (e) {
+            var card = e.target.closest ? e.target.closest('.order-card-link') : null;
+            if (!card) return;
+            if (e.target.closest('a, button')) return; // let the «مشاهده جزئیات» button/link work on its own
+            window.location.href = card.getAttribute('data-href');
+        });
     </script>
 </body>
 
@@ -325,39 +333,83 @@
     <div class="radius-medium border-lg-gray-200 mb-4">
         <div class="d-flex justify-content-between py-lg-4 px-5 px-lg-6">
             <div class="py-3">
-                <p class="h5 color-gray-900">همه سفارش‌ها</p>
+                <p class="h5 color-gray-900">سفارش‌های من</p>
                 <div class="title-underline mt-2 bg-primary-700"></div>
             </div>
         </div>
+
+        {{if .ORDERSTAT}}
+        <div class="d-flex my-4 px-4 px-lg-6">
+            {{range $i, $st := .ORDERSTAT.Data}}
+            <div class="d-flex flex-column align-items-center flex-grow-1 {{if $i}}border-r-gray-100{{end}}">
+                <div class="profile-orderStatus-img position-relative">
+                    <img width="60" src="{{$st.Icon}}" />
+                    <span class="profile-orderStatus-Countbadge text-subtitle-strong color-gray-700 radius-small d-flex justify-content-center position-absolute start-0 bottom-0 fanumber">{{$st.Count}}</span>
+                </div>
+                <span class="text-strong">{{$st.Title}}</span>
+            </div>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div class="px-4 px-lg-6 pb-4">
+            <div class="tablist d-flex border-b-gray-200">
+                <a href="/orders?tab=current" class="tabs-item flex-grow-1 flex-lg-grow-0 d-flex align-items-center position-relative px-4 py-2 {{if eq .TAB "current"}}active{{end}}">
+                    <span class="color-gray-500 text-medium-3">جاری</span>
+                    <div class="tabs-item-border-b position-absolute bottom-0 bg-primary-500"></div>
+                </a>
+                <a href="/orders?tab=delivered" class="tabs-item flex-grow-1 flex-lg-grow-0 d-flex align-items-center position-relative px-4 py-2 {{if eq .TAB "delivered"}}active{{end}}">
+                    <span class="color-gray-500 text-medium-3">تحویل شده</span>
+                    <div class="tabs-item-border-b position-absolute bottom-0 bg-primary-500"></div>
+                </a>
+                <a href="/orders?tab=returned" class="tabs-item flex-grow-1 flex-lg-grow-0 d-flex align-items-center position-relative px-4 py-2 {{if eq .TAB "returned"}}active{{end}}">
+                    <span class="color-gray-500 text-medium-3">مرجوع شده</span>
+                    <div class="tabs-item-border-b position-absolute bottom-0 bg-primary-500"></div>
+                </a>
+                <a href="/orders?tab=all" class="tabs-item flex-grow-1 flex-lg-grow-0 d-flex align-items-center position-relative px-4 py-2 {{if eq .TAB "all"}}active{{end}}">
+                    <span class="color-gray-500 text-medium-3">همه</span>
+                    <div class="tabs-item-border-b position-absolute bottom-0 bg-primary-500"></div>
+                </a>
+            </div>
+        </div>
+
         {{if .PAGINATION}}{{if .PAGINATION.Rows}}
         <div class="px-5 px-lg-6 pb-5">
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr class="text-medium-2 color-gray-500">
-                            <th>#</th>
-                            <th>شماره سفارش</th>
-                            <th>تاریخ ثبت</th>
-                            <th>مبلغ قابل پرداخت</th>
-                            <th>وضعیت</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {{range $i, $o := .PAGINATION.Rows.Data}}
-                        <tr class="border-b-gray-100">
-                            <td class="fanumber">{{add $i 1}}</td>
-                            <td dir="ltr" class="fanumber">{{$o.OrderNumber}}</td>
-                            <td class="fanumber">{{dateValue $o.CreatedAt}}</td>
-                            <td class="fanumber">{{$o.GrandTotal}} تومان</td>
-                            <td><span class="badge badge-info">{{$o.OrderStatusText}}</span></td>
-                            <td><a href="/orders/detail/{{$o.OrderNumber}}" class="icon-chevronLeft color-gray-400"></a></td>
-                        </tr>
+            {{range .PAGINATION.Rows.Data}}
+            <div class="border-lg-gray-200 radius-medium p-3 p-lg-4 mb-3 order-card-link" data-href="/orders/detail/{{.OrderNumber}}" style="cursor:pointer">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="text-strong-2">سفارش <span dir="ltr" class="fanumber">{{.OrderNumber}}</span></span>
+                    <span class="badge badge-info">{{.OrderStatusText}}</span>
+                    <span class="text-medium-2 color-gray-400 ms-auto fanumber">{{jalaliDate .CreatedAt}}</span>
+                </div>
+                {{if .OrderItems}}
+                <div class="d-flex align-items-center gap-2 mt-3 overflow-auto">
+                    {{range $i, $it := .OrderItems.Data}}
+                        {{if lt $i 5}}
+                        <div class="radius-medium bg-gray-100 d-flex align-items-center justify-content-center" style="width:64px;height:64px;flex:0 0 auto">
+                            {{if $it.ProductImage}}<img src="{{$it.ProductImage}}" class="w-p-100 h-p-100 radius-medium" style="object-fit:cover">{{else}}<i class="icon-search color-gray-400"></i>{{end}}
+                        </div>
                         {{end}}
-                    </tbody>
-                </table>
+                    {{end}}
+                    <div class="d-flex flex-column justify-content-center ms-2">
+                        <span class="text-medium-2 color-gray-500">{{len .OrderItems.Data}} کالا</span>
+                        <span class="text-medium color-gray-700">{{with index .OrderItems.Data 0}}{{.ProductTitle}}{{end}}</span>
+                    </div>
+                </div>
+                {{end}}
+                <div class="d-flex align-items-center justify-content-between mt-3 pt-3 border-t-gray-100">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-medium-2 color-gray-500">مبلغ قابل پرداخت</span>
+                        <span class="text-strong-2 fanumber currency">{{.PrettyGrandTotal}}</span>
+                        <i class="icon-toman icon-fs-small"></i>
+                    </div>
+                    <a href="/orders/detail/{{.OrderNumber}}" class="btn btn-primary btn-sm radius-medium">
+                        مشاهده جزئیات <i class="icon-chevronLeft icon-fs-medium ms-1"></i>
+                    </a>
+                </div>
             </div>
-            <div class="d-flex justify-content-center mt-4">
+            {{end}}
+            <div class="d-flex justify-content-center mt-2">
                 {{if .PAGINATION.PrevLink}}<a class="btn btn-light mx-1" href="{{.PAGINATION.PrevLink}}">قبلی</a>{{end}}
                 {{range .PAGINATION.TotalPagesArr}}
                 <a class="btn mx-1 {{if eq . $.PAGINATION.Page}}btn-primary{{else}}btn-light{{end}}" href="{{$.PAGINATION.CurrentLink}}{{.}}">{{.}}</a>
@@ -368,7 +420,7 @@
         {{else}}
         <div class="d-flex flex-column align-items-center py-10">
             <img src="/assets/images/svg/profile/order-empty.svg" />
-            <span class="text-medium color-gray-400 mt-3">سفارشی یافت نشد.</span>
+            <span class="text-medium color-gray-400 mt-3">سفارشی در این بخش یافت نشد.</span>
         </div>
         {{end}}{{end}}
     </div>
@@ -450,6 +502,98 @@
                 </div>
                 <div><button type="submit" class="bg-primary-500 color-white radius-medium px-6 py-3">ذخیره تغییرات</button></div>
             </form>
+        </div>
+    </div>
+
+    {{else if eq .ACTIVE "order_detail"}}
+    <div class="mb-3">
+        <a href="/orders" class="btn btn-light radius-medium d-inline-flex align-items-center">
+            <i class="icon-arrowRight icon-fs-medium me-1"></i> بازگشت به لیست سفارش‌ها
+        </a>
+    </div>
+    <div class="radius-medium border-lg-gray-200 mb-4">
+        <div class="py-4 px-3 px-lg-6 d-flex align-items-center border-b-gray-200">
+            <i class="icon-arrowRight"></i>
+            <span class="h5 color-gray-900 me-2">جزئیات سفارش</span>
+            <span class="badge badge-info ms-2">{{.DATA.OrderStatusText}}</span>
+        </div>
+
+        <div class="border-b-gray-200 py-4 px-5 px-lg-6 my-2 my-lg-0">
+            <div class="d-flex align-items-center gap-2 gap-lg-3 flex-column flex-lg-row pb-4 border-b-gray-100">
+                <div class="d-flex justify-content-between w-p-100 w-p-lg-auto gap-2">
+                    <span class="text-medium-2 color-gray-500">کد پیگیری سفارش</span>
+                    <span class="fanumber text-strong-2 color-gray-800" dir="ltr">{{.DATA.OrderNumber}}</span>
+                </div>
+                <i class="icon-dotFill icon-fs-small d-none d-lg-flex color-gray-200"></i>
+                <div class="d-flex justify-content-between w-p-100 w-p-lg-auto gap-2">
+                    <span class="text-medium-2 color-gray-500">تاریخ ثبت سفارش</span>
+                    <span class="fanumber text-strong-2 color-gray-800">{{jalaliDate .DATA.CreatedAt}}</span>
+                </div>
+            </div>
+
+            {{if .DATA.Address}}
+            <div class="d-flex align-items-center gap-2 gap-lg-3 flex-column flex-lg-row pt-4 pb-2">
+                <div class="d-flex justify-content-between w-p-100 w-p-lg-auto gap-2">
+                    <span class="text-medium-2 color-gray-500">تحویل گیرنده</span>
+                    <span class="text-strong-2 color-gray-800">{{.DATA.Address.ReceiverName}}</span>
+                </div>
+                <i class="icon-dotFill icon-fs-small d-none d-lg-flex color-gray-200"></i>
+                <div class="d-flex justify-content-between w-p-100 w-p-lg-auto gap-2">
+                    <span class="text-medium-2 color-gray-500">شماره موبایل</span>
+                    <span class="fanumber text-strong-2 color-gray-800" dir="ltr">{{.DATA.Address.ReceiverMobile}}</span>
+                </div>
+            </div>
+            <div class="d-flex gap-1 gap-lg-3 flex-column flex-lg-row">
+                <span class="text-medium-2 color-gray-500">آدرس</span>
+                <span class="text-strong-2 color-gray-800">{{.DATA.Address.ReceiverAddress}}</span>
+                <span class="text-medium-2 color-gray-500 ms-lg-3">کد پستی</span>
+                <span class="fanumber text-strong-2 color-gray-800" dir="ltr">{{.DATA.Address.ReceiverPostalCode}}</span>
+            </div>
+            {{end}}
+        </div>
+
+        <div class="px-5 py-4 px-lg-6 border-b-gray-200">
+            <div class="d-flex align-items-center gap-2 gap-lg-3 flex-column flex-lg-row">
+                <div class="d-flex justify-content-between align-items-center w-p-100 w-p-lg-auto gap-2">
+                    <span class="text-medium-2 color-gray-500">مبلغ قابل پرداخت</span>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-strong-2 color-gray-800 fanumber currency">{{.DATA.PrettyGrandTotal}}</span>
+                        <i class="icon-toman icon-fs-small"></i>
+                    </div>
+                </div>
+                <i class="icon-dotFill icon-fs-small d-none d-lg-flex color-gray-200"></i>
+                <div class="d-flex justify-content-between align-items-center w-p-100 w-p-lg-auto gap-2">
+                    <span class="text-medium-2 color-gray-500">تخفیف</span>
+                    <span class="text-strong-2 color-gray-800 fanumber currency">{{.DATA.Discount}}</span>
+                </div>
+                <i class="icon-dotFill icon-fs-small d-none d-lg-flex color-gray-200"></i>
+                <span class="text-strong-2 color-gray-600 d-none d-lg-flex">پرداخت اینترنتی</span>
+            </div>
+        </div>
+
+        <div class="p-lg-4">
+            {{if .DATA.OrderItems}}
+            {{range .DATA.OrderItems.Data}}
+            <div class="d-flex align-items-center gap-3 border-b-gray-100 py-3">
+                <div class="radius-medium bg-gray-100 d-flex align-items-center justify-content-center" style="width:56px;height:56px;flex:0 0 auto">
+                    {{if .ProductImage}}<img src="{{.ProductImage}}" class="w-p-100 h-p-100 radius-medium" style="object-fit:cover">{{else}}<i class="icon-search color-gray-400"></i>{{end}}
+                </div>
+                <div class="flex-grow-1">
+                    <a href="/product/{{.ProductSku}}/{{.ProductSlug}}" class="text-strong-2">{{.ProductTitle}}</a>
+                    <div class="text-medium-2 color-gray-400 fanumber mt-1">{{.Quantity}} عدد × {{.ProductSalePrice}} تومان</div>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <span class="text-strong-2 fanumber currency">{{.TotalSalePrice}}</span>
+                    <i class="icon-toman icon-fs-small"></i>
+                </div>
+            </div>
+            {{end}}
+            {{else}}
+            <div class="d-flex flex-column align-items-center py-10">
+                <img src="/assets/images/svg/profile/order-empty.svg" />
+                <span class="text-medium color-gray-400 mt-3">آیتمی وجود ندارد.</span>
+            </div>
+            {{end}}
         </div>
     </div>
 
