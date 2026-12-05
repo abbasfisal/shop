@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"shop/domain/entities"
+	"shop/pkg/util"
 )
 
 // FeeRate is the admin view of one tariff row.
@@ -43,12 +44,12 @@ func ToFeeRate(r *entities.FeeRate, nowIsActive bool) *FeeRate {
 	}
 	schedule := "بدون محدودیت"
 	switch {
-	case startsAt != "" && endsAt != "":
-		schedule = startsAt + " تا " + endsAt
-	case startsAt != "":
-		schedule = "از " + startsAt
-	case endsAt != "":
-		schedule = "تا " + endsAt
+	case r.StartsAt != nil && r.EndsAt != nil:
+		schedule = util.FormatJalali(*r.StartsAt) + " تا " + util.FormatJalali(*r.EndsAt)
+	case r.StartsAt != nil:
+		schedule = "از " + util.FormatJalali(*r.StartsAt)
+	case r.EndsAt != nil:
+		schedule = "تا " + util.FormatJalali(*r.EndsAt)
 	}
 
 	threshold := uint(0)

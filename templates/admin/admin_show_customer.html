@@ -49,7 +49,7 @@
                             <span class="info-box-icon"><i class="ion ion-clock"></i></span>
                             <div class="info-box-content">
                                 <span class="info-box-text">آخرین خرید</span>
-                                <span class="info-box-number" style="font-size:15px">{{if .STATS.LastOrderAt}}{{dateValue .STATS.LastOrderAt}}{{else}}—{{end}}</span>
+                                <span class="info-box-number" style="font-size:15px">{{if .STATS.LastOrderAt}}{{jalaliDate .STATS.LastOrderAt}}{{else}}—{{end}}</span>
                             </div>
                         </div>
                     </div>
@@ -128,7 +128,7 @@
                                                     {{else}}<span class="badge badge-dark">تکمیل/مرجوع</span>
                                                     {{end}}
                                                 </td>
-                                                <td class="text-muted small">{{dateValue .CreatedAt}}</td>
+                                                <td class="text-muted small">{{jalaliDate .CreatedAt}}</td>
                                                 <td><a href="/admins/orders/{{.ID}}/details" class="btn btn-sm btn-outline-primary">جزئیات</a></td>
                                             </tr>
                                         {{end}}

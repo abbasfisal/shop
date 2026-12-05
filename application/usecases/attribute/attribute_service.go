@@ -28,6 +28,7 @@ func (as AttributeService) Create(ctx context.Context, req *requests.CreateAttri
 
 	attr := entities.Attribute{
 		Title:     req.Title,
+		Code:      req.NormalizedCode(),
 		InputType: req.NormalizedInputType(),
 	}
 

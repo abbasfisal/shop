@@ -57,9 +57,9 @@
                                             {{if .Scopes}}<small class="text-muted d-block">{{len .Scopes}} مورد</small>{{end}}
                                         </td>
                                         <td class="small text-muted">
-                                            {{if .StartsAt}}{{dateValue .StartsAt}}{{else}}—{{end}}
+                                            {{if .StartsAt}}{{jalaliDate .StartsAt}}{{else}}—{{end}}
                                             تا
-                                            {{if .EndsAt}}{{dateValue .EndsAt}}{{else}}—{{end}}
+                                            {{if .EndsAt}}{{jalaliDate .EndsAt}}{{else}}—{{end}}
                                         </td>
                                         <td>
                                             {{if .Active}}<span class="badge badge-success">فعال</span>

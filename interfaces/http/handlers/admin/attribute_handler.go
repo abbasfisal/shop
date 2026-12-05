@@ -211,8 +211,10 @@ func (a *AdminHandler) UpdateAttribute(c *gin.Context) {
 	}
 
 	//don't need to update
+	codeChanged := req.NormalizedCode() != "" && req.NormalizedCode() != oldAttribute.Code
 	if oldAttribute.Title == strings.TrimSpace(req.Title) &&
-		oldAttribute.InputType == req.NormalizedInputType() {
+		oldAttribute.InputType == req.NormalizedInputType() &&
+		!codeChanged {
 		sessions.Set(c, "message", custom_messages.AttributeUpdatedSuccessfully)
 		c.Redirect(http.StatusFound, "/admins/attributes")
 		return

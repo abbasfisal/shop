@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"shop/domain/entities"
+	"shop/pkg/util"
 )
 
 // Story is the admin/storefront view of one «استوری» row.
@@ -51,12 +52,12 @@ func ToStory(s *entities.Story, nowIsActive bool) *Story {
 	}
 	schedule := "بدون محدودیت"
 	switch {
-	case startsAt != "" && endsAt != "":
-		schedule = startsAt + " تا " + endsAt
-	case startsAt != "":
-		schedule = "از " + startsAt
-	case endsAt != "":
-		schedule = "تا " + endsAt
+	case s.StartsAt != nil && s.EndsAt != nil:
+		schedule = util.FormatJalali(*s.StartsAt) + " تا " + util.FormatJalali(*s.EndsAt)
+	case s.StartsAt != nil:
+		schedule = "از " + util.FormatJalali(*s.StartsAt)
+	case s.EndsAt != nil:
+		schedule = "تا " + util.FormatJalali(*s.EndsAt)
 	}
 
 	products := make([]HomeProduct, 0, len(s.Products))

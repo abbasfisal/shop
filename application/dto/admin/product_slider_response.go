@@ -2,6 +2,7 @@ package responses
 
 import (
 	"shop/domain/entities"
+	"shop/pkg/util"
 )
 
 // SliderPosition is a labelled homepage slot for the admin forms.
@@ -110,12 +111,12 @@ func ToSlider(s *entities.ProductSlider) *ProductSlider {
 	}
 	schedule := "بدون محدودیت"
 	switch {
-	case startsAt != "" && endsAt != "":
-		schedule = startsAt + " تا " + endsAt
-	case startsAt != "":
-		schedule = "از " + startsAt
-	case endsAt != "":
-		schedule = "تا " + endsAt
+	case s.StartsAt != nil && s.EndsAt != nil:
+		schedule = util.FormatJalali(*s.StartsAt) + " تا " + util.FormatJalali(*s.EndsAt)
+	case s.StartsAt != nil:
+		schedule = "از " + util.FormatJalali(*s.StartsAt)
+	case s.EndsAt != nil:
+		schedule = "تا " + util.FormatJalali(*s.EndsAt)
 	}
 
 	statusText := "پیش‌نویس"

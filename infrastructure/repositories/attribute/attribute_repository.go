@@ -64,10 +64,17 @@ func (ar *AttributeRepository) Update(c *gin.Context, attributeID int, req *requ
 		return err
 	}
 
-	return ar.db.Model(&att).Updates(map[string]interface{}{
+	updates := map[string]interface{}{
 		"title":      strings.TrimSpace(req.Title),
 		"input_type": req.NormalizedInputType(),
-	}).Error
+	}
+	// code is a stable, unique key — only overwrite it when the admin
+	// actually posted a non-empty value (blank keeps the existing code).
+	if code := req.NormalizedCode(); code != "" {
+		updates["code"] = code
+	}
+
+	return ar.db.Model(&att).Updates(updates).Error
 }
 
 // AdminPaginate returns a paginated, searchable/filterable page of attributes

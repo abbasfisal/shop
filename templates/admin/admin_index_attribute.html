@@ -234,7 +234,7 @@
                                                     </a>
                                                 {{end}}
                                                 <button type="button" class="btn btn-xs btn-outline-primary"
-                                                        data-id="{{.ID}}" data-title="{{.Title}}" data-input-type="{{.InputType}}"
+                                                        data-id="{{.ID}}" data-title="{{.Title}}" data-code="{{.Code}}" data-input-type="{{.InputType}}"
                                                         onclick="openEditAttr(this)" title="ویرایش">
                                                     <i class="fa fa-edit"></i>
                                                 </button>
@@ -299,6 +299,14 @@
                             <input type="text" name="title" class="form-control"
                                    value="{{range .OLDS.title}}{{.}}{{end}}">
                             <div class="text-danger small mt-1">{{.ERRORS.title}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>کد (اختیاری)</label>
+                            <input type="text" name="code" dir="ltr" class="form-control"
+                                   placeholder="color"
+                                   value="{{range .OLDS.code}}{{.}}{{end}}">
+                            <small class="text-muted">کلید یکتا و انگلیسی؛ اگر خالی بماند خودکار <code>attr_&lt;id&gt;</code> ساخته می‌شود</small>
+                            <div class="text-danger small mt-1">{{.ERRORS.code}}</div>
                         </div>
                         <div class="form-group mb-0">
                             <label>نوع ورودی</label>
@@ -388,6 +396,14 @@
                             <input type="text" name="title" id="editAttrTitle" class="form-control"
                                    value="{{range .OLDS.title}}{{.}}{{end}}">
                             <div class="text-danger small mt-1">{{.ERRORS.title}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>کد (اختیاری)</label>
+                            <input type="text" name="code" id="editAttrCode" dir="ltr" class="form-control"
+                                   placeholder="color"
+                                   value="{{range .OLDS.code}}{{.}}{{end}}">
+                            <small class="text-muted">کلید یکتا و انگلیسی؛ خالی = حفظ کد فعلی</small>
+                            <div class="text-danger small mt-1">{{.ERRORS.code}}</div>
                         </div>
                         <div class="form-group mb-0">
                             <label>نوع ورودی</label>
@@ -526,6 +542,8 @@
             if (form) form.action = '/admins/attributes/' + id;
             var title = document.getElementById('editAttrTitle');
             if (title) title.value = btn.dataset.title || '';
+            var code = document.getElementById('editAttrCode');
+            if (code) code.value = btn.dataset.code || '';
             var type = document.getElementById('editAttrInputType');
             if (type) type.value = btn.dataset.inputType || 'text';
             $('#editAttrModal').modal('show');
@@ -570,9 +588,11 @@
                 if (attrForm) attrForm.action = '/admins/attributes/' + editAttrId;
                 var attrBtn = document.querySelector('.btn-outline-primary[data-id="' + editAttrId + '"]');
                 var t = document.getElementById('editAttrTitle');
+                var c = document.getElementById('editAttrCode');
                 var ty = document.getElementById('editAttrInputType');
                 if (attrBtn) {
                     if (t && !t.value) t.value = attrBtn.dataset.title || '';
+                    if (c && !c.value) c.value = attrBtn.dataset.code || '';
                     if (ty && attrBtn.dataset.inputType) ty.value = attrBtn.dataset.inputType;
                 }
                 $('#editAttrModal').modal('show');

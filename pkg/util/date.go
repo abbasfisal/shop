@@ -7,6 +7,12 @@ import (
 	ptime "github.com/yaa110/go-persian-calendar"
 )
 
+// FormatJalali renders t as a Jalali (Shamsi) date string, e.g. 1403/09/12.
+// Used anywhere the admin panel displays a date.
+func FormatJalali(t time.Time) string {
+	return ptime.New(t).Format("yyyy/MM/dd")
+}
+
 func ConvertShamsiToGregorian(year, month, day int) time.Time {
 	var pt ptime.Time = ptime.Date(1394, ptime.Mehr, 2, 12, 0, 0, 0, ptime.Iran())
 

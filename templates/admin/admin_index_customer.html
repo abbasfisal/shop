@@ -72,7 +72,7 @@
                                             <td dir="ltr">{{.Mobile}}</td>
                                             <td><span class="badge badge-info">{{.OrderCount}}</span></td>
                                             <td>{{printf "%.0f" .TotalSpent}} <small class="text-muted">تومان</small></td>
-                                            <td class="text-muted small">{{if .LastOrderAt}}{{dateValue .LastOrderAt}}{{else}}—{{end}}</td>
+                                            <td class="text-muted small">{{if .LastOrderAt}}{{jalaliDate .LastOrderAt}}{{else}}—{{end}}</td>
                                             <td>
                                                 {{if .Status}}
                                                     <span class="badge badge-success">فعال</span>

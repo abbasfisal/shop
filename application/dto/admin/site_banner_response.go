@@ -1,6 +1,9 @@
 package responses
 
-import "shop/domain/entities"
+import (
+	"shop/domain/entities"
+	"shop/pkg/util"
+)
 
 // SiteBanner is the admin/storefront view of a fixed site banner (header and
 // the reserved image-hero placement).
@@ -58,12 +61,12 @@ func ToSiteBanner(b *entities.SiteBanner) *SiteBanner {
 	}
 	schedule := "بدون محدودیت"
 	switch {
-	case startsAt != "" && endsAt != "":
-		schedule = startsAt + " تا " + endsAt
-	case startsAt != "":
-		schedule = "از " + startsAt
-	case endsAt != "":
-		schedule = "تا " + endsAt
+	case b.StartsAt != nil && b.EndsAt != nil:
+		schedule = util.FormatJalali(*b.StartsAt) + " تا " + util.FormatJalali(*b.EndsAt)
+	case b.StartsAt != nil:
+		schedule = "از " + util.FormatJalali(*b.StartsAt)
+	case b.EndsAt != nil:
+		schedule = "تا " + util.FormatJalali(*b.EndsAt)
 	}
 
 	return &SiteBanner{
