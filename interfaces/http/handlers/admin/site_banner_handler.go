@@ -46,6 +46,9 @@ func (a *AdminHandler) IndexSiteBanner(c *gin.Context) {
 			return "header"
 		}(),
 		"STATUS": "1",
+		// reopen the create modal after a failed submit (validation errors are
+		// flashed to the session and old input is repopulated by the form).
+		"SHOW_CREATE": c.Query("create") == "1",
 	})
 	return
 }
@@ -172,7 +175,7 @@ func siteBannerS3Path() string {
 func (a *AdminHandler) StoreSiteBanner(c *gin.Context) {
 	req, ok := a.siteBannerFormData(c)
 	if !ok {
-		c.Redirect(http.StatusFound, "/admins/site-banners/create")
+		c.Redirect(http.StatusFound, "/admins/site-banners?create=1")
 		return
 	}
 
@@ -186,7 +189,7 @@ func (a *AdminHandler) StoreSiteBanner(c *gin.Context) {
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
 		}
-		c.Redirect(http.StatusFound, "/admins/site-banners/create")
+		c.Redirect(http.StatusFound, "/admins/site-banners?create=1")
 		return
 	}
 	req.SiteBannerImage = imageName
@@ -195,14 +198,14 @@ func (a *AdminHandler) StoreSiteBanner(c *gin.Context) {
 	if mobileName := a.saveSiteBannerUpload(c, "mobile_image", "mobile_image"); mobileName != "" {
 		req.MobileImage = mobileName
 	} else if errors.Get()["mobile_image"] != "" {
-		c.Redirect(http.StatusFound, "/admins/site-banners/create")
+		c.Redirect(http.StatusFound, "/admins/site-banners?create=1")
 		return
 	}
 
 	if err := a.siteBannerSrv.Create(c, req); err != nil {
 		_ = os.Remove(viper.GetString("Upload.site_banners") + imageName)
 		sessions.Set(c, "message", domain_err.SomethingWrongHappened)
-		c.Redirect(http.StatusFound, "/admins/site-banners/create")
+		c.Redirect(http.StatusFound, "/admins/site-banners?create=1")
 		return
 	}
 

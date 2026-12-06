@@ -40,6 +40,7 @@ func (a *AdminHandler) IndexCategory(c *gin.Context) {
 	response.Render(c, 200, "modules/admin/html/admin_index_category", gin.H{
 		"TITLE":      "لیست دسته بندی",
 		"CATEGORIES": categories,
+		"MEDIA_PATH": util.GetCategoryStoragePath(),
 	})
 	return
 }

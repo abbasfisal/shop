@@ -321,8 +321,9 @@ func (a *AdminHandler) ShowProduct(c *gin.Context) {
 
 	response.Render(c, http.StatusOK, "admin_show_product",
 		gin.H{
-			"TITLE":   "نمایش محصول",
-			"PRODUCT": selectedP,
+			"TITLE":      "نمایش محصول",
+			"PRODUCT":    selectedP,
+			"MEDIA_PATH": util.GetProductStoragePath(),
 		},
 	)
 }
@@ -387,6 +388,7 @@ func (a *AdminHandler) EditProduct(c *gin.Context) {
 			"RECOMMENDATIONS": recommendations,
 			"OLDVARIANTS":     oldVariantsJSON(c),
 			"INV":             firstVariant,
+			"MEDIA_PATH":      util.GetProductStoragePath(),
 		},
 	)
 	return

@@ -1,5 +1,13 @@
 {{define "modules/admin/html/admin_edit_product"}}
     {{template "head" .}}
+    <style>
+        .sp-thumb{width:100%;height:120px;border:1px solid var(--admin-border,#e2e8f0);border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;text-decoration:none;cursor:zoom-in}
+        .sp-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+        .sp-thumb video{max-width:100%;max-height:100%}
+        .sb-lightbox{display:none;position:fixed;inset:0;z-index:2000;background:rgba(2,6,23,.85);align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+        .sb-lightbox.open{display:flex}
+        .sb-lightbox img,.sb-lightbox video{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    </style>
     <!-- navbar -->
     {{template "navbar" .}}
     <!-- Main Sidebar Container -->
@@ -52,7 +60,7 @@
                                 <b>سایر عملیات</b>
                                 <div class="mt-1">
                                     <a href="/admins/products/{{$product.ID}}" class="btn btn-sm btn-outline-secondary">مشاهده محصول</a>
-                                    <a href="/admins/products/{{$product.ID}}/show-gallery" class="btn btn-sm btn-outline-secondary">تصاویر</a>
+                                    <a href="#galleryCard" class="btn btn-sm btn-outline-secondary">تصاویر</a>
                                     <a href="/admins/products/{{$product.ID}}/add-feature" class="btn btn-sm btn-outline-secondary">افزودن صفت</a>
                                     <a href="/admins/products/{{$product.ID}}/show-feature" class="btn btn-sm btn-outline-secondary">مشاهده صفات</a>
                                     <a href="/admins/products/{{$product.ID}}/add-attributes" class="btn btn-sm btn-outline-secondary">ویژگی‌های قدیمی</a>
@@ -294,6 +302,56 @@
                             </div>
                         </form>
 
+                        <!-- ======== تصاویر محصول (آپلود و مدیریت) ======== -->
+                        <div class="card" id="galleryCard">
+                            <div class="card-header d-flex align-items-center">
+                                <b><i class="fa fa-image text-primary ml-2"></i> تصاویر محصول</b>
+                                <a href="/admins/products/{{$product.ID}}" class="btn btn-sm btn-outline-secondary mr-auto">مشاهده محصول</a>
+                            </div>
+                            <div class="card-body">
+                                <form action="/admins/products/{{$product.ID}}/add-images" method="post"
+                                      enctype="multipart/form-data" class="mb-3">
+                                    <div class="custom-file mb-2" style="max-width:420px">
+                                        <input type="file" multiple name="images[]" class="custom-file-input" id="galleryImages">
+                                        <label class="custom-file-label" for="galleryImages">انتخاب تصاویر (چندتایی مجاز است)</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fa fa-upload ml-1"></i> آپلود تصاویر
+                                    </button>
+                                    <span class="text-danger small mr-2">{{.ERRORS.images}}</span>
+                                </form>
+
+                                {{if $product.Images}}
+                                    {{if $product.Images.Data}}
+                                        <div class="row">
+                                            {{range $product.Images.Data}}
+                                                <div class="col-6 col-md-3 mb-3 text-center">
+                                                    <a class="sp-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.OriginalPath}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                                        {{if hasSuffix .OriginalPath ".mp4"}}
+                                                            <video muted><source src="{{$.MEDIA_PATH}}{{.OriginalPath}}" type="video/mp4"></video>
+                                                        {{else}}
+                                                            <img src="{{$.MEDIA_PATH}}{{.OriginalPath}}" alt="product image">
+                                                        {{end}}
+                                                    </a>
+                                                    <div class="mt-1">
+                                                        <a href="/admins/products/images/{{.ID}}/delete"
+                                                           class="btn btn-sm btn-outline-danger"
+                                                           onclick="return confirm('این تصویر حذف شود؟')">
+                                                            <i class="fa fa-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {{end}}
+                                        </div>
+                                    {{else}}
+                                        <div class="text-center text-muted py-3">تصویری ثبت نشده است.</div>
+                                    {{end}}
+                                {{else}}
+                                    <div class="text-center text-muted py-3">تصویری ثبت نشده است.</div>
+                                {{end}}
+                            </div>
+                        </div>
+
                     </div>
                 </div>
                 <!-- /.row -->
@@ -304,6 +362,53 @@
 
     </div>
     <!-- /.content-wrapper -->
+
+    <!-- click-to-zoom lightbox -->
+    <script>
+        (function () {
+            if (window.__sbLightboxReady) { return; }
+            window.__sbLightboxReady = true;
+            function ensure() {
+                var lb = document.getElementById('sbLightbox');
+                if (!lb) { lb = document.createElement('div'); lb.id = 'sbLightbox'; lb.className = 'sb-lightbox'; document.body.appendChild(lb); }
+                return lb;
+            }
+            document.addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('.js-zoom') : null;
+                if (!t) { return; }
+                e.preventDefault();
+                var href = t.getAttribute('href') || '';
+                ensure();
+                var lb = document.getElementById('sbLightbox');
+                lb.innerHTML = /\.mp4(\?|$)/i.test(href)
+                    ? '<video controls autoplay src="' + href + '"></video>'
+                    : '<img src="' + href + '" alt="">';
+                lb.classList.add('open');
+            });
+            document.addEventListener('click', function (e) { if (e.target && e.target.id === 'sbLightbox') { document.getElementById('sbLightbox').classList.remove('open'); } });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var lb = document.getElementById('sbLightbox'); if (lb) lb.classList.remove('open'); } });
+        })();
+    </script>
+
+    <!-- Rich text editor (TinyMCE) with graceful fallback to the plain textarea -->
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.tinymce) {
+                tinymce.init({
+                    selector: 'textarea[name="description"]',
+                    height: 420,
+                    directionality: 'rtl',
+                    menubar: false,
+                    branding: false,
+                    plugins: 'lists link table code image paste fullscreen',
+                    toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link table image | removeformat | code fullscreen',
+                    relative_urls: false,
+                    convert_urls: false
+                });
+            }
+        });
+    </script>
 
     <!-- Main Footer -->
     {{template "footer" .}}

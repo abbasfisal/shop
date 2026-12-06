@@ -1,5 +1,41 @@
 {{define "admin_index_site_banner"}}
     {{template "head" .}}
+    <style>
+        /* Thumbnail box: fixed footprint so ultra-wide header banners
+           (e.g. 1920×100) are letterboxed instead of stretching the column
+           and forcing a horizontal scrollbar on the whole page. */
+        .sb-thumb {
+            width: 140px; height: 44px;
+            border: 1px solid var(--admin-border, #e2e8f0);
+            border-radius: 8px;
+            background: #f8fafc;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .sb-thumb img {
+            max-width: 100%; max-height: 100%;
+            object-fit: contain; display: block;
+        }
+        a.sb-thumb { text-decoration: none; cursor: zoom-in; }
+        /* click-to-zoom lightbox */
+        .sb-lightbox {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(2, 6, 23, .85);
+            align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+        }
+        .sb-lightbox.open { display: flex; }
+        .sb-lightbox img {
+            max-width: 96vw; max-height: 92vh; object-fit: contain;
+            border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+        /* Long URLs must not widen the table either. */
+        .sb-link {
+            max-width: 160px;
+            display: inline-block;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            vertical-align: middle;
+        }
+    </style>
     <!-- navbar -->
     {{template "navbar" .}}
     <!-- Main Sidebar Container -->
@@ -77,16 +113,19 @@
                                                     {{end}}
                                                 </td>
                                                 <td>{{.SortOrder}}</td>
-                                                <td>{{if .Link}}<a href="{{.Link}}" target="_blank">{{.Link}}</a>{{else}}—{{end}}</td>
+                                                <td>{{if .Link}}<a class="sb-link" href="{{.Link}}" target="_blank" title="{{.Link}}">{{.Link}}</a>{{else}}—{{end}}</td>
                                                 <td>
                                                     {{if .Image}}
-                                                        <img src="{{$.MEDIA_PATH}}{{.Image}}" alt="site banner" height="40">
+                                                        <a class="sb-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.Image}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                                            <img src="{{$.MEDIA_PATH}}{{.Image}}" alt="site banner">
+                                                        </a>
                                                     {{else}}—{{end}}
                                                 </td>
                                                 <td>
                                                     {{if .MobileImage}}
-                                                        <img src="{{$.MEDIA_PATH}}{{.MobileImage}}" alt="site banner mobile"
-                                                             height="40">
+                                                        <a class="sb-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.MobileImage}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                                            <img src="{{$.MEDIA_PATH}}{{.MobileImage}}" alt="site banner mobile">
+                                                        </a>
                                                     {{else}}
                                                         <span class="text-muted" title="از تصویر دسکتاپ استفاده می‌شود">خودکار</span>
                                                     {{end}}
@@ -122,6 +161,46 @@
     </div>
     <!-- /.content-wrapper -->
 
+    <!-- click-to-zoom lightbox (created lazily by the script below) -->
+    <script>
+        (function () {
+            if (window.__sbLightboxReady) { return; }
+            window.__sbLightboxReady = true;
+            function ensure() {
+                var lb = document.getElementById('sbLightbox');
+                if (!lb) {
+                    lb = document.createElement('div');
+                    lb.id = 'sbLightbox';
+                    lb.className = 'sb-lightbox';
+                    lb.innerHTML = '<img id="sbLightboxImg" src="" alt="">';
+                    document.body.appendChild(lb);
+                }
+                return lb;
+            }
+            document.addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('.js-zoom') : null;
+                if (!t) { return; }
+                e.preventDefault();
+                var img = t.querySelector('img');
+                var src = t.getAttribute('href') || (img ? img.getAttribute('src') : '');
+                ensure();
+                document.getElementById('sbLightboxImg').setAttribute('src', src);
+                document.getElementById('sbLightbox').classList.add('open');
+            });
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.id === 'sbLightbox') {
+                    document.getElementById('sbLightbox').classList.remove('open');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    var lb = document.getElementById('sbLightbox');
+                    if (lb) { lb.classList.remove('open'); }
+                }
+            });
+        })();
+    </script>
+
     <!-- Create Site Banner Modal (reuses site_banner_form) -->
     <div class="modal fade" id="createSiteBannerModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
@@ -138,6 +217,16 @@
             </div>
         </div>
     </div>
+
+    {{if .SHOW_CREATE}}
+        <script>
+            jQuery(function () {
+                // Reopen the create modal after a failed submit so the user
+                // fixes errors in place (old input is repopulated by the form).
+                jQuery('#createSiteBannerModal').modal({ backdrop: 'static', keyboard: false });
+            });
+        </script>
+    {{end}}
 
     <!-- Main Footer -->
     {{template "footer" .}}

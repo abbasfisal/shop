@@ -150,6 +150,7 @@
                                         <th>ویژگی‌ها</th>
                                         <th>قیمت</th>
                                         <th>تعداد</th>
+                                        <th>موجودی فعلی</th>
                                         <th>جمع</th>
                                     </tr>
                                     </thead>
@@ -160,18 +161,25 @@
                                             <td>
                                                 {{if .ProductImage}}<img src="{{.ProductImage}}" width="56" height="56" class="rounded" style="object-fit:cover">{{else}}—{{end}}
                                             </td>
-                                            <td><b>{{.ProductTitle}}</b></td>
+                                            <td>
+                                                <a href="/admins/products/{{.ProductID}}" title="مشاهدهٔ محصول در پنل">
+                                                    <b>{{.ProductTitle}}</b>
+                                                </a>
+                                            </td>
                                             <td dir="ltr">{{.ProductSku}}</td>
                                             <td>
                                                 {{range .OrderItemAttributes.Data}}<span class="badge badge-light">{{.Title}}: {{.Value}}</span> {{end}}
                                             </td>
                                             <td class="fanumber">{{.ProductSalePrice}} تومان</td>
                                             <td class="fanumber">{{.Quantity}}</td>
+                                            <td class="fanumber">
+                                                {{if .ProductStock}}<span class="badge badge-success">{{.ProductStock}}</span>{{else}}<span class="badge badge-danger">ناموجود</span>{{end}}
+                                            </td>
                                             <td class="fanumber">{{.TotalSalePrice}} تومان</td>
                                         </tr>
                                         {{end}}
                                     {{else}}
-                                        <tr><td colspan="7" class="text-center text-muted p-4">آیتمی وجود ندارد.</td></tr>
+                                        <tr><td colspan="8" class="text-center text-muted p-4">آیتمی وجود ندارد.</td></tr>
                                     {{end}}
                                     </tbody>
                                 </table>

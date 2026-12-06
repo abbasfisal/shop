@@ -80,6 +80,10 @@ func RunHttpServer(ctx context.Context, dependencies *bootstrap.Dependencies, em
 	r.SetFuncMap(template.FuncMap{
 		"stringToUint": util.StringToUint,
 		"hasSuffix":    util.HasSuffix,
+		// safeHTML marks an admin-authored string (e.g. the rich-text product
+		// description) as trusted HTML so it renders as markup instead of being
+		// escaped. Only use it for content written by admins in the panel.
+		"safeHTML": func(s string) template.HTML { return template.HTML(s) },
 		// hasPrefix is the mirror of hasSuffix (used to tell an uploaded
 		// image path from a bundled /assets one in the hero slider).
 		"hasPrefix": func(s, prefix string) bool {

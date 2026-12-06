@@ -175,7 +175,6 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/products/:id/edit-feature/:featureID", adminHlr.EditProductFeature)
 		authGrp.POST("/admins/products/:id/update-feature/:featureID", adminHlr.UpdateProductFeature)
 
-		authGrp.GET("/admins/products/:id/show-gallery", adminHlr.ShowProductGallery)
 		authGrp.GET("/admins/products/images/:id/delete", adminHlr.DeleteProductImage)
 		authGrp.POST("/admins/products/:id/add-images", adminHlr.UploadProductImages)
 

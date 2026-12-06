@@ -1,5 +1,25 @@
 {{define "modules/admin/html/admin_index_brand"}}
     {{template "head" .}}
+    <style>
+        .brand-thumb {
+            width: 64px; height: 44px;
+            border: 1px solid var(--admin-border, #e2e8f0);
+            border-radius: 8px; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; text-decoration: none; cursor: zoom-in;
+        }
+        .brand-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .sb-lightbox {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(2, 6, 23, .85);
+            align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+        }
+        .sb-lightbox.open { display: flex; }
+        .sb-lightbox img {
+            max-width: 96vw; max-height: 92vh; object-fit: contain;
+            border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+    </style>
     <!-- navbar -->
     {{template "navbar" .}}
     <!-- Main Sidebar Container -->
@@ -53,7 +73,9 @@
                                                 <td><span class="text-muted" dir="ltr">{{.Slug}}</span></td>
                                                 <td>
                                                     {{if .Image}}
-                                                        <span class="text-muted small" dir="ltr">{{.Image}}</span>
+                                                        <a class="brand-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.Image}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                                            <img src="{{$.MEDIA_PATH}}{{.Image}}" alt="{{.Title}}">
+                                                        </a>
                                                     {{else}}
                                                         <span class="text-muted">—</span>
                                                     {{end}}
@@ -140,6 +162,46 @@
         });
     </script>
     {{end}}
+
+    <!-- click-to-zoom lightbox (created lazily by the script below) -->
+    <script>
+        (function () {
+            if (window.__sbLightboxReady) { return; }
+            window.__sbLightboxReady = true;
+            function ensure() {
+                var lb = document.getElementById('sbLightbox');
+                if (!lb) {
+                    lb = document.createElement('div');
+                    lb.id = 'sbLightbox';
+                    lb.className = 'sb-lightbox';
+                    lb.innerHTML = '<img id="sbLightboxImg" src="" alt="">';
+                    document.body.appendChild(lb);
+                }
+                return lb;
+            }
+            document.addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('.js-zoom') : null;
+                if (!t) { return; }
+                e.preventDefault();
+                var img = t.querySelector('img');
+                var src = t.getAttribute('href') || (img ? img.getAttribute('src') : '');
+                ensure();
+                document.getElementById('sbLightboxImg').setAttribute('src', src);
+                document.getElementById('sbLightbox').classList.add('open');
+            });
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.id === 'sbLightbox') {
+                    document.getElementById('sbLightbox').classList.remove('open');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    var lb = document.getElementById('sbLightbox');
+                    if (lb) { lb.classList.remove('open'); }
+                }
+            });
+        })();
+    </script>
 
     <!-- Main Footer -->
     {{template "footer" .}}

@@ -1,4 +1,19 @@
 {{define "navbar"}}
+    <style>
+        .admin-clock {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px; border-radius: 999px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; font-size: .8rem; direction: rtl;
+            box-shadow: 0 6px 16px rgba(99, 102, 241, .35);
+            white-space: nowrap;
+        }
+        .admin-clock__date { opacity: .92; }
+        .admin-clock__time {
+            font-weight: 700; direction: ltr;
+            font-variant-numeric: tabular-nums; letter-spacing: .5px;
+        }
+    </style>
     <body class="hold-transition sidebar-mini">
     <div class="wrapper">
         <!-- Navbar -->
@@ -10,6 +25,12 @@
                 </li>
                 <li class="nav-item d-none d-sm-inline-block">
                     <a href="/admins/home" class="nav-link">داشبورد</a>
+                </li>
+                <li class="nav-item d-none d-md-inline-block">
+                    <span class="admin-clock" id="adminClock">
+                        <span class="admin-clock__date" id="adminClockDate"></span>
+                        <span class="admin-clock__time" id="adminClockTime"></span>
+                    </span>
                 </li>
             </ul>
 
@@ -39,4 +60,27 @@
             </ul>
         </nav>
         <!-- /.navbar -->
+        <script>
+            (function () {
+                function tick() {
+                    var dateEl = document.getElementById('adminClockDate');
+                    var timeEl = document.getElementById('adminClockTime');
+                    if (!dateEl || !timeEl) { return; }
+                    var d = new Date();
+                    try {
+                        dateEl.textContent = new Intl.DateTimeFormat('fa-IR', {
+                            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                        }).format(d);
+                        timeEl.textContent = new Intl.DateTimeFormat('fa-IR', {
+                            hour: '2-digit', minute: '2-digit', second: '2-digit'
+                        }).format(d);
+                    } catch (e) {
+                        dateEl.textContent = d.toLocaleDateString();
+                        timeEl.textContent = d.toLocaleTimeString();
+                    }
+                }
+                tick();
+                setInterval(tick, 1000);
+            })();
+        </script>
 {{end}}

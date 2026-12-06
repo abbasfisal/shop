@@ -138,6 +138,7 @@
                                             <th>برند</th>
                                             <th>قیمت</th>
                                             <th>موجودی</th>
+                                            <th>رزرو</th>
                                             <th>وضعیت</th>
                                             <th>عملیات</th>
                                         </tr>
@@ -170,6 +171,9 @@
                                                     {{else}}
                                                         <span class="text-danger">✗ ناموجود</span>
                                                     {{end}}
+                                                </td>
+                                                <td class="fanumber">
+                                                    {{if gt $p.TotalReserved 0}}<span class="badge badge-warning">{{$p.TotalReserved}}</span>{{else}}<span class="text-muted">0</span>{{end}}
                                                 </td>
                                                 <td>
                                                     {{if eq $p.Status "published"}}

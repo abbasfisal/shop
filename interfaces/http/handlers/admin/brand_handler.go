@@ -41,8 +41,9 @@ func (a *AdminHandler) IndexBrand(c *gin.Context) {
 	}
 
 	response.Render(c, 200, "modules/admin/html/admin_index_brand", gin.H{
-		"TITLE":  "لیست برند ها",
-		"BRANDS": brands,
+		"TITLE":      "لیست برند ها",
+		"BRANDS":     brands,
+		"MEDIA_PATH": util.GetBrandStoragePath(),
 	})
 	return
 }

@@ -1,119 +1,282 @@
 {{define "admin_show_product"}}
     {{template "head" .}}
+    <style>
+        .sp-kpi{border:1px solid var(--admin-border,#e2e8f0);border-radius:12px;background:#fff;padding:14px 16px;height:100%}
+        .sp-kpi .lbl{color:var(--admin-muted,#64748b);font-size:.78rem;margin-bottom:6px}
+        .sp-kpi .val{font-size:1.15rem;font-weight:700}
+        .sp-thumb{width:100%;height:150px;border:1px solid var(--admin-border,#e2e8f0);border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;text-decoration:none;cursor:zoom-in}
+        .sp-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+        .sp-thumb video{max-width:100%;max-height:100%}
+        .sp-feat{border:1px solid var(--admin-border,#e2e8f0);border-radius:10px;padding:10px 14px;background:#f8fafc;height:100%}
+        .sp-feat .t{color:var(--accent,#6366f1);font-weight:700;font-size:.82rem;margin-bottom:4px}
+        .sp-desc{line-height:2.1;color:#334155}
+        .sp-desc img{max-width:100%;height:auto;border-radius:8px}
+        .sp-desc table{max-width:100%}
+        .sb-lightbox{display:none;position:fixed;inset:0;z-index:2000;background:rgba(2,6,23,.85);align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+        .sb-lightbox.open{display:flex}
+        .sb-lightbox img,.sb-lightbox video{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    </style>
     <!-- navbar -->
     {{template "navbar" .}}
     <!-- Main Sidebar Container -->
     {{template "sidebar" .}}
-    <!-- CDN links -->
 
     <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
+        <!-- Content Header -->
         <div class="content-header">
             <div class="container-fluid">
-                <div class="row mb-2">
+                <div class="row mb-2 align-items-center">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">{{.TITLE}}</h1>
-                    </div><!-- /.col -->
-
-                </div><!-- /.row -->
-            </div><!-- /.container-fluid -->
-        </div>
-        <!-- /.content-header -->
-
-        <!-- Main content -->
-        <div class="content">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col">
-
-                        <div class="form-control">
-                            {{if .PRODUCT}}
-                                <table class="table-bordered w-100 table-responsive-lg table-hover table-bordered text-center">
-                                    <tr>
-                                        <td>سایر عملیات</td>
-                                        <td>
-                                            <a href="/admins/products/{{.PRODUCT.ID}}/add-feature">افزودن صفات</a> |
-                                            <a href="/admins/products/{{.PRODUCT.ID}}/show-gallery"> <b> ویرایش و مشاهده
-                                                    تصاویر</b> </a> |
-                                            <a href="/admins/products/{{.PRODUCT.ID}}/add-attributes">مشاهده و ویرایش
-                                                ویژگی</a> |
-                                            <a href="/admins/products/{{.PRODUCT.ID}}/add-inventory">
-                                                <b>مشاهده و ویرایش موجودی</b>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </table>
-                                <br>
-                                <table class="table-bordered w-100 table-responsive-lg table-hover table-bordered text-center">
-
-                                    <tr>
-                                        <td>#</td>
-                                        <td>title</td>
-                                        <td>slug</td>
-                                        <td>sku</td>
-                                        <td>status</td>
-                                        <td>original price</td>
-                                        <td>sale price</td>
-                                        <td>category</td>
-                                        <td>برند</td>
-                                        <td>op</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{.PRODUCT.ID}}</td>
-                                        <td>{{.PRODUCT.Title}}</td>
-                                        <td>{{.PRODUCT.Slug}}</td>
-                                        <td>{{.PRODUCT.Sku}}</td>
-                                        <td>{{.PRODUCT.StatusText}}</td>
-                                        <td>{{.PRODUCT.OriginalPrice}}</td>
-                                        <td>{{.PRODUCT.SalePrice}}</td>
-                                        <td>
-                                            <a href="/admins/categories/{{.PRODUCT.Category.ID}}">{{.PRODUCT.Category.Title}}</a>
-                                        </td>
-                                        <td>{{.PRODUCT.Brand.Title}}</td>
-                                        <td>
-                                            <a href="/admins/products/{{.PRODUCT.ID}}/edit">Edit</a>
-                                        </td>
-                                    </tr>
-                                </table>
-                                <hr>
-                                <table class="table table-hover ">
-                                    <thead>
-                                    <tr>
-                                        <th>عنوان</th>
-                                        <th>مقدار</th>
-                                    </tr>
-                                    </thead>
-                                    {{range .PRODUCT.Features.Data}}
-                                        <tr>
-                                            <td>
-                                                <label class="text-info">{{.Title}}</label>
-                                            </td>
-                                            <td>
-                                                <textarea disabled name="" id="" cols="15"
-                                                          rows="5">{{.Value}}</textarea>
-                                            </td>
-                                        </tr>
-                                    {{end}}
-                                </table>
-                                <hr>
-                                <div class="d-flex ">
-                                    {{range .PRODUCT.ProductInventories.Data}}
-                                        <div class="form-control m-2 p-4">
-                                            <b>موجودی:</b> {{.Quantity}}<br>
-                                            <b>ویژگی ها:</b><br>
-                                            <br>
-                                        </div>
-                                    {{end}}
-                                </div>
-                            {{end}}
-                        </div>
-
-
+                        <h1 class="m-0 text-dark">
+                            <i class="fa fa-cube text-primary ml-2"></i>
+                            {{.TITLE}}
+                            {{if .PRODUCT}}<span class="badge badge-info ml-2" dir="ltr">#{{.PRODUCT.ID}}</span>{{end}}
+                        </h1>
+                        {{if .MESSAGE}}<span class="text-success">{{.MESSAGE}}</span>{{end}}
+                    </div>
+                    <div class="col-sm-6 text-left">
+                        <a href="/admins/products" class="btn btn-secondary btn-sm"><i class="fa fa-arrow-right ml-1"></i> بازگشت به لیست</a>
+                        {{if .PRODUCT}}
+                            <a href="/admins/products/{{.PRODUCT.ID}}/edit" class="btn btn-primary btn-sm"><i class="fa fa-edit ml-1"></i> ویرایش محصول</a>
+                        {{end}}
                     </div>
                 </div>
             </div>
         </div>
+        <!-- /.content-header -->
+
+        <div class="content">
+            <div class="container-fluid">
+                {{if .PRODUCT}}
+                    {{$p := .PRODUCT}}
+
+                    <!-- ===== KPI row ===== -->
+                    <div class="row">
+                        <div class="col-6 col-lg-3 mb-3">
+                            <div class="sp-kpi">
+                                <div class="lbl">وضعیت</div>
+                                <div class="val">
+                                    {{if eq $p.Status "published"}}<span class="badge badge-success">{{$p.StatusText}}</span>
+                                    {{else if eq $p.Status "archived"}}<span class="badge badge-dark">{{$p.StatusText}}</span>
+                                    {{else}}<span class="badge badge-warning">{{$p.StatusText}}</span>{{end}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3 mb-3">
+                            <div class="sp-kpi">
+                                <div class="lbl">قیمت فروش</div>
+                                <div class="val fanumber">{{printf "%d" $p.EffectivePrice}} <small class="text-muted">تومان</small></div>
+                                {{if gt $p.Discount 0}}<div class="small text-muted"><s class="fanumber">{{printf "%d" $p.OriginalPrice}}</s> <span class="text-danger">{{$p.Discount}}٪</span></div>{{end}}
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3 mb-3">
+                            <div class="sp-kpi">
+                                <div class="lbl">موجودی کل / رزرو</div>
+                                <div class="val fanumber">{{$p.TotalStock}} <span class="text-muted">/</span> {{$p.TotalReserved}}</div>
+                                <div class="small">
+                                    {{if $p.InStock}}<span class="text-success">✓ موجود</span> <span class="fanumber">({{$p.AvailableStock}} قابل فروش)</span>
+                                    {{else}}<span class="text-danger">✗ ناموجود</span>{{end}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3 mb-3">
+                            <div class="sp-kpi">
+                                <div class="lbl">نوع محصول</div>
+                                <div class="val">
+                                    {{if eq $p.ProductType "variable"}}<span class="badge badge-primary">واریانت‌دار</span>{{else}}<span class="badge badge-secondary">ساده</span>{{end}}
+                                </div>
+                                <div class="small text-muted fanumber">{{$p.VariantsCount}} ترکیب</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- ===== details ===== -->
+                        <div class="col-lg-7 mb-3">
+                            <div class="card h-100">
+                                <div class="card-header"><b>اطلاعات محصول</b></div>
+                                <div class="card-body">
+                                    <h4 class="mb-1">{{$p.Title}}</h4>
+                                    <div class="text-muted small mb-3" dir="ltr" style="text-align:right">
+                                        <span class="badge badge-light border">slug: {{$p.Slug}}</span>
+                                        <span class="badge badge-light border">sku: {{$p.Sku}}</span>
+                                    </div>
+                                    <table class="table table-sm mb-3">
+                                        <tr><td class="text-muted" style="width:130px">دسته‌بندی</td>
+                                            <td>{{if $p.Category}}<a href="/admins/categories/{{$p.Category.ID}}">{{$p.Category.Title}}</a>{{else}}—{{end}}</td></tr>
+                                        <tr><td class="text-muted">برند</td>
+                                            <td>{{if $p.Brand}}<a href="/admins/brands/{{$p.Brand.ID}}">{{$p.Brand.Title}}</a>{{else}}—{{end}}</td></tr>
+                                        <tr><td class="text-muted">بازه قیمت</td>
+                                            <td class="fanumber">{{if and (gt $p.MinPrice 0) (ne $p.MinPrice $p.MaxPrice)}}از {{printf "%d" $p.MinPrice}} تا {{printf "%d" $p.MaxPrice}} تومان{{else}}{{printf "%d" $p.EffectivePrice}} تومان{{end}}</td></tr>
+                                        {{if $p.ExpiresAt}}<tr><td class="text-muted">تاریخ انقضا</td><td class="fanumber">{{jalaliDate $p.ExpiresAt}}</td></tr>{{end}}
+                                    </table>
+
+                                    <div class="text-muted mb-1"><b>توضیحات</b></div>
+                                    <div class="sp-desc">
+                                        {{if $p.Description}}{{safeHTML $p.Description}}{{else}}<span class="text-muted">توضیحی ثبت نشده است.</span>{{end}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== images ===== -->
+                        <div class="col-lg-5 mb-3">
+                            <div class="card h-100">
+                                <div class="card-header d-flex align-items-center">
+                                    <b>تصاویر محصول</b>
+
+                                </div>
+                                <div class="card-body">
+                                    {{if $p.Images}}
+                                        {{if $p.Images.Data}}
+                                            <div class="row">
+                                                {{range $p.Images.Data}}
+                                                    <div class="col-6 mb-3">
+                                                        <a class="sp-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.OriginalPath}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                                            {{if hasSuffix .OriginalPath ".mp4"}}
+                                                                <video muted><source src="{{$.MEDIA_PATH}}{{.OriginalPath}}" type="video/mp4"></video>
+                                                            {{else}}
+                                                                <img src="{{$.MEDIA_PATH}}{{.OriginalPath}}" alt="product image">
+                                                            {{end}}
+                                                        </a>
+                                                    </div>
+                                                {{end}}
+                                            </div>
+                                        {{else}}
+                                            <div class="text-center text-muted py-4">تصویری ثبت نشده است.</div>
+                                        {{end}}
+                                    {{else}}
+                                        <div class="text-center text-muted py-4">تصویری ثبت نشده است.</div>
+                                    {{end}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== features ===== -->
+                    <div class="card mb-3">
+                        <div class="card-header"><b>ویژگی‌ها (صفات)</b></div>
+                        <div class="card-body">
+                            {{if $p.Features}}
+                                {{if $p.Features.Data}}
+                                    <div class="row">
+                                        {{range $p.Features.Data}}
+                                            <div class="col-md-6 col-lg-4 mb-2">
+                                                <div class="sp-feat">
+                                                    <div class="t">{{.Title}}</div>
+                                                    <div>{{.Value}}</div>
+                                                </div>
+                                            </div>
+                                        {{end}}
+                                    </div>
+                                {{else}}
+                                    <div class="text-center text-muted py-3">ویژگی‌ای ثبت نشده است.</div>
+                                {{end}}
+                            {{else}}
+                                <div class="text-center text-muted py-3">ویژگی‌ای ثبت نشده است.</div>
+                            {{end}}
+                        </div>
+                    </div>
+
+                    <!-- ===== variants / inventory ===== -->
+                    <div class="card mb-3">
+                        <div class="card-header d-flex align-items-center">
+                            <b>موجودی و ترکیب‌ها</b>
+                        </div>
+                        <div class="card-body table-responsive p-0">
+                            {{if $p.ProductInventories}}
+                                {{if $p.ProductInventories.Data}}
+                                    <table class="table table-hover text-nowrap mb-0">
+                                        <thead>
+                                        <tr>
+                                            <th>ترکیب</th>
+                                            <th>SKU</th>
+                                            <th>قیمت فروش</th>
+                                            <th>موجودی</th>
+                                            <th>رزرو</th>
+                                            <th>قابل فروش</th>
+                                            <th>وضعیت</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {{range $p.ProductInventories.Data}}
+                                            <tr>
+                                                <td>{{if .Label}}<b>{{.Label}}</b>{{else}}<span class="text-muted">بدون ویژگی</span>{{end}}</td>
+                                                <td dir="ltr">{{.Sku}}</td>
+                                                <td class="fanumber">{{printf "%d" .EffectivePrice}} تومان</td>
+                                                <td class="fanumber">{{.Quantity}}</td>
+                                                <td class="fanumber">{{.Reserved}}</td>
+                                                <td class="fanumber">{{.Available}}</td>
+                                                <td>
+                                                    {{if eq .Status "active"}}<span class="badge badge-success">فعال</span>
+                                                    {{else}}<span class="badge badge-secondary">غیرفعال</span>{{end}}
+                                                </td>
+                                            </tr>
+                                        {{end}}
+                                        </tbody>
+                                    </table>
+                                {{else}}
+                                    <div class="text-center text-muted py-4">ترکیبی ثبت نشده است.</div>
+                                {{end}}
+                            {{else}}
+                                <div class="text-center text-muted py-4">ترکیبی ثبت نشده است.</div>
+                            {{end}}
+                        </div>
+                    </div>
+
+                    <!-- ===== quick actions ===== -->
+                    <div class="card mb-4">
+                        <div class="card-header"><b>سایر عملیات</b></div>
+                        <div class="card-body">
+                            <a href="/admins/products/{{$p.ID}}/edit" class="btn btn-outline-primary mb-2"><i class="fa fa-edit ml-1"></i> ویرایش محصول</a>
+                            <a href="/admins/products/{{$p.ID}}/show-gallery" class="btn btn-outline-secondary mb-2"><i class="fa fa-image ml-1"></i> تصاویر</a>
+                            <a href="/admins/products/{{$p.ID}}/add-feature" class="btn btn-outline-secondary mb-2"><i class="fa fa-plus ml-1"></i> افزودن صفت</a>
+                            <a href="/admins/products/{{$p.ID}}/show-feature" class="btn btn-outline-secondary mb-2"><i class="fa fa-list ml-1"></i> مشاهده صفات</a>
+                            <a href="/admins/products/{{$p.ID}}/add-attributes" class="btn btn-outline-secondary mb-2"><i class="fa fa-sliders ml-1"></i> ویژگی‌ها</a>
+                            <a href="/admins/products/{{$p.ID}}/add-inventory" class="btn btn-outline-secondary mb-2"><i class="fa fa-archive ml-1"></i> موجودی</a>
+                        </div>
+                    </div>
+                {{else}}
+                    <div class="text-center text-muted p-5 bg-white border rounded">محصولی یافت نشد.</div>
+                {{end}}
+            </div>
+        </div>
     </div>
+
+    <!-- lightbox -->
+    <script>
+        (function () {
+            if (window.__sbLightboxReady) { return; }
+            window.__sbLightboxReady = true;
+            function ensure() {
+                var lb = document.getElementById('sbLightbox');
+                if (!lb) {
+                    lb = document.createElement('div');
+                    lb.id = 'sbLightbox'; lb.className = 'sb-lightbox';
+                    document.body.appendChild(lb);
+                }
+                return lb;
+            }
+            document.addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('.js-zoom') : null;
+                if (!t) { return; }
+                e.preventDefault();
+                var href = t.getAttribute('href') || '';
+                ensure();
+                var lb = document.getElementById('sbLightbox');
+                lb.innerHTML = /\.mp4(\?|$)/i.test(href)
+                    ? '<video controls autoplay src="' + href + '"></video>'
+                    : '<img src="' + href + '" alt="">';
+                lb.classList.add('open');
+            });
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.id === 'sbLightbox') { document.getElementById('sbLightbox').classList.remove('open'); }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { var lb = document.getElementById('sbLightbox'); if (lb) lb.classList.remove('open'); }
+            });
+        })();
+    </script>
 
     <!-- Main Footer -->
     {{template "footer" .}}

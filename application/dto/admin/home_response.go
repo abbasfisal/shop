@@ -2,6 +2,8 @@ package responses
 
 import (
 	"shop/domain/entities"
+	"shop/pkg/util"
+	"strings"
 )
 
 // HomeProduct is the compact card the new storefront home renders inside its
@@ -120,12 +122,20 @@ type HomeBrands struct {
 // ToHomeBrands projects brands into logo slides.
 func ToHomeBrands(brands []*entities.Brand) *HomeBrands {
 	out := &HomeBrands{Data: make([]HomeBrand, 0, len(brands))}
+	base := util.GetBrandStoragePath()
 	for _, b := range brands {
+		img := b.Image
+		// b.Image is a bare stored filename; the template uses it directly as
+		// <img src>, so turn it into a servable URL (skip values that already
+		// are absolute/root-relative).
+		if img != "" && !strings.HasPrefix(img, "http") && !strings.HasPrefix(img, "/") {
+			img = base + img
+		}
 		out.Data = append(out.Data, HomeBrand{
 			ID:    b.ID,
 			Title: b.Title,
 			Slug:  b.Slug,
-			Image: b.Image,
+			Image: img,
 		})
 	}
 	return out

@@ -94,10 +94,8 @@ func (a *AdminHandler) EditOrder(c *gin.Context) {
 	var req requests.UpdateOrderStatus
 	bindErr := c.ShouldBind(&req)
 	if bindErr != nil {
-		c.JSON(200, gin.H{
-			"message": "bind error ",
-			"err":     err,
-		})
+		sessions.Set(c, "message", domain_err.UpdateOrderFaileds)
+		c.Redirect(http.StatusFound, fmt.Sprintf("/admins/orders/%d/details", orderID))
 		return
 	}
 

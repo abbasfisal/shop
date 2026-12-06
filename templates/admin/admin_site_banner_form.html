@@ -1,7 +1,77 @@
 {{define "site_banner_form"}}
+    <style>
+        /* Constrained preview so wide header banners don't blow out the layout. */
+        .sbf-thumb {
+            width: 100%; max-width: 280px; height: 92px;
+            border: 1px solid var(--admin-border, #e2e8f0);
+            border-radius: 10px; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .sbf-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .sbf-help {
+            border: 1px solid var(--admin-border, #e2e8f0);
+            background: #f8fafc; border-radius: 10px;
+            padding: .85rem 1.1rem; color: var(--admin-muted, #64748b);
+            font-size: .85rem; line-height: 2;
+        }
+        .sbf-help ul { margin: 0; padding-right: 1.2rem; }
+        /* click-to-zoom lightbox (shared by list + form previews) */
+        .sb-lightbox {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(2, 6, 23, .85);
+            align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+        }
+        .sb-lightbox.open { display: flex; }
+        .sb-lightbox img {
+            max-width: 96vw; max-height: 92vh; object-fit: contain;
+            border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+        a.sbf-thumb { text-decoration: none; cursor: zoom-in; }
+    </style>
+    <script>
+        (function () {
+            if (window.__sbLightboxReady) { return; }
+            window.__sbLightboxReady = true;
+            function ensure() {
+                var lb = document.getElementById('sbLightbox');
+                if (!lb) {
+                    lb = document.createElement('div');
+                    lb.id = 'sbLightbox';
+                    lb.className = 'sb-lightbox';
+                    lb.innerHTML = '<img id="sbLightboxImg" src="" alt="">';
+                    document.body.appendChild(lb);
+                }
+                return lb;
+            }
+            document.addEventListener('click', function (e) {
+                var t = e.target.closest ? e.target.closest('.js-zoom') : null;
+                if (!t) { return; }
+                e.preventDefault();
+                var img = t.querySelector('img');
+                var src = t.getAttribute('href') || (img ? img.getAttribute('src') : '');
+                ensure();
+                document.getElementById('sbLightboxImg').setAttribute('src', src);
+                document.getElementById('sbLightbox').classList.add('open');
+            });
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.id === 'sbLightbox') {
+                    document.getElementById('sbLightbox').classList.remove('open');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    var lb = document.getElementById('sbLightbox');
+                    if (lb) { lb.classList.remove('open'); }
+                }
+            });
+        })();
+    </script>
     {{$banner := .BANNER}}
     {{$placement := .PLACEMENT}}
     {{$status := .STATUS}}
+    {{if index .OLD "placement"}}{{$placement = index .OLD "placement"}}{{end}}
+    {{if index .OLD "status"}}{{$status = index .OLD "status"}}{{end}}
     {{if $banner}}
         {{$placement = $banner.Placement}}
         {{if $banner.Status}}{{$status = "1"}}{{else}}{{$status = "0"}}{{end}}
@@ -63,43 +133,45 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-3 form-group">
+                    <div class="col-md-6 form-group">
                         <label>شروع (اختیاری)</label>
                         <input type="text" class="form-control jalali-date" autocomplete="off" name="starts_at"
                                value="{{if index .OLD "starts_at"}}{{index .OLD "starts_at"}}{{else if $banner}}{{$banner.StartsAt}}{{end}}">
                         <span class="text-danger">{{.ERRORS.starts_at}}</span>
                     </div>
-                    <div class="col-md-3 form-group">
+                    <div class="col-md-6 form-group">
                         <label>پایان (اختیاری)</label>
                         <input type="text" class="form-control jalali-date" autocomplete="off" name="ends_at"
                                value="{{if index .OLD "ends_at"}}{{index .OLD "ends_at"}}{{else if $banner}}{{$banner.EndsAt}}{{end}}">
                         <span class="text-danger">{{.ERRORS.ends_at}}</span>
                     </div>
+                </div>
+
+                <div class="row">
                     <div class="col-md-6 form-group">
                         <label>تصویر دسکتاپ *</label>
                         <input type="file" name="image" class="form-control-file">
                         {{if $banner}}
-                            <div class="mt-2">
-                                <img src="{{$.MEDIA_PATH}}{{$banner.Image}}" alt="banner" height="60">
-                            </div>
+                            <a class="sbf-thumb mt-2 js-zoom" href="{{$.MEDIA_PATH}}{{$banner.Image}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                <img src="{{$.MEDIA_PATH}}{{$banner.Image}}" alt="banner">
+                            </a>
                             <small class="text-muted">برای جایگزینی، فایل جدید انتخاب کنید</small>
                         {{else}}
                             <small class="text-muted">بنر نسخه دسکتاپ (کل عرض هدر)</small>
                         {{end}}
                         <span class="text-danger">{{.ERRORS.image}}</span>
                     </div>
-                </div>
-
-                <div class="row">
                     <div class="col-md-6 form-group">
                         <label>تصویر موبایل (اختیاری)</label>
                         <input type="file" name="mobile_image" class="form-control-file">
                         {{if $banner}}
-                            <div class="mt-2">
+                            <div class="sbf-thumb mt-2">
                                 {{if $banner.MobileImage}}
-                                    <img src="{{$.MEDIA_PATH}}{{$banner.MobileImage}}" alt="banner mobile" height="60">
+                                    <a class="js-zoom" href="{{$.MEDIA_PATH}}{{$banner.MobileImage}}" title="برای بزرگ‌نمایی کلیک کنید" style="display:flex;max-width:100%;max-height:100%;cursor:zoom-in">
+                                        <img src="{{$.MEDIA_PATH}}{{$banner.MobileImage}}" alt="banner mobile">
+                                    </a>
                                 {{else}}
-                                    <span class="text-muted">تعریف نشده — از تصویر دسکتاپ استفاده می‌شود</span>
+                                    <span class="text-muted small">تعریف نشده — از تصویر دسکتاپ استفاده می‌شود</span>
                                 {{end}}
                             </div>
                             {{if $banner.MobileImage}}
@@ -116,13 +188,17 @@
                         {{end}}
                         <span class="text-danger">{{.ERRORS.mobile_image}}</span>
                     </div>
-                    <div class="col-md-6 form-group">
+                </div>
+
+                <div class="row">
+                    <div class="col-12 form-group">
                         <label>راهنما</label>
-                        <div class="p-3 bg-light border rounded text-muted small">
-                            ۱. تصویر دسکتاپ و موبایل جداگانه آپلود کنید (نسبت تصویر موبایل عمودی‌تر است).<br>
-                            ۲. اگر بنر فعالی نداشته باشید یا بازه زمانی‌اش تمام شده باشد،
-                            بخش بنر در فروشگاه کلاً حذف می‌شود (جای خالی نمی‌ماند).<br>
-                            ۳. لینک خالی یعنی بنر غیرکلیکی.
+                        <div class="sbf-help">
+                            <ul>
+                                <li>تصویر دسکتاپ و موبایل را جداگانه آپلود کنید (نسبت تصویر موبایل عمودی‌تر است).</li>
+                                <li>اگر بنر فعالی نداشته باشید یا بازه زمانی‌اش تمام شده باشد، بخش بنر در فروشگاه کلاً حذف می‌شود (جای خالی نمی‌ماند).</li>
+                                <li>لینک خالی یعنی بنر غیرکلیکی.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>

@@ -1,33 +1,147 @@
 {{define "modules/admin/html/admin_login"}}
-{{/*    {{template "head"}}*/}}
-{{/*    {{template "navbar"}}*/}}
-    <h1>admin login form</h1>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>ورود به پنل مدیریت</title>
+    <style>
+        @font-face {
+            font-family: 'Vazir';
+            src: url('/assets/dist/fonts/Vazir.woff2') format('woff2'),
+                 url('/assets/dist/fonts/Vazir.woff') format('woff');
+            font-weight: normal; font-style: normal; font-display: swap;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: 'Vazir', system-ui, -apple-system, sans-serif;
+            color: #1e293b;
+            background: radial-gradient(1200px 600px at 100% 0%, #312e81 0%, transparent 60%),
+                        radial-gradient(1000px 500px at 0% 100%, #4c1d95 0%, transparent 55%),
+                        linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(2, 6, 23, .45);
+            padding: 32px 28px 28px;
+            animation: rise .5s ease both;
+        }
+        @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        .brand { display: flex; justify-content: center; margin-bottom: 18px; }
+        .brand img { max-width: 180px; max-height: 64px; object-fit: contain; }
+        .brand-fallback {
+            width: 56px; height: 56px; border-radius: 14px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; font-weight: 700; font-size: 22px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        h1 { font-size: 1.35rem; text-align: center; margin: 0 0 4px; font-weight: 700; }
+        .subtitle { text-align: center; color: #64748b; font-size: .85rem; margin: 0 0 24px; }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+        .input-wrap { position: relative; }
+        .input-wrap .icon {
+            position: absolute; top: 50%; right: 14px; transform: translateY(-50%);
+            width: 20px; height: 20px; color: #94a3b8; pointer-events: none;
+        }
+        .input-wrap input {
+            width: 100%;
+            height: 48px;
+            padding: 0 44px 0 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: .95rem;
+            background: #f8fafc;
+            transition: border-color .15s, box-shadow .15s, background .15s;
+            outline: none;
+        }
+        .input-wrap input:focus {
+            border-color: #6366f1;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, .15);
+        }
+        .error { color: #dc2626; font-size: .78rem; margin-top: 6px; display: block; }
+        .alert {
+            border-radius: 12px; padding: 10px 14px; font-size: .82rem; margin-bottom: 16px;
+        }
+        .alert-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .btn-login {
+            width: 100%; height: 50px; border: none; border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: transform .08s, box-shadow .2s, filter .2s;
+            box-shadow: 0 10px 24px rgba(99, 102, 241, .35);
+        }
+        .btn-login:hover { filter: brightness(1.05); box-shadow: 0 14px 30px rgba(99, 102, 241, .45); }
+        .btn-login:active { transform: translateY(1px); }
+        .footer-note { text-align: center; color: #94a3b8; font-size: .75rem; margin-top: 22px; }
+        @media (max-width: 480px) {
+            body { padding: 16px; }
+            .login-card { padding: 26px 20px 22px; border-radius: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand">
+            <img src="/assets/images/logo/logo-fa.svg" alt="logo"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="brand-fallback" style="display:none;">A</div>
+        </div>
 
-    <form action="/admins/login" method="post">
-        <table>
-            <tr>
-                <td>mobile</td>
-                <td><input name="mobile" type="number" value="{{range .OLDS.mobile}}{{.}}{{end}}"></td>
-                <td>{{.ERRORS.mobile}}</td>
-            </tr>
-            <tr>
-                <td>password</td>
-                <td><input type="text" name="password" value=""></td>
-                <td>{{.ERRORS.password}}</td>
-            </tr>
-            <tr>
-                <td></td>
-                <td><input type="submit" value="login"></td>
-                <td>
-                    {{.MESSAGE}}
-                </td>
-            </tr>
-        </table>
-    </form>
+        <h1>ورود به پنل مدیریت</h1>
+        <p class="subtitle">برای ادامه، اطلاعات ورود را وارد کنید</p>
 
-    {{range $a,$key:=.}}
-        {{$a}}:{{$key}}<br>
-    {{end}}
+        {{if .MESSAGE}}
+            <div class="alert alert-info">{{.MESSAGE}}</div>
+        {{end}}
 
+        <form action="/admins/login" method="post" novalidate>
+            <div class="field">
+                <label for="mobile">شماره موبایل</label>
+                <div class="input-wrap">
+                    <input id="mobile" name="mobile" type="number" inputmode="numeric"
+                           placeholder="09xxxxxxxxx"
+                           value="{{range .OLDS.mobile}}{{.}}{{end}}">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="7" y="2" width="10" height="20" rx="2.5"></rect>
+                        <line x1="11" y1="18" x2="13" y2="18"></line>
+                    </svg>
+                </div>
+                {{if .ERRORS.mobile}}<span class="error">{{.ERRORS.mobile}}</span>{{end}}
+            </div>
+
+            <div class="field">
+                <label for="password">رمز عبور</label>
+                <div class="input-wrap">
+                    <input id="password" name="password" type="password"
+                           placeholder="••••••••" value="">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                    </svg>
+                </div>
+                {{if .ERRORS.password}}<span class="error">{{.ERRORS.password}}</span>{{end}}
+            </div>
+
+            <button type="submit" class="btn-login">ورود</button>
+        </form>
+
+        <div class="footer-note">پنل مدیریت فروشگاه</div>
+    </div>
+</body>
+</html>
 {{end}}
-<hr>

@@ -111,6 +111,7 @@ type AdminOrderItem struct {
 	ProductSalePrice     uint
 	ProductSku           string
 	ProductImage         string
+	ProductStock         uint
 	OrderItemAttributes  OrderItemAttributes
 }
 
@@ -139,6 +140,7 @@ func ToAdminOrderItem(oItem *entities.OrderItem) *AdminOrderItem {
 		ProductSalePrice:     oItem.SalePrice,
 		ProductSku:           oItem.Product.Sku,
 		ProductImage:         image,
+		ProductStock:         oItem.Product.AvailableStock,
 
 		OrderItemAttributes: *ToOrderItemAttributes(oItem.Product.VariantAttributeValues),
 	}

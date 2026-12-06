@@ -259,6 +259,20 @@ func GetProductStoragePath() string {
 	return storageURL("STORAGE_PRODUCT_PATH", "/uploads/media/products/")
 }
 
+// GetBrandStoragePath is the brand image URL prefix (bucket when storage is
+// active, the local /uploads mount otherwise). Must match Upload.brands
+// (public/uploads/media/brands/) — the folder the handler writes to.
+func GetBrandStoragePath() string {
+	return storageURL("STORAGE_BRAND_PATH", "/uploads/media/brands/")
+}
+
+// GetCategoryStoragePath is the category image URL prefix (bucket when storage
+// is active, the local /uploads mount otherwise). Must match Upload.categories
+// (public/uploads/media/categories/).
+func GetCategoryStoragePath() string {
+	return storageURL("STORAGE_CATEGORY_PATH", "/uploads/media/categories/")
+}
+
 // GetSiteBannerStoragePath is the site-banner image URL prefix. The local mount
 // must match Upload.site_banners (public/uploads/media/site-banners/) — the
 // folder the handler actually writes to. The banners prefix is only an S3

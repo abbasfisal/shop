@@ -175,20 +175,33 @@ func (oRepo *OrderRepository) UpdateOrderStatusAndNote(c *gin.Context, orderID i
 		return nil, err
 	}
 
-	// عدد منفی یک به این معنی هست که که ادمین نمیخواهد حالت پیشفرض وضعیت سفارش را تغییر دهد
+	// Build an explicit column map instead of Save(&order): Save rewrites every
+	// column (and can fail on associations), and the previous code swallowed
+	// that error with `return nil, nil`, so updates silently did nothing.
+	updates := map[string]interface{}{}
+	// عدد منفی یک یعنی ادمین نمی‌خواهد وضعیت را تغییر دهد
 	if req.Status != -1 {
-		// بررسی معتبر بودن وضعیت سفارش
-		//if req.Status < int(entities.OrderPending) || req.Status > int(entities.OrderCompleted) {
-		//	return fmt.Errorf("وضعیت سفارش نامعتبر است")
-		//}
-		order.OrderStatus = uint(req.Status)
+		updates["order_status"] = uint(req.Status)
 	}
-	if req.Note != "" {
-		order.Note = strings.TrimSpace(req.Note)
+	// خالی بودن یادداشت یعنی تغییر نکند (تا با یک انتخاب اشتباه پاک نشود)
+	if strings.TrimSpace(req.Note) != "" {
+		updates["note"] = strings.TrimSpace(req.Note)
 	}
 
-	if err := oRepo.db.WithContext(c).Save(&order).Error; err != nil {
-		return nil, nil
+	if len(updates) > 0 {
+		if err := oRepo.db.WithContext(c).
+			Model(&entities.Order{}).
+			Where("id = ?", orderID).
+			Updates(updates).Error; err != nil {
+			return nil, err
+		}
+		// reflect the new values on the returned struct
+		if v, ok := updates["order_status"]; ok {
+			order.OrderStatus = v.(uint)
+		}
+		if v, ok := updates["note"]; ok {
+			order.Note = v.(string)
+		}
 	}
 	return &order, nil
 }

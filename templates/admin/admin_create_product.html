@@ -295,6 +295,26 @@
     </div>
     <!-- /.content-wrapper -->
 
+    <!-- Rich text editor (TinyMCE) with graceful fallback to the plain textarea -->
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.tinymce) {
+                tinymce.init({
+                    selector: 'textarea[name="description"]',
+                    height: 420,
+                    directionality: 'rtl',
+                    menubar: false,
+                    branding: false,
+                    plugins: 'lists link table code image paste fullscreen',
+                    toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link table image | removeformat | code fullscreen',
+                    relative_urls: false,
+                    convert_urls: false
+                });
+            }
+        });
+    </script>
+
     <!-- Main Footer -->
     {{template "footer" .}}
 

@@ -286,31 +286,6 @@ func (a *AdminHandler) StoreProductInventory(c *gin.Context) {
 	return
 }
 
-func (a *AdminHandler) ShowProductGallery(c *gin.Context) {
-	pID, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		c.Redirect(http.StatusFound, "/admins/products/")
-		return
-	}
-
-	productShow, _, pErr := a.productSrv.Show(c.Request.Context(), "id", pID)
-
-	if pErr.Code == 404 {
-		c.Redirect(http.StatusFound, "/admins/products")
-		return
-	}
-	if pErr.Code == 500 {
-		response.Error500(c)
-		return
-	}
-	response.Render(c, http.StatusOK, "edit-gallery-product", gin.H{
-		"TITLE":      "ویرایش تصاویر محصول",
-		"PRODUCT":    productShow,
-		"MEDIA_PATH": util.GetProductStoragePath(),
-	})
-	return
-}
-
 func (a *AdminHandler) DeleteProductImage(c *gin.Context) {
 
 	imageID, err := strconv.Atoi(c.Param("id"))
