@@ -142,7 +142,7 @@
                                         {{if .SHIPPING_FREE}}
                                         <span class="fanumber currency color-secondary-500 text-strong-2 ms-2">رایگان</span>
                                         {{else}}
-                                        <span class="fanumber currency color-gray-800 text-strong-2 ms-2">{{.SHIPPING_FEE}}</span>
+                                        <span class="fanumber currency color-gray-800 text-strong-2 ms-2">{{formatNumber .SHIPPING_FEE}}</span>
                                         <i class="icon-toman icon-fs-small me-1"></i>
                                         {{end}}
                                     </div>
@@ -194,7 +194,7 @@
 
                                         <div class="d-flex align-items-center mt-3 color-gray-600">
                                             <span class="text-strong fanumber me-1">قیمت کالاها ({{.AUTH.Cart.CartItem.TotalItemCount}})</span>
-                                            <span class="me-auto ms-1 text-strong-3 fanumber currency">{{.AUTH.Cart.CartItem.TotalSalePrice}}</span>
+                                            <span class="me-auto ms-1 text-strong-3 fanumber currency">{{formatNumber .AUTH.Cart.CartItem.TotalSalePrice}}</span>
                                             <i class="icon-toman icon-fs-small"></i>
                                         </div>
 
@@ -202,14 +202,14 @@
                                             <div class="d-flex align-items-center">
                                                 <span class="text-strong fanumber me-1">هزینه ارسال</span>
                                                 <span class="me-auto ms-1 text-strong-3 fanumber currency">
-                                                    {{if .SHIPPING_FREE}}رایگان{{else}}{{.SHIPPING_FEE}}{{end}}
+                                                    {{if .SHIPPING_FREE}}رایگان{{else}}{{formatNumber .SHIPPING_FEE}}{{end}}
                                                 </span>
                                                 {{if not .SHIPPING_FREE}}<i class="icon-toman icon-fs-small"></i>{{end}}
                                             </div>
                                             {{if gt .PACKAGING_FEE 0}}
                                             <div class="d-flex align-items-center mt-2">
                                                 <span class="text-strong fanumber me-1">هزینه آماده‌سازی</span>
-                                                <span class="me-auto ms-1 text-strong-3 fanumber currency">{{.PACKAGING_FEE}}</span>
+                                                <span class="me-auto ms-1 text-strong-3 fanumber currency">{{formatNumber .PACKAGING_FEE}}</span>
                                                 <i class="icon-toman icon-fs-small"></i>
                                             </div>
                                             {{end}}
@@ -217,7 +217,7 @@
 
                                         <div class="d-flex align-items-center mt-3 color-gray-600">
                                             <span class="text-strong me-1">قابل پرداخت</span>
-                                            <span class="me-auto ms-1 text-strong-3 fanumber currency">{{.GRAND_TOTAL}}</span>
+                                            <span class="me-auto ms-1 text-strong-3 fanumber currency">{{formatNumber .GRAND_TOTAL}}</span>
                                             <i class="icon-toman icon-fs-small"></i>
                                         </div>
 

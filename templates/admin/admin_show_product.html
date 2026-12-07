@@ -124,7 +124,7 @@
                             <div class="card h-100">
                                 <div class="card-header d-flex align-items-center">
                                     <b>تصاویر محصول</b>
-
+                                    <a href="/admins/products/{{$p.ID}}/edit#galleryCard" class="btn btn-sm btn-outline-primary mr-auto">مدیریت تصاویر</a>
                                 </div>
                                 <div class="card-body">
                                     {{if $p.Images}}
@@ -229,11 +229,11 @@
                         <div class="card-header"><b>سایر عملیات</b></div>
                         <div class="card-body">
                             <a href="/admins/products/{{$p.ID}}/edit" class="btn btn-outline-primary mb-2"><i class="fa fa-edit ml-1"></i> ویرایش محصول</a>
-                            <a href="/admins/products/{{$p.ID}}/show-gallery" class="btn btn-outline-secondary mb-2"><i class="fa fa-image ml-1"></i> تصاویر</a>
+                            <a href="/admins/products/{{$p.ID}}/edit#galleryCard" class="btn btn-outline-secondary mb-2"><i class="fa fa-image ml-1"></i> تصاویر</a>
                             <a href="/admins/products/{{$p.ID}}/add-feature" class="btn btn-outline-secondary mb-2"><i class="fa fa-plus ml-1"></i> افزودن صفت</a>
                             <a href="/admins/products/{{$p.ID}}/show-feature" class="btn btn-outline-secondary mb-2"><i class="fa fa-list ml-1"></i> مشاهده صفات</a>
                             <a href="/admins/products/{{$p.ID}}/add-attributes" class="btn btn-outline-secondary mb-2"><i class="fa fa-sliders ml-1"></i> ویژگی‌ها</a>
-                            <a href="/admins/products/{{$p.ID}}/add-inventory" class="btn btn-outline-secondary mb-2"><i class="fa fa-archive ml-1"></i> موجودی</a>
+                            <a href="/admins/products/{{$p.ID}}/edit" class="btn btn-outline-secondary mb-2"><i class="fa fa-archive ml-1"></i> موجودی</a>
                         </div>
                     </div>
                 {{else}}

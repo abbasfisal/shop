@@ -27,7 +27,6 @@ import (
 	"shop/bootstrap"
 	"shop/domain/domain_err"
 	"shop/infrastructure/messages"
-	"shop/interfaces/http/requests/admin"
 	"shop/interfaces/http/response"
 	"shop/pkg/errors"
 	"shop/pkg/old"
@@ -189,100 +188,7 @@ func (a *AdminHandler) StoreProductsAddAttributes(c *gin.Context) {
 
 	sessions.Set(c, "message", " ویژگی ها برای محصول با موفقیت ایجاد گردید | لطفا موجودی اضافه نمایید")
 
-	c.Redirect(http.StatusFound, fmt.Sprintf("/admins/products/%d/add-inventory", productID))
-	return
-}
-
-func (a *AdminHandler) ShowProductInventory(c *gin.Context) {
-	productID, pErr := strconv.Atoi(c.Param("id"))
-	if pErr != nil {
-		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
-		c.Redirect(http.StatusFound, "/admins/products")
-		return
-	}
-
-	//fetch productResult data and productResult-attributes relation
-	fmt.Println("show productResult inventory : productResult id : ", productID)
-	productResult, err := a.productSrv.FetchByProductID(c, productID)
-
-	if err.Code == 404 {
-		url := fmt.Sprintf("/admins/products/%d/add-attributes", productID)
-		sessions.Set(c, "message", domain_err.RecordNotFound)
-
-		c.Redirect(http.StatusFound, url)
-		return
-	}
-
-	productData, productErr := a.productSrv.FetchProductAttributes(c, productID)
-	if productErr.Code == 404 {
-		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, "/admins/products")
-		return
-	}
-	if productErr.Code == 500 {
-		sessions.Set(c, "message", domain_err.InternalServerError)
-		c.Redirect(http.StatusFound, "/admins/products")
-		return
-	}
-
-	response.Render(c, 200, "inventory", gin.H{
-		"TITTLE":     "Product Inventory",
-		"PRODUCT_ID": productID,
-		"PRODUCT": gin.H{
-			"Inventory": productData["inventories"],
-			"Product":   productData["productResult"],
-		},
-		"PRODUCT_ATTRIBUTES": productResult.ProductAttributes,
-	})
-	return
-}
-
-func (a *AdminHandler) StoreProductInventory(c *gin.Context) {
-	productID, pErr := strconv.Atoi(c.Param("id"))
-	urlAdminProudcts := "/admins/products"
-	if pErr != nil {
-		errors.Init()
-		errors.SetFromErrors(pErr)
-		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
-
-		c.Redirect(http.StatusFound, urlAdminProudcts)
-		return
-	}
-
-	//binding
-	var req requests.CreateProductInventoryRequest
-	url := fmt.Sprintf("/admins/products/%d/add-inventory", productID)
-	_ = c.Request.ParseForm()
-	err := c.ShouldBind(&req)
-	if err != nil {
-		errors.Init()
-		errors.SetFromErrors(err)
-		sessions.Set(c, "errors", errors.ToString())
-
-		old.Init()
-		old.Set(c)
-		sessions.Set(c, "olds", old.ToString())
-
-		c.Redirect(http.StatusFound, url)
-		return
-	}
-
-	//insert with transaction [product inventory - product-inventory-attribute ]
-	iErr := a.productSrv.CreateInventory(c, productID, &req)
-	if iErr.Code == 404 {
-		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, urlAdminProudcts)
-		return
-	}
-	if iErr.Code == 500 {
-		sessions.Set(c, "message", domain_err.InternalServerError)
-		c.Redirect(http.StatusFound, urlAdminProudcts)
-		return
-	}
-
-	sessions.Set(c, "message", custom_messages.ProductInventoryCreatedSuccessfully)
-
-	c.Redirect(http.StatusFound, url)
+	c.Redirect(http.StatusFound, fmt.Sprintf("/admins/products/%d/edit", productID))
 	return
 }
 
@@ -456,7 +362,6 @@ func (a *AdminHandler) DeleteProductInventoryAttribute(c *gin.Context) {
 
 	sessions.Set(c, "message", custom_messages.DeleteSuccessfully)
 
-	//todo: when delete is successfully we have to redirect to admins/products/:id/add-inventory
 	c.Redirect(http.StatusFound, c.Request.Referer())
 	return
 }

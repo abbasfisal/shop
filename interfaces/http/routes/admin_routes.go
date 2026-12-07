@@ -183,8 +183,6 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/products/:id/add-attributes", adminHlr.ProductsAddAttributes)
 		authGrp.POST("/admins/products/:id/add-attributes", adminHlr.StoreProductsAddAttributes)
 		//product-inventory
-		authGrp.GET("/admins/products/:id/add-inventory", adminHlr.ShowProductInventory)
-		authGrp.POST("/admins/products/:id/add-inventory", adminHlr.StoreProductInventory)
 		authGrp.GET("/admins/product-inventory-attributes/:id/delete", adminHlr.DeleteProductInventoryAttribute)
 		authGrp.GET("/admins/inventories/:id/delete", adminHlr.DeleteInventory)
 		authGrp.POST("/admins/inventories/:id/append-attributes", adminHlr.AppendAttribute)

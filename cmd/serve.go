@@ -16,6 +16,7 @@ import (
 	PublicRoutes "shop/interfaces/http/routes"
 	"shop/pkg/logging"
 	"shop/pkg/util"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -84,6 +85,28 @@ func RunHttpServer(ctx context.Context, dependencies *bootstrap.Dependencies, em
 		// description) as trusted HTML so it renders as markup instead of being
 		// escaped. Only use it for content written by admins in the panel.
 		"safeHTML": func(s string) template.HTML { return template.HTML(s) },
+		// formatNumber groups an unsigned integer with thousands separators
+		// (e.g. 104000 → "104,000"). The .fanumber CSS/JS class then converts
+		// the digits to Persian, so prices read cleanly in the storefront.
+		"formatNumber": func(v uint) string {
+			s := strconv.FormatUint(uint64(v), 10)
+			neg := false
+			if len(s) > 0 && s[0] == '-' {
+				neg = true
+				s = s[1:]
+			}
+			var b strings.Builder
+			for i, r := range s {
+				if i > 0 && (len(s)-i)%3 == 0 {
+					b.WriteByte(',')
+				}
+				b.WriteRune(r)
+			}
+			if neg {
+				return "-" + b.String()
+			}
+			return b.String()
+		},
 		// hasPrefix is the mirror of hasSuffix (used to tell an uploaded
 		// image path from a bundled /assets one in the hero slider).
 		"hasPrefix": func(s, prefix string) bool {
