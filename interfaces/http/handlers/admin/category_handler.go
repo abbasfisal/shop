@@ -41,6 +41,12 @@ func (a *AdminHandler) IndexCategory(c *gin.Context) {
 		"TITLE":      "لیست دسته بندی",
 		"CATEGORIES": categories,
 		"MEDIA_PATH": util.GetCategoryStoragePath(),
+		// ?q= → از صفحهٔ نمایش محصول می‌آییم تا دستهٔ موردنظر همان‌جا جستجو شود
+		"Q": c.Query("q"),
+		// فلش مودال: وقتی ویرایش در مودال با خطا مواجه شد، پس از redirect
+		// همان مودال دوباره باز می‌شود (خواندن با Flash یعنی یک‌بار مصرف).
+		"MODAL_KIND": sessions.Flash(c, "modal_kind"),
+		"MODAL_ID":   sessions.Flash(c, "modal_id"),
 	})
 	return
 }
@@ -157,61 +163,8 @@ func (a *AdminHandler) StoreCategory(c *gin.Context) {
 	return
 }
 
-func (a *AdminHandler) ShowCategory(c *gin.Context) {
-
-	catID, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		catID = 1
-	}
-	cat, catErr := a.categorySrv.Show(context.TODO(), catID)
-	if catErr.Code == 404 {
-		response.Render(c, http.StatusOK, "modules/admin/html/admin_index_category", gin.H{
-			"MESSAGE": domain_err.RecordNotFound,
-		})
-		return
-	}
-	if catErr.Code == 500 {
-		response.Error500(c)
-		return
-	}
-
-	response.Render(c, http.StatusOK, "modules/admin/html/admin_show_category", gin.H{
-		"TITLE":    "show a category",
-		"CATEGORY": cat,
-	})
-	return
-}
-
-func (a *AdminHandler) EditCategory(c *gin.Context) {
-	catID, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
-		sessions.Set(c, "message", domain_err.IDIsNotCorrect)
-		c.Redirect(http.StatusFound, "/admins/categories/")
-		return
-	}
-
-	cat, cErr := a.categorySrv.Show(c.Request.Context(), catID)
-	categories, _ := a.categorySrv.GetAllCategories(c)
-
-	if cErr.Code == 500 {
-		sessions.Set(c, "message", domain_err.InternalServerError)
-		c.Redirect(http.StatusFound, "/admins/categories/")
-		return
-	}
-	if cErr.Code == 404 {
-		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, "/admins/categories/")
-		return
-	}
-
-	response.Render(c, http.StatusOK, "admin_edit_category",
-		gin.H{
-			"TITLE":      "ویرایش دسته بندی",
-			"CATEGORY":   cat,
-			"CATEGORIES": categories,
-		})
-	return
-}
+// ShowCategory / EditCategory حذف شدند: نمایش و ویرایش دسته‌بندی حالا
+// داخل مودال‌های همان صفحهٔ لیست (/admins/categories) انجام می‌شود.
 
 func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 
@@ -227,7 +180,13 @@ func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 		return
 	}
 
-	url := fmt.Sprintf("/admins/categories/%d/edit", catID)
+	// ویرایش از مودال همان صفحهٔ لیست انجام می‌شود؛ پس از هر خطا باید به لیست
+	// برگردیم و مودال ویرایش همان دسته دوباره باز شود.
+	url := "/admins/categories"
+	keepModalOpen := func() {
+		sessions.Set(c, "modal_kind", "edit")
+		sessions.Set(c, "modal_id", strconv.Itoa(catID))
+	}
 
 	var req requests.UpdateCategoryRequest
 	_ = c.Request.ParseForm()
@@ -240,6 +199,7 @@ func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 		old.Init()
 		old.Set(c)
 		sessions.Set(c, "olds", old.ToString())
+		keepModalOpen()
 
 		c.Redirect(http.StatusFound, url)
 		return
@@ -248,7 +208,7 @@ func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 	categoryData, catErr := a.categorySrv.Show(c, catID)
 	if catErr.Code == 404 {
 		sessions.Set(c, "message", domain_err.RecordNotFound)
-		c.Redirect(http.StatusFound, c.Request.Referer())
+		c.Redirect(http.StatusFound, url)
 		return
 	}
 	if catErr.Code == 500 {
@@ -267,6 +227,7 @@ func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 			old.Init()
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
+			keepModalOpen()
 
 			c.Redirect(http.StatusFound, url)
 			return
@@ -294,6 +255,7 @@ func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 			old.Init()
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
+			keepModalOpen()
 
 			c.Redirect(http.StatusFound, url)
 			return
@@ -312,6 +274,7 @@ func (a *AdminHandler) UpdateCategory(c *gin.Context) {
 			old.Init()
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
+			keepModalOpen()
 
 			c.Redirect(http.StatusFound, url)
 

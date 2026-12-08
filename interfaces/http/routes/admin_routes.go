@@ -127,8 +127,6 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/categories", adminHlr.IndexCategory)
 		authGrp.GET("/admins/categories/create", adminHlr.CreateCategory)
 		authGrp.POST("/admins/categories", adminHlr.StoreCategory)
-		authGrp.GET("/admins/categories/:id", adminHlr.ShowCategory)
-		authGrp.GET("/admins/categories/:id/edit", adminHlr.EditCategory)
 		authGrp.POST("/admins/categories/:id", adminHlr.UpdateCategory)
 		authGrp.GET("/admins/categories/:id/products", adminHlr.CategoryProducts)
 
@@ -191,8 +189,6 @@ func SetAdminRoutes(r *gin.Engine, dep *bootstrap.Dependencies) {
 		authGrp.GET("/admins/brands", adminHlr.IndexBrand)
 		authGrp.GET("/admins/brands/create", adminHlr.ShowCreateBrand)
 		authGrp.POST("/admins/brands/create", adminHlr.StoreBrand)
-		authGrp.GET("/admins/brands/:id", adminHlr.ShowBrand)
-		authGrp.GET("/admins/brands/:id/edit", adminHlr.EditBrand)
 		authGrp.GET("/admins/brands/:id/products", adminHlr.BrandProducts)
 		authGrp.POST("/admins/brands/:id/edit", adminHlr.UpdateBrand)
 

@@ -103,9 +103,9 @@
                                     </div>
                                     <table class="table table-sm mb-3">
                                         <tr><td class="text-muted" style="width:130px">دسته‌بندی</td>
-                                            <td>{{if $p.Category}}<a href="/admins/categories/{{$p.Category.ID}}">{{$p.Category.Title}}</a>{{else}}—{{end}}</td></tr>
+                                            <td>{{if $p.Category}}<a href="/admins/categories?q={{urlquery $p.Category.Title}}" title="نمایش در لیست دسته‌بندی‌ها">{{$p.Category.Title}}</a>{{else}}—{{end}}</td></tr>
                                         <tr><td class="text-muted">برند</td>
-                                            <td>{{if $p.Brand}}<a href="/admins/brands/{{$p.Brand.ID}}">{{$p.Brand.Title}}</a>{{else}}—{{end}}</td></tr>
+                                            <td>{{if $p.Brand}}<a href="/admins/brands?q={{urlquery $p.Brand.Title}}" title="نمایش در لیست برندها">{{$p.Brand.Title}}</a>{{else}}—{{end}}</td></tr>
                                         <tr><td class="text-muted">بازه قیمت</td>
                                             <td class="fanumber">{{if and (gt $p.MinPrice 0) (ne $p.MinPrice $p.MaxPrice)}}از {{printf "%d" $p.MinPrice}} تا {{printf "%d" $p.MaxPrice}} تومان{{else}}{{printf "%d" $p.EffectivePrice}} تومان{{end}}</td></tr>
                                         {{if $p.ExpiresAt}}<tr><td class="text-muted">تاریخ انقضا</td><td class="fanumber">{{jalaliDate $p.ExpiresAt}}</td></tr>{{end}}

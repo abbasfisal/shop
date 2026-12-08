@@ -1,6 +1,10 @@
 {{define "modules/admin/html/admin_index_category"}}
     {{template "head" .}}
     <style>
+        /* ===== toolbar ===== */
+        .cat-toolbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .cat-search { width: 250px; }
+
         .cat-thumb {
             width: 64px; height: 44px;
             border: 1px solid var(--admin-border, #e2e8f0);
@@ -9,6 +13,91 @@
             overflow: hidden; text-decoration: none; cursor: zoom-in;
         }
         .cat-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .cat-thumb-lg {
+            width: 140px; height: 100px;
+            border: 1px solid var(--admin-border, #e2e8f0);
+            border-radius: 10px; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .cat-thumb-lg img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+        /* ===== درخت: تفکیک گروه‌ها ===== */
+        #catTable tbody tr.cat-row-root { background: #f2f7ff; }
+        #catTable tbody tr.cat-row-root:hover { background: #e8f1ff; }
+        #catTable tbody tr.cat-row-root td { border-top: 2px solid #dbe7fb; }
+        #catTable tbody tr:first-child td { border-top: 0; }
+        /* نوار کناری گروه: ردیف والد مثل هدر گروه رفتار می‌کند */
+        #catTable tbody tr.cat-row-root td:first-child { border-inline-start: 3px solid #3b82f6; }
+
+        /* تورفتگی = عمق دسته؛ راهنمای عمودی + آرنج افقی، از والد تا آخرین زیرمجموعه */
+        .cat-col-title { position: relative; padding-inline-start: calc(16px + 22px * var(--d, 0)); }
+        .cat-col-title::after {
+            content: '';
+            position: absolute; top: 0; bottom: 0;
+            inset-inline-start: 16px;
+            width: calc(22px * var(--d, 0));
+            background-image: linear-gradient(to right, #cbd9f2 0 2px, transparent 2px);
+            background-size: 22px 100%;
+            background-position: 11px 0;
+            background-repeat: repeat-x;
+            pointer-events: none;
+        }
+        .cat-col-title::before {
+            content: '';
+            position: absolute; top: 50%;
+            inset-inline-start: calc(16px + 22px * var(--d, 0) - 11px);
+            width: 11px;
+            border-top: 2px solid #cbd9f2;
+            transform: translateY(-1px);
+            pointer-events: none;
+        }
+        tr[data-depth="0"] .cat-col-title::before,
+        tr[data-depth="0"] .cat-col-title::after { content: none; }
+
+        .cat-title-cell { display: flex; align-items: center; gap: .5rem; }
+        .cat-toggle {
+            flex: 0 0 auto;
+            width: 24px; height: 24px;
+            border: 1px solid var(--admin-border, #e2e8f0);
+            border-radius: 6px; background: #fff; color: #64748b;
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0; line-height: 1; cursor: pointer;
+            transition: transform .15s ease, background .15s ease;
+        }
+        .cat-toggle:hover { background: #eff6ff; color: #2563eb; }
+        .cat-toggle i { font-size: 12px; transition: transform .15s ease; }
+        .cat-toggle.is-collapsed i { transform: rotate(-90deg); }
+        .cat-toggle-spacer { flex: 0 0 auto; width: 24px; height: 24px; display: inline-block; }
+
+        .cat-parent {
+            font-weight: 600; color: #2563eb;
+            text-decoration: none; border-bottom: 1px dashed #bfdbfe;
+            background: none; border-top: 0; border-inline: 0; padding: 0; cursor: pointer;
+        }
+        .cat-parent:hover { color: #1d4ed8; border-bottom-style: solid; }
+        .cat-path {
+            color: var(--muted, #94a3b8); font-size: .78rem; margin-top: .2rem;
+            word-break: break-word;
+        }
+        .cat-path .fa { opacity: .6; }
+
+        .cat-kids-badge { font-size: .72rem; background: #eef2ff; color: #4338ca; }
+
+        /* حالت مخفی‌شدن: هم جستجو هم جمع‌کردن درخت با هین کلاس کار می‌کنند
+           (با !important تا بر inline-style صفحه‌بند جدول هم غلبه کند) */
+        #catTable tbody tr.cat-hidden { display: none !important; }
+        #catTable tbody tr.cat-force-show { display: table-row !important; }
+        .cat-empty { display: none; }
+
+        /* Bootstrap 4 gap helpers (used by the modals) */
+        .gap-2 { gap: .5rem; }
+        .gap-3 { gap: 1rem; }
+
+        /* مودال نمایش */
+        .show-grid { display: grid; grid-template-columns: 130px 1fr; gap: .5rem 1rem; }
+        .show-grid dt { color: var(--muted, #94a3b8); font-weight: 600; }
+        .show-grid dd { margin: 0; word-break: break-word; }
+
         .sb-lightbox {
             display: none; position: fixed; inset: 0; z-index: 2000;
             background: rgba(2, 6, 23, .85);
@@ -18,6 +107,13 @@
         .sb-lightbox img {
             max-width: 96vw; max-height: 92vh; object-fit: contain;
             border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+
+        @media (max-width: 767.98px) {
+            .cat-search { width: 100%; }
+            .cat-toolbar { width: 100%; }
+            .show-grid { grid-template-columns: 1fr; }
+            .show-grid dt { margin-top: .5rem; }
         }
     </style>
     <!-- navbar -->
@@ -45,21 +141,45 @@
                 {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
 
                 <div class="card">
-                    <div class="card-header d-flex align-items-center">
-                        <h3 class="card-title mb-0"><i class="fa fa-sitemap text-primary ml-2"></i> دسته‌بندی‌ها</h3>
-                        <button type="button" class="btn btn-primary btn-sm mr-auto"
-                                data-toggle="modal" data-target="#createCategoryModal">
-                            <i class="fa fa-plus"></i> دسته‌بندی جدید
-                        </button>
+                    <div class="card-header d-flex align-items-center flex-wrap">
+                        <h3 class="card-title mb-0">
+                            <i class="fa fa-sitemap text-primary ml-2"></i> دسته‌بندی‌ها
+                            <small class="text-muted mr-2" id="catStats">
+                                ({{len .CATEGORIES.Data}} مورد)
+                            </small>
+                        </h3>
+                        <div class="cat-toolbar mr-auto">
+                            <div class="input-group input-group-sm cat-search">
+                                <input type="search" id="catSearch" class="form-control"
+                                       placeholder="جستجو در عنوان، اسلاگ یا مسیر…"
+                                       value="{{.Q}}" autocomplete="off">
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="catExpandAll"
+                                    title="باز کردن زیرمجموعه‌های همهٔ دسته‌ها">
+                                <i class="fa fa-angle-double-down ml-1"></i> باز کردن همه
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="catCollapseAll"
+                                    title="جمع کردن زیرمجموعه‌های همهٔ دسته‌ها">
+                                <i class="fa fa-angle-double-up ml-1"></i> جمع کردن همه
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    data-toggle="modal" data-target="#createCategoryModal">
+                                <i class="fa fa-plus"></i> دسته‌بندی جدید
+                            </button>
+                        </div>
                     </div>
                     <div class="card-body p-0">
                         {{if .CATEGORIES.Data}}
                             <div class="table-responsive">
-                                <table class="table table-hover js-paginate">
+                                <table class="table table-hover js-paginate" id="catTable" data-media="{{$.MEDIA_PATH}}">
                                     <thead>
                                         <tr>
-                                            <th>#</th>
+                                            <th style="width: 56px">#</th>
                                             <th>عنوان</th>
+                                            <th style="min-width: 230px">والد / مسیر</th>
                                             <th>اولویت</th>
                                             <th>اسلاگ</th>
                                             <th>تصویر</th>
@@ -69,9 +189,53 @@
                                     </thead>
                                     <tbody>
                                         {{range .CATEGORIES.Data}}
-                                            <tr>
+                                            <tr data-id="{{.ID}}"
+                                                data-parent="{{.UintParentID}}"
+                                                data-depth="{{.Depth}}"
+                                                data-title="{{.Title}}"
+                                                data-slug="{{.Slug}}"
+                                                data-priority="{{if .Priority}}{{.Priority}}{{end}}"
+                                                data-status="{{if .Status}}1{{end}}"
+                                                data-image="{{.Image}}"
+                                                data-search="{{.Title}} {{.Slug}} {{.Path}} {{.ParentTitle}}"
+                                                class="{{if eq .Depth 0}}cat-row-root{{end}}">
                                                 <td class="text-muted">{{.ID}}</td>
-                                                <td class="font-weight-bold">{{.Title}}</td>
+                                                <td class="cat-col-title" style="--d: {{.Depth}}">
+                                                    <div class="cat-title-cell">
+                                                        {{if .ChildrenCount}}
+                                                            <button type="button" class="cat-toggle"
+                                                                    data-toggle-id="{{.ID}}"
+                                                                    title="جمع/باز کردن زیرمجموعه‌ها"
+                                                                    aria-expanded="true">
+                                                                <i class="fa fa-caret-down"></i>
+                                                            </button>
+                                                        {{else}}
+                                                            <span class="cat-toggle-spacer"></span>
+                                                        {{end}}
+                                                        <span class="font-weight-bold">{{.Title}}</span>
+                                                        {{if .ChildrenCount}}
+                                                            <span class="badge cat-kids-badge">
+                                                                {{.ChildrenCount}} زیرمجموعه
+                                                            </span>
+                                                        {{end}}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    {{if .ParentTitle}}
+                                                        <button type="button" class="cat-parent js-cat-edit"
+                                                                data-id="{{.UintParentID}}"
+                                                                title="ویرایش دستهٔ والد">{{.ParentTitle}}</button>
+                                                        <div class="cat-path">
+                                                            <i class="fa fa-angle-left ml-1"></i>
+                                                            <span dir="auto">{{.Path}}</span>
+                                                        </div>
+                                                    {{else}}
+                                                        <span class="badge badge-light border text-muted">
+                                                            <i class="fa fa-home ml-1"></i>دستهٔ اصلی
+                                                        </span>
+                                                        <div class="cat-path"><span dir="auto">{{.Path}}</span></div>
+                                                    {{end}}
+                                                </td>
                                                 <td>{{if eq .Priority nil}}-{{else}}{{.Priority}}{{end}}</td>
                                                 <td><span class="text-muted" dir="ltr">{{.Slug}}</span></td>
                                                 <td>
@@ -92,12 +256,14 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <div class="table-actions">
-                                                        <a href="/admins/categories/{{.ID}}/edit" class="btn-icon btn-edit" title="ویرایش">
+                                                        <button type="button" class="btn-icon btn-edit js-cat-edit"
+                                                                data-id="{{.ID}}" title="ویرایش">
                                                             <i class="fa fa-edit"></i>
-                                                        </a>
-                                                        <a href="/admins/categories/{{.ID}}" class="btn-icon btn-view" title="مشاهده">
+                                                        </button>
+                                                        <button type="button" class="btn-icon btn-view js-cat-view"
+                                                                data-id="{{.ID}}" title="مشاهده">
                                                             <i class="fa fa-eye"></i>
-                                                        </a>
+                                                        </button>
                                                         <a href="/admins/categories/{{.ID}}/products" class="btn-icon btn-box" title="محصولات">
                                                             <i class="fa fa-cube"></i>
                                                         </a>
@@ -107,6 +273,16 @@
                                         {{end}}
                                     </tbody>
                                 </table>
+                                <div class="text-center text-muted py-5 cat-empty" id="catNoResult">
+                                    <i class="fa fa-search fa-2x mb-2"></i>
+                                    <p class="mb-0">دسته‌بندی‌ای مطابق جستجو پیدا نشد.</p>
+                                </div>
+                            </div>
+                            <div class="px-3 py-2 text-muted small border-top">
+                                <i class="fa fa-info-circle ml-1"></i>
+                                ردیف‌های تیره با نوار آبی، دستهٔ اصلی (ریشه) هستند؛ زیرمجموعه‌ها با تورفتگی و
+                                خط راهنما زیر آن‌ها لیست شده‌اند. روی فلش کنار عنوان برای جمع/باز کردن
+                                زیرمجموعه‌ها کلیک کنید.
                             </div>
                         {{else}}
                             <div class="text-center text-muted py-5">
@@ -137,12 +313,14 @@
                     <div class="modal-body">
                         <div class="form-group">
                             <label>دسته‌بندی والد</label>
+                            {{/* لیست سلسله‌مراتبی: زیرمجموعه‌ها با تورفتگی زیر والدشان می‌آیند */}}
                             <select name="parent_id" class="form-control">
-                                <option value="0">بدون والد</option>
+                                <option value="0"{{if $.OLDS.parent_id}}{{if eq (index $.OLDS.parent_id 0) "0"}} selected{{end}}{{end}}>بدون والد (دستهٔ اصلی)</option>
                                 {{range .CATEGORIES.Data}}
-                                    <option value="{{.ID}}">{{.Title}}</option>
+                                    <option value="{{.ID}}"{{if $.OLDS.parent_id}}{{if eq (index $.OLDS.parent_id 0) (printf "%d" .ID)}} selected{{end}}{{end}}>{{.IndentedTitle}}</option>
                                 {{end}}
                             </select>
+                            <small class="text-muted">دسته‌های تورفتگی‌دار زیرمجموعهٔ دستهٔ بالای خودشان هستند.</small>
                         </div>
                         <div class="form-group">
                             <label>اولویت</label>
@@ -187,13 +365,500 @@
         </div>
     </div>
 
-    {{if .ERRORS}}
+    <!-- Edit Category Modal -->
+    <div class="modal fade" id="editCategoryModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="editCategoryForm" action="/admins/categories/0" method="post" enctype="multipart/form-data"
+                      data-keep-parent="{{if $.OLDS.parent_id}}1{{end}}">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fa fa-edit ml-2"></i> ویرایش دسته‌بندی
+                            <span class="text-muted small" id="editCatId"></span>
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>دسته‌بندی والد</label>
+                            <select name="parent_id" class="form-control" id="editCatParent">
+                                <option value="0"{{if $.OLDS.parent_id}}{{if eq (index $.OLDS.parent_id 0) "0"}} selected{{end}}{{end}}>بدون والد (دستهٔ اصلی)</option>
+                                {{range .CATEGORIES.Data}}
+                                    <option value="{{.ID}}"{{if $.OLDS.parent_id}}{{if eq (index $.OLDS.parent_id 0) (printf "%d" .ID)}} selected{{end}}{{end}}>{{.IndentedTitle}}</option>
+                                {{end}}
+                            </select>
+                            <div class="text-danger small mt-1 js-err" data-field="parent_id">{{.ERRORS.parent_id}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>اولویت</label>
+                            <input type="number" name="priority" class="form-control" id="editCatPriority"
+                                   value="{{range .OLDS.priority}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1 js-err" data-field="priority">{{.ERRORS.priority}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>عنوان</label>
+                            <input type="text" name="title" class="form-control" id="editCatTitle"
+                                   value="{{range .OLDS.title}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1 js-err" data-field="title">{{.ERRORS.title}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>اسلاگ</label>
+                            <input type="text" name="slug" class="form-control" dir="ltr" id="editCatSlug"
+                                   value="{{range .OLDS.slug}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1 js-err" data-field="slug">{{.ERRORS.slug}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>تصویر</label>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="cat-thumb-lg" id="editCatPreviewWrap" style="display: none">
+                                    <img id="editCatPreview" src="" alt="">
+                                </div>
+                                <small class="text-muted">تصویر فعلی دسته‌بندی</small>
+                            </div>
+                            <div class="custom-file">
+                                <input type="file" name="image" class="custom-file-input" id="editCatImage">
+                                <label class="custom-file-label" for="editCatImage">فایل جدید (اختیاری)</label>
+                            </div>
+                            <div class="text-danger small mt-1 js-err" data-field="image">{{.ERRORS.image}}</div>
+                        </div>
+                        <div class="form-group mb-0">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" name="status" id="editCatStatus"
+                                       {{if .OLD.status}}checked{{end}}>
+                                <label class="custom-control-label" for="editCatStatus">فعال</label>
+                            </div>
+                        </div>
+                        {{if eq .MODAL_KIND "edit"}}
+                            <div class="alert alert-danger py-2 mt-3 mb-0 js-form-alert">
+                                <i class="fa fa-exclamation-triangle ml-1"></i>
+                                ویرایش انجام نشد؛ خطاها را برطرف کنید.
+                            </div>
+                        {{end}}
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-outline-secondary btn-sm mr-auto" id="editCatProducts"
+                           href="/admins/categories/0/products">
+                            <i class="fa fa-cube ml-1"></i> محصولات
+                        </a>
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> بروزرسانی</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Show Category Modal -->
+    <div class="modal fade" id="showCategoryModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa fa-eye ml-2 text-primary"></i> جزئیات دسته‌بندی
+                        <span class="text-muted small" id="showCatId"></span>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex flex-wrap align-items-start gap-3 mb-3">
+                        <div class="cat-thumb-lg" id="showCatImageWrap" style="display: none">
+                            <img id="showCatImage" src="" alt="">
+                        </div>
+                        <div>
+                            <h4 class="mb-1" id="showCatTitle"></h4>
+                            <div class="text-muted" dir="ltr" id="showCatSlug"></div>
+                            <div class="mt-2">
+                                <span id="showCatStatus" class="badge"></span>
+                                <span class="badge badge-light border" id="showCatKids"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <dl class="show-grid mb-0">
+                        <dt>شناسه</dt><dd id="showCatRowId"></dd>
+                        <dt>نوع</dt><dd id="showCatKind"></dd>
+                        <dt>والد</dt><dd id="showCatParent"></dd>
+                        <dt>مسیر کامل</dt><dd dir="auto" id="showCatPath"></dd>
+                        <dt>اولویت</dt><dd id="showCatPriority"></dd>
+                        <dt>تعداد زیرمجموعه</dt><dd id="showCatChildren"></dd>
+                        <dt>اسلاگ</dt><dd dir="ltr" id="showCatSlug2"></dd>
+                        <dt>تصویر</dt><dd dir="ltr" id="showCatImageName"></dd>
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-outline-secondary btn-sm" id="showCatProducts" href="#">
+                        <i class="fa fa-cube ml-1"></i> محصولات این دسته
+                    </a>
+                    <button type="button" class="btn btn-primary btn-sm" id="showCatEdit">
+                        <i class="fa fa-edit ml-1"></i> ویرایش
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">بستن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{if and .ERRORS (not .MODAL_KIND)}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             $('#createCategoryModal').modal('show');
         });
     </script>
     {{end}}
+
+    {{if .MODAL_KIND}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // بازگشت از خطای سمت سرور: مودال ویرایش همان دسته را دوباره باز کن
+            window.__reopenCategoryModal = "{{.MODAL_KIND}}:{{.MODAL_ID}}";
+        });
+    </script>
+    {{end}}
+
+    <!-- درخت دسته‌بندی: جستجو + جمع/باز کردن زیرمجموعه‌ها + مودال‌های ویرایش/نمایش -->
+    <script>
+        (function () {
+            var MEDIA = '{{$.MEDIA_PATH}}';
+            var table, rows = [], byId = {}, kids = {}, roots = [];
+            var collapsed = {};
+            var searchInput, noResult, stats;
+
+            function initCategoryTree() {
+                table = document.getElementById('catTable');
+                if (!table || table.__catTreeReady) { return; }
+                table.__catTreeReady = true;
+
+                var tbody = table.tBodies[0];
+                if (!tbody) { return; }
+
+                rows = Array.prototype.slice.call(tbody.rows);
+
+                // پاس اول: شناسه‌ها / پاس دوم: درخت (والد همیشه قبل از فرزند می‌آید،
+                // ولی برای داده‌های یتیم هم ایمن می‌مانیم)
+                rows.forEach(function (row) {
+                    byId[row.getAttribute('data-id')] = row;
+                });
+                rows.forEach(function (row) {
+                    var parent = row.getAttribute('data-parent');
+                    if (parent && parent !== '0' && byId[parent]) {
+                        (kids[parent] = kids[parent] || []).push(row);
+                    } else {
+                        roots.push(row);
+                    }
+                });
+
+                searchInput = document.getElementById('catSearch');
+                noResult = document.getElementById('catNoResult');
+                stats = document.getElementById('catStats');
+
+                if (stats) {
+                    stats.textContent = ' (' + rows.length + ' مورد — ' +
+                        roots.length + ' دستهٔ اصلی، ' + (rows.length - roots.length) + ' زیرمجموعه)';
+                }
+
+                bindTreeEvents();
+                bindModalEvents();
+                apply();
+                reopenModalIfNeeded();
+            }
+
+            function isCollapsedAway(row) {
+                var parent = row.getAttribute('data-parent');
+                while (parent && parent !== '0') {
+                    if (collapsed[parent]) { return true; }
+                    var parentRow = byId[parent];
+                    if (!parentRow) { break; }
+                    parent = parentRow.getAttribute('data-parent');
+                }
+                return false;
+            }
+
+            function selfMatches(row, q) {
+                return (row.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1;
+            }
+
+            // آیا خودِ ردیف یا یکی از زیرمجموعه‌هایش با جستجو مطابقت دارد؟
+            function subtreeMatches(row, q) {
+                if (selfMatches(row, q)) { return true; }
+                var children = kids[row.getAttribute('data-id')] || [];
+                for (var i = 0; i < children.length; i++) {
+                    if (subtreeMatches(children[i], q)) { return true; }
+                }
+                return false;
+            }
+
+            function apply() {
+                var q = ((searchInput && searchInput.value) || '').trim().toLowerCase();
+                var visible = 0;
+
+                rows.forEach(function (row) {
+                    var hide;
+                    if (q) {
+                        // حین جستجو درخت نادیده گرفته می‌شود تا نتیجهٔ ته‌لیست هم دیده شود
+                        hide = !subtreeMatches(row, q);
+                    } else {
+                        hide = isCollapsedAway(row);
+                    }
+                    row.classList.toggle('cat-hidden', hide);
+                    row.classList.toggle('cat-force-show', !!q && !hide);
+                    if (!hide) { visible++; }
+                });
+
+                // هنگام جستجو صفحه‌بند جدول را پنهان می‌کنیم چون همهٔ نتایج باید دیده شوند
+                var pager = table.nextElementSibling;
+                if (pager && pager.classList.contains('table-pager')) {
+                    pager.style.display = q ? 'none' : '';
+                }
+
+                if (noResult) {
+                    noResult.style.display = (q && visible === 0) ? 'block' : 'none';
+                }
+            }
+
+            function setToggleState(btn, collapsedState) {
+                btn.classList.toggle('is-collapsed', collapsedState);
+                btn.setAttribute('aria-expanded', String(!collapsedState));
+            }
+
+            function bindTreeEvents() {
+                table.addEventListener('click', function (e) {
+                    var btn = e.target.closest ? e.target.closest('.cat-toggle') : null;
+                    if (!btn) { return; }
+                    var id = btn.getAttribute('data-toggle-id');
+                    if (!id || !kids[id] || !kids[id].length) { return; }
+
+                    collapsed[id] = !collapsed[id];
+                    setToggleState(btn, collapsed[id]);
+                    apply();
+                });
+
+                var expandAll = document.getElementById('catExpandAll');
+                var collapseAll = document.getElementById('catCollapseAll');
+                if (expandAll) {
+                    expandAll.addEventListener('click', function () {
+                        collapsed = {};
+                        Array.prototype.forEach.call(table.querySelectorAll('.cat-toggle'), function (b) {
+                            setToggleState(b, false);
+                        });
+                        apply();
+                    });
+                }
+                if (collapseAll) {
+                    collapseAll.addEventListener('click', function () {
+                        collapsed = {};
+                        roots.forEach(function (root) { collapsed[root.getAttribute('data-id')] = true; });
+                        Array.prototype.forEach.call(table.querySelectorAll('.cat-toggle'), function (b) {
+                            var id = b.getAttribute('data-toggle-id');
+                            setToggleState(b, !!(kids[id] && kids[id].length));
+                        });
+                        apply();
+                    });
+                }
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', apply);
+                    searchInput.addEventListener('search', apply);
+                }
+            }
+
+            /* ================= مودال‌های ویرایش / نمایش ================= */
+
+            function rowOf(id) {
+                return byId[String(id)] || null;
+            }
+
+            function clearErrors(form) {
+                Array.prototype.forEach.call(form.querySelectorAll('.js-err'), function (el) {
+                    el.textContent = '';
+                });
+                var alertBox = form.querySelector('.js-form-alert');
+                if (alertBox) { alertBox.style.display = 'none'; }
+            }
+
+            function fillEditForm(id, keepValues) {
+                var row = rowOf(id);
+                if (!row) { return false; }
+                var form = document.getElementById('editCategoryForm');
+                form.setAttribute('action', '/admins/categories/' + id);
+                document.getElementById('editCatId').textContent = '#' + id;
+                document.getElementById('editCatProducts').setAttribute('href', '/admins/categories/' + id + '/products');
+
+                // پیش‌نمایش تصویر فعلی
+                var img = row.getAttribute('data-image') || '';
+                var wrap = document.getElementById('editCatPreviewWrap');
+                if (img) {
+                    document.getElementById('editCatPreview').setAttribute('src', MEDIA + img);
+                    wrap.style.display = '';
+                } else {
+                    wrap.style.display = 'none';
+                }
+
+                if (keepValues) {
+                    // مقادیر از سرور (OLDS) آمده‌اند؛ فقط والد را اگر برنگشته از ردیف
+                    // پر می‌کنیم تا اشتباهاً دستهٔ والد عوض نشود.
+                    if (form.getAttribute('data-keep-parent') !== '1') {
+                        document.getElementById('editCatParent').value = row.getAttribute('data-parent') || '0';
+                    }
+                    return true;
+                }
+
+                clearErrors(form);
+                document.getElementById('editCatTitle').value = row.getAttribute('data-title') || '';
+                document.getElementById('editCatSlug').value = row.getAttribute('data-slug') || '';
+                document.getElementById('editCatPriority').value = row.getAttribute('data-priority') || '';
+                document.getElementById('editCatParent').value = row.getAttribute('data-parent') || '0';
+                document.getElementById('editCatStatus').checked = row.getAttribute('data-status') === '1';
+                var fileLabel = form.querySelector('label[for="editCatImage"]');
+                if (fileLabel) { fileLabel.textContent = 'فایل جدید (اختیاری)'; }
+                var fileInput = document.getElementById('editCatImage');
+                if (fileInput) { fileInput.value = ''; }
+                return true;
+            }
+
+            function openEdit(id, keepValues) {
+                if (!fillEditForm(id, keepValues)) { return; }
+                $('#editCategoryModal').modal('show');
+            }
+
+            function fillShowModal(id) {
+                var row = rowOf(id);
+                if (!row) { return false; }
+                var media = MEDIA;
+                var title = row.getAttribute('data-title') || '';
+                var image = row.getAttribute('data-image') || '';
+                var depth = parseInt(row.getAttribute('data-depth') || '0', 10);
+                var parentId = row.getAttribute('data-parent') || '0';
+                var kidsCount = (kids[String(id)] || []).length;
+
+                document.getElementById('showCatId').textContent = '#' + id;
+                document.getElementById('showCatRowId').textContent = id;
+                document.getElementById('showCatTitle').textContent = title;
+                document.getElementById('showCatSlug').textContent = row.getAttribute('data-slug') || '—';
+                document.getElementById('showCatSlug2').textContent = row.getAttribute('data-slug') || '—';
+                document.getElementById('showCatPriority').textContent = row.getAttribute('data-priority') || '—';
+                document.getElementById('showCatChildren').textContent = kidsCount;
+                document.getElementById('showCatImageName').textContent = image || 'بدون تصویر';
+
+                var kind = document.getElementById('showCatKind');
+                kind.textContent = depth === 0 ? 'دستهٔ اصلی (ریشه)' : 'زیرمجموعه (عمق ' + depth + ')';
+
+                var status = document.getElementById('showCatStatus');
+                var active = row.getAttribute('data-status') === '1';
+                status.textContent = active ? 'فعال' : 'غیرفعال';
+                status.className = 'badge ' + (active ? 'badge-success' : 'badge-danger');
+
+                var kidsBadge = document.getElementById('showCatKids');
+                kidsBadge.textContent = kidsCount ? kidsCount + ' زیرمجموعه مستقیم' : 'زیرمجموعه‌ای ندارد';
+
+                // والد + مسیر
+                var parentCell = row.cells[2];
+                var pathEl = parentCell ? parentCell.querySelector('.cat-path') : null;
+                var pathText = pathEl ? pathEl.textContent.replace(/^\s*<[^>]*>/, '').trim() : title;
+                document.getElementById('showCatPath').textContent = pathText;
+
+                var parentEl = document.getElementById('showCatParent');
+                var parentLink = parentCell ? parentCell.querySelector('.cat-parent') : null;
+                if (parentLink) {
+                    parentEl.innerHTML = '';
+                    var a = document.createElement('button');
+                    a.type = 'button';
+                    a.className = 'cat-parent js-cat-edit';
+                    a.setAttribute('data-id', parentId);
+                    a.textContent = parentLink.textContent;
+                    parentEl.appendChild(a);
+                } else {
+                    parentEl.textContent = '— (دستهٔ اصلی)';
+                }
+
+                var imgWrap = document.getElementById('showCatImageWrap');
+                if (image) {
+                    document.getElementById('showCatImage').setAttribute('src', media + image);
+                    imgWrap.style.display = '';
+                } else {
+                    imgWrap.style.display = 'none';
+                }
+
+                document.getElementById('showCatProducts').setAttribute('href', '/admins/categories/' + id + '/products');
+                document.getElementById('showCatEdit').setAttribute('data-id', id);
+                return true;
+            }
+
+            function openShow(id) {
+                if (!fillShowModal(id)) { return; }
+                $('#showCategoryModal').modal('show');
+            }
+
+            function bindModalEvents() {
+                // دکمه‌های ویرایش / مشاهده در جدول و لینک «والد»
+                table.addEventListener('click', function (e) {
+                    var editBtn = e.target.closest ? e.target.closest('.js-cat-edit') : null;
+                    if (editBtn) {
+                        e.preventDefault();
+                        openEdit(editBtn.getAttribute('data-id'), false);
+                        return;
+                    }
+                    var viewBtn = e.target.closest ? e.target.closest('.js-cat-view') : null;
+                    if (viewBtn) {
+                        e.preventDefault();
+                        openShow(viewBtn.getAttribute('data-id'));
+                    }
+                });
+
+                // از داخل مودال نمایش به ویرایش برو
+                var showEdit = document.getElementById('showCatEdit');
+                if (showEdit) {
+                    showEdit.addEventListener('click', function () {
+                        var id = showEdit.getAttribute('data-id');
+                        $('#showCategoryModal').modal('hide');
+                        setTimeout(function () { openEdit(id, false); }, 300);
+                    });
+                }
+
+                // لینک والد داخل مودال نمایش
+                var showParent = document.getElementById('showCatParent');
+                if (showParent) {
+                    showParent.addEventListener('click', function (e) {
+                        var btn = e.target.closest ? e.target.closest('.js-cat-edit') : null;
+                        if (!btn) { return; }
+                        var id = btn.getAttribute('data-id');
+                        $('#showCategoryModal').modal('hide');
+                        setTimeout(function () { openEdit(id, false); }, 300);
+                    });
+                }
+
+                // نمایش نام فایل انتخاب‌شده
+                var fileInput = document.getElementById('editCatImage');
+                if (fileInput) {
+                    fileInput.addEventListener('change', function () {
+                        var label = document.querySelector('label[for="editCatImage"]');
+                        if (label) {
+                            label.textContent = fileInput.files && fileInput.files[0]
+                                ? fileInput.files[0].name
+                                : 'فایل جدید (اختیاری)';
+                        }
+                    });
+                }
+            }
+
+            function reopenModalIfNeeded() {
+                if (!window.__reopenCategoryModal) { return; }
+                var parts = String(window.__reopenCategoryModal).split(':');
+                window.__reopenCategoryModal = null;
+                if (parts[0] === 'edit' && parts[1]) {
+                    openEdit(parts[1], true); // مقادیر OLDS را دست نمی‌زنیم
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initCategoryTree);
+            } else {
+                initCategoryTree();
+            }
+        })();
+    </script>
 
     <!-- click-to-zoom lightbox (created lazily by the script below) -->
     <script>

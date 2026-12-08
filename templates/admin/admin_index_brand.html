@@ -1,14 +1,41 @@
 {{define "modules/admin/html/admin_index_brand"}}
     {{template "head" .}}
     <style>
-        .brand-thumb {
+        /* ===== toolbar ===== */
+        .cat-toolbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .cat-search { width: 250px; }
+
+        .cat-thumb {
             width: 64px; height: 44px;
             border: 1px solid var(--admin-border, #e2e8f0);
             border-radius: 8px; background: #f8fafc;
             display: flex; align-items: center; justify-content: center;
             overflow: hidden; text-decoration: none; cursor: zoom-in;
         }
-        .brand-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .cat-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+        .cat-thumb-lg {
+            width: 140px; height: 100px;
+            border: 1px solid var(--admin-border, #e2e8f0);
+            border-radius: 10px; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .cat-thumb-lg img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+        /* جستجو: با کلاسِ !important کار می‌کند تا بر inline-style صفحه‌بند جدول
+           (admin-table.js) هم غلبه کند */
+        #brandTable tbody tr.row-hidden { display: none !important; }
+        #brandTable tbody tr.row-force-show { display: table-row !important; }
+        .row-empty { display: none; }
+
+        /* Bootstrap 4 gap helpers (used by the modals) */
+        .gap-2 { gap: .5rem; }
+        .gap-3 { gap: 1rem; }
+
+        /* مودال نمایش */
+        .show-grid { display: grid; grid-template-columns: 130px 1fr; gap: .5rem 1rem; }
+        .show-grid dt { color: var(--muted, #94a3b8); font-weight: 600; }
+        .show-grid dd { margin: 0; word-break: break-word; }
+
         .sb-lightbox {
             display: none; position: fixed; inset: 0; z-index: 2000;
             background: rgba(2, 6, 23, .85);
@@ -18,6 +45,13 @@
         .sb-lightbox img {
             max-width: 96vw; max-height: 92vh; object-fit: contain;
             border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+        }
+
+        @media (max-width: 767.98px) {
+            .cat-search { width: 100%; }
+            .cat-toolbar { width: 100%; }
+            .show-grid { grid-template-columns: 1fr; }
+            .show-grid dt { margin-top: .5rem; }
         }
     </style>
     <!-- navbar -->
@@ -45,20 +79,35 @@
                 {{if .MESSAGE}}<div class="alert alert-success py-2">{{.MESSAGE}}</div>{{end}}
 
                 <div class="card">
-                    <div class="card-header d-flex align-items-center">
-                        <h3 class="card-title mb-0"><i class="fa fa-tags text-primary ml-2"></i> برندها</h3>
-                        <button type="button" class="btn btn-primary btn-sm mr-auto"
-                                data-toggle="modal" data-target="#createBrandModal">
-                            <i class="fa fa-plus"></i> برند جدید
-                        </button>
+                    <div class="card-header d-flex align-items-center flex-wrap">
+                        <h3 class="card-title mb-0">
+                            <i class="fa fa-tags text-primary ml-2"></i> برندها
+                            <small class="text-muted mr-2" id="brandStats">
+                                ({{len .BRANDS.Data}} مورد)
+                            </small>
+                        </h3>
+                        <div class="cat-toolbar mr-auto">
+                            <div class="input-group input-group-sm cat-search">
+                                <input type="search" id="brandSearch" class="form-control"
+                                       placeholder="جستجو در عنوان یا اسلاگ…"
+                                       value="{{.Q}}" autocomplete="off">
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    data-toggle="modal" data-target="#createBrandModal">
+                                <i class="fa fa-plus"></i> برند جدید
+                            </button>
+                        </div>
                     </div>
                     <div class="card-body p-0">
                         {{if .BRANDS.Data}}
                             <div class="table-responsive">
-                                <table class="table table-hover js-paginate">
+                                <table class="table table-hover js-paginate" id="brandTable" data-media="{{$.MEDIA_PATH}}">
                                     <thead>
                                         <tr>
-                                            <th>#</th>
+                                            <th style="width: 56px">#</th>
                                             <th>عنوان</th>
                                             <th>اسلاگ</th>
                                             <th>تصویر</th>
@@ -67,13 +116,17 @@
                                     </thead>
                                     <tbody>
                                         {{range .BRANDS.Data}}
-                                            <tr>
+                                            <tr data-id="{{.ID}}"
+                                                data-title="{{.Title}}"
+                                                data-slug="{{.Slug}}"
+                                                data-image="{{.Image}}"
+                                                data-search="{{.Title}} {{.Slug}}">
                                                 <td class="text-muted">{{.ID}}</td>
                                                 <td class="font-weight-bold">{{.Title}}</td>
                                                 <td><span class="text-muted" dir="ltr">{{.Slug}}</span></td>
                                                 <td>
                                                     {{if .Image}}
-                                                        <a class="brand-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.Image}}" title="برای بزرگ‌نمایی کلیک کنید">
+                                                        <a class="cat-thumb js-zoom" href="{{$.MEDIA_PATH}}{{.Image}}" title="برای بزرگ‌نمایی کلیک کنید">
                                                             <img src="{{$.MEDIA_PATH}}{{.Image}}" alt="{{.Title}}">
                                                         </a>
                                                     {{else}}
@@ -82,12 +135,14 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <div class="table-actions">
-                                                        <a href="/admins/brands/{{.ID}}/edit" class="btn-icon btn-edit" title="ویرایش">
+                                                        <button type="button" class="btn-icon btn-edit js-brand-edit"
+                                                                data-id="{{.ID}}" title="ویرایش">
                                                             <i class="fa fa-edit"></i>
-                                                        </a>
-                                                        <a href="/admins/brands/{{.ID}}" class="btn-icon btn-view" title="مشاهده">
+                                                        </button>
+                                                        <button type="button" class="btn-icon btn-view js-brand-view"
+                                                                data-id="{{.ID}}" title="مشاهده">
                                                             <i class="fa fa-eye"></i>
-                                                        </a>
+                                                        </button>
                                                         <a href="/admins/brands/{{.ID}}/products" class="btn-icon btn-box" title="محصولات">
                                                             <i class="fa fa-cube"></i>
                                                         </a>
@@ -97,6 +152,15 @@
                                         {{end}}
                                     </tbody>
                                 </table>
+                                <div class="text-center text-muted py-5 row-empty" id="brandNoResult">
+                                    <i class="fa fa-search fa-2x mb-2"></i>
+                                    <p class="mb-0">برندی مطابق جستجو پیدا نشد.</p>
+                                </div>
+                            </div>
+                            <div class="px-3 py-2 text-muted small border-top">
+                                <i class="fa fa-info-circle ml-1"></i>
+                                با کلیک روی آیکون مداد ویرایش و با کلیک روی آیکون چشم، جزئیات کامل برند
+                                در همین صفحه (مودال) نمایش داده می‌شود.
                             </div>
                         {{else}}
                             <div class="text-center text-muted py-5">
@@ -155,13 +219,315 @@
         </div>
     </div>
 
-    {{if .ERRORS}}
+    <!-- Edit Brand Modal -->
+    <div class="modal fade" id="editBrandModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="editBrandForm" action="/admins/brands/0/edit" method="post" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fa fa-edit ml-2"></i> ویرایش برند
+                            <span class="text-muted small" id="editBrandId"></span>
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>عنوان</label>
+                            <input type="text" name="title" class="form-control" id="editBrandTitle"
+                                   value="{{range .OLDS.title}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1 js-err" data-field="title">{{.ERRORS.title}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>اسلاگ</label>
+                            <input type="text" name="slug" class="form-control" dir="ltr" id="editBrandSlug"
+                                   value="{{range .OLDS.slug}}{{.}}{{end}}">
+                            <div class="text-danger small mt-1 js-err" data-field="slug">{{.ERRORS.slug}}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>تصویر</label>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="cat-thumb-lg" id="editBrandPreviewWrap" style="display: none">
+                                    <img id="editBrandPreview" src="" alt="">
+                                </div>
+                                <small class="text-muted">تصویر فعلی برند</small>
+                            </div>
+                            <div class="custom-file">
+                                <input type="file" name="image" class="custom-file-input" id="editBrandImage">
+                                <label class="custom-file-label" for="editBrandImage">فایل جدید (اختیاری)</label>
+                            </div>
+                            <div class="text-danger small mt-1 js-err" data-field="image">{{.ERRORS.image}}</div>
+                        </div>
+                        {{if eq .MODAL_KIND "edit"}}
+                            <div class="alert alert-danger py-2 mt-3 mb-0 js-form-alert">
+                                <i class="fa fa-exclamation-triangle ml-1"></i>
+                                ویرایش انجام نشد؛ خطاها را برطرف کنید.
+                            </div>
+                        {{end}}
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-outline-secondary btn-sm mr-auto" id="editBrandProducts"
+                           href="/admins/brands/0/products">
+                            <i class="fa fa-cube ml-1"></i> محصولات
+                        </a>
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check ml-1"></i> بروزرسانی</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Show Brand Modal -->
+    <div class="modal fade" id="showBrandModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa fa-eye ml-2 text-primary"></i> جزئیات برند
+                        <span class="text-muted small" id="showBrandId"></span>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex flex-wrap align-items-start gap-3 mb-3">
+                        <div class="cat-thumb-lg" id="showBrandImageWrap" style="display: none">
+                            <img id="showBrandImage" src="" alt="">
+                        </div>
+                        <div>
+                            <h4 class="mb-1" id="showBrandTitle"></h4>
+                            <div class="text-muted" dir="ltr" id="showBrandSlug"></div>
+                        </div>
+                    </div>
+                    <dl class="show-grid mb-0">
+                        <dt>شناسه</dt><dd id="showBrandRowId"></dd>
+                        <dt>عنوان</dt><dd id="showBrandTitle2"></dd>
+                        <dt>اسلاگ</dt><dd dir="ltr" id="showBrandSlug2"></dd>
+                        <dt>تصویر</dt><dd dir="ltr" id="showBrandImageName"></dd>
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-outline-secondary btn-sm" id="showBrandProducts" href="#">
+                        <i class="fa fa-cube ml-1"></i> محصولات این برند
+                    </a>
+                    <button type="button" class="btn btn-primary btn-sm" id="showBrandEdit">
+                        <i class="fa fa-edit ml-1"></i> ویرایش
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">بستن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{if and .ERRORS (not .MODAL_KIND)}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             $('#createBrandModal').modal('show');
         });
     </script>
     {{end}}
+
+    {{if .MODAL_KIND}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // بازگشت از خطای سمت سرور: مودال ویرایش همان برند را دوباره باز کن
+            window.__reopenBrandModal = "{{.MODAL_KIND}}:{{.MODAL_ID}}";
+        });
+    </script>
+    {{end}}
+
+    <!-- جستجو + مودال‌های ویرایش/نمایش برند -->
+    <script>
+        (function () {
+            var MEDIA = '{{$.MEDIA_PATH}}';
+            var table, rows = [], byId = {};
+            var searchInput, noResult, stats;
+
+            function initBrandPage() {
+                table = document.getElementById('brandTable');
+                if (!table || table.__brandReady) { return; }
+                table.__brandReady = true;
+
+                var tbody = table.tBodies[0];
+                if (!tbody) { return; }
+
+                rows = Array.prototype.slice.call(tbody.rows);
+                rows.forEach(function (row) {
+                    byId[row.getAttribute('data-id')] = row;
+                });
+
+                searchInput = document.getElementById('brandSearch');
+                noResult = document.getElementById('brandNoResult');
+                stats = document.getElementById('brandStats');
+
+                if (stats) { stats.textContent = ' (' + rows.length + ' مورد)'; }
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', apply);
+                    searchInput.addEventListener('search', apply);
+                }
+
+                bindModalEvents();
+                apply();
+                reopenModalIfNeeded();
+            }
+
+            function apply() {
+                var q = ((searchInput && searchInput.value) || '').trim().toLowerCase();
+                var visible = 0;
+
+                rows.forEach(function (row) {
+                    var match = !q || (row.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1;
+                    row.classList.toggle('row-hidden', !match);
+                    row.classList.toggle('row-force-show', !!q && match);
+                    if (match) { visible++; }
+                });
+
+                // حین جستجو صفحه‌بند جدول را پنهان می‌کنیم تا همهٔ نتایج دیده شوند
+                var pager = table.nextElementSibling;
+                if (pager && pager.classList.contains('table-pager')) {
+                    pager.style.display = q ? 'none' : '';
+                }
+
+                if (noResult) {
+                    noResult.style.display = (q && visible === 0) ? 'block' : 'none';
+                }
+            }
+
+            function rowOf(id) { return byId[String(id)] || null; }
+
+            function clearErrors(form) {
+                Array.prototype.forEach.call(form.querySelectorAll('.js-err'), function (el) {
+                    el.textContent = '';
+                });
+                var alertBox = form.querySelector('.js-form-alert');
+                if (alertBox) { alertBox.style.display = 'none'; }
+            }
+
+            function fillEditForm(id, keepValues) {
+                var row = rowOf(id);
+                if (!row) { return false; }
+                var form = document.getElementById('editBrandForm');
+                form.setAttribute('action', '/admins/brands/' + id + '/edit');
+                document.getElementById('editBrandId').textContent = '#' + id;
+                document.getElementById('editBrandProducts').setAttribute('href', '/admins/brands/' + id + '/products');
+
+                var img = row.getAttribute('data-image') || '';
+                var wrap = document.getElementById('editBrandPreviewWrap');
+                if (img) {
+                    document.getElementById('editBrandPreview').setAttribute('src', MEDIA + img);
+                    wrap.style.display = '';
+                } else {
+                    wrap.style.display = 'none';
+                }
+
+                if (keepValues) { return true; } // مقادیر از سرور (OLDS) پر شده‌اند
+
+                clearErrors(form);
+                document.getElementById('editBrandTitle').value = row.getAttribute('data-title') || '';
+                document.getElementById('editBrandSlug').value = row.getAttribute('data-slug') || '';
+                var label = form.querySelector('label[for="editBrandImage"]');
+                if (label) { label.textContent = 'فایل جدید (اختیاری)'; }
+                var fileInput = document.getElementById('editBrandImage');
+                if (fileInput) { fileInput.value = ''; }
+                return true;
+            }
+
+            function openEdit(id, keepValues) {
+                if (!fillEditForm(id, keepValues)) { return; }
+                $('#editBrandModal').modal('show');
+            }
+
+            function fillShowModal(id) {
+                var row = rowOf(id);
+                if (!row) { return false; }
+                var title = row.getAttribute('data-title') || '';
+                var slug = row.getAttribute('data-slug') || '';
+                var image = row.getAttribute('data-image') || '';
+
+                document.getElementById('showBrandId').textContent = '#' + id;
+                document.getElementById('showBrandRowId').textContent = id;
+                document.getElementById('showBrandTitle').textContent = title;
+                document.getElementById('showBrandTitle2').textContent = title;
+                document.getElementById('showBrandSlug').textContent = slug || '—';
+                document.getElementById('showBrandSlug2').textContent = slug || '—';
+                document.getElementById('showBrandImageName').textContent = image || 'بدون تصویر';
+
+                var imgWrap = document.getElementById('showBrandImageWrap');
+                if (image) {
+                    document.getElementById('showBrandImage').setAttribute('src', MEDIA + image);
+                    imgWrap.style.display = '';
+                } else {
+                    imgWrap.style.display = 'none';
+                }
+
+                document.getElementById('showBrandProducts').setAttribute('href', '/admins/brands/' + id + '/products');
+                document.getElementById('showBrandEdit').setAttribute('data-id', id);
+                return true;
+            }
+
+            function openShow(id) {
+                if (!fillShowModal(id)) { return; }
+                $('#showBrandModal').modal('show');
+            }
+
+            function bindModalEvents() {
+                table.addEventListener('click', function (e) {
+                    var editBtn = e.target.closest ? e.target.closest('.js-brand-edit') : null;
+                    if (editBtn) {
+                        e.preventDefault();
+                        openEdit(editBtn.getAttribute('data-id'), false);
+                        return;
+                    }
+                    var viewBtn = e.target.closest ? e.target.closest('.js-brand-view') : null;
+                    if (viewBtn) {
+                        e.preventDefault();
+                        openShow(viewBtn.getAttribute('data-id'));
+                    }
+                });
+
+                var showEdit = document.getElementById('showBrandEdit');
+                if (showEdit) {
+                    showEdit.addEventListener('click', function () {
+                        var id = showEdit.getAttribute('data-id');
+                        $('#showBrandModal').modal('hide');
+                        setTimeout(function () { openEdit(id, false); }, 300);
+                    });
+                }
+
+                var fileInput = document.getElementById('editBrandImage');
+                if (fileInput) {
+                    fileInput.addEventListener('change', function () {
+                        var label = document.querySelector('label[for="editBrandImage"]');
+                        if (label) {
+                            label.textContent = fileInput.files && fileInput.files[0]
+                                ? fileInput.files[0].name
+                                : 'فایل جدید (اختیاری)';
+                        }
+                    });
+                }
+            }
+
+            function reopenModalIfNeeded() {
+                if (!window.__reopenBrandModal) { return; }
+                var parts = String(window.__reopenBrandModal).split(':');
+                window.__reopenBrandModal = null;
+                if (parts[0] === 'edit' && parts[1]) {
+                    openEdit(parts[1], true);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initBrandPage);
+            } else {
+                initBrandPage();
+            }
+        })();
+    </script>
 
     <!-- click-to-zoom lightbox (created lazily by the script below) -->
     <script>

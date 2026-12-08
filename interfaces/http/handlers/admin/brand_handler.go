@@ -44,23 +44,17 @@ func (a *AdminHandler) IndexBrand(c *gin.Context) {
 		"TITLE":      "لیست برند ها",
 		"BRANDS":     brands,
 		"MEDIA_PATH": util.GetBrandStoragePath(),
+		// ?q= → لینک «برند» در صفحهٔ نمایش محصول، اینجا جستجو را پیش‌پر می‌کند
+		"Q": c.Query("q"),
+		// فلش مودال: پس از خطای ویرایش در مودال، همان مودال دوباره باز می‌شود
+		"MODAL_KIND": sessions.Flash(c, "modal_kind"),
+		"MODAL_ID":   sessions.Flash(c, "modal_id"),
 	})
 	return
 }
 
-func (a *AdminHandler) ShowBrand(c *gin.Context) {
-	brandID, brand, done := checkIDAndExistence(c, a)
-	if done {
-		return
-	}
-
-	response.Render(c, http.StatusOK, "show-brand", gin.H{
-		"TITLE":    "نمایش برند",
-		"BRAND_ID": brandID,
-		"BRAND":    brand,
-	})
-	return
-}
+// ShowBrand / EditBrand حذف شدند: نمایش و ویرایش برند حالا داخل مودال‌های
+// همان صفحهٔ لیست (/admins/brands) انجام می‌شود.
 
 func checkIDAndExistence(c *gin.Context, a *AdminHandler) (int, *responses.Brand, bool) {
 	brandID, err := strconv.Atoi(c.Param("id"))
@@ -82,27 +76,19 @@ func checkIDAndExistence(c *gin.Context, a *AdminHandler) (int, *responses.Brand
 	return brandID, brand, false
 }
 
-func (a *AdminHandler) EditBrand(c *gin.Context) {
-	brandID, brand, done := checkIDAndExistence(c, a)
-	if done {
-		return
-	}
-
-	response.Render(c, http.StatusOK, "edit-brand", gin.H{
-		"TITLE":    "بروزرسانی برند",
-		"BRAND_ID": brandID,
-		"BRAND":    brand,
-	})
-	return
-}
-
 func (a *AdminHandler) UpdateBrand(c *gin.Context) {
 	brandID, brand, done := checkIDAndExistence(c, a)
 	if done {
 		return
 	}
 
-	url := fmt.Sprintf("/admins/brands/%d/edit", brandID)
+	// ویرایش از مودال همان صفحهٔ لیست انجام می‌شود؛ پس از هر خطا باید به لیست
+	// برگردیم و مودال ویرایش همان برند دوباره باز شود.
+	url := "/admins/brands"
+	keepModalOpen := func() {
+		sessions.Set(c, "modal_kind", "edit")
+		sessions.Set(c, "modal_id", strconv.Itoa(brandID))
+	}
 
 	var req requests.UpdateBrandRequest
 	_ = c.Request.ParseForm()
@@ -111,8 +97,16 @@ func (a *AdminHandler) UpdateBrand(c *gin.Context) {
 	req.Image = strings.TrimSpace(req.Image)
 	err := c.ShouldBind(&req)
 	if err != nil {
-		sessions.Set(c, "message", "خطایی رخ داده است")
-		c.Redirect(http.StatusFound, "/admins/brands")
+		errors.Init()
+		errors.SetFromErrors(err)
+		sessions.Set(c, "errors", errors.ToString())
+
+		old.Init()
+		old.Set(c)
+		sessions.Set(c, "olds", old.ToString())
+		keepModalOpen()
+
+		c.Redirect(http.StatusFound, url)
 		return
 	}
 
@@ -127,6 +121,7 @@ func (a *AdminHandler) UpdateBrand(c *gin.Context) {
 			old.Init()
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
+			keepModalOpen()
 
 			c.Redirect(http.StatusFound, url)
 			return
@@ -151,6 +146,7 @@ func (a *AdminHandler) UpdateBrand(c *gin.Context) {
 			old.Init()
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
+			keepModalOpen()
 
 			c.Redirect(http.StatusFound, url)
 			return
@@ -195,6 +191,7 @@ func (a *AdminHandler) UpdateBrand(c *gin.Context) {
 			old.Init()
 			old.Set(c)
 			sessions.Set(c, "olds", old.ToString())
+			keepModalOpen()
 
 			c.Redirect(http.StatusFound, url)
 			return
